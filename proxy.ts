@@ -7,7 +7,7 @@ async function isAuthenticated(req: NextRequest): Promise<boolean> {
     return user !== null;
 }
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
     // GET /api/tiles/scores is a public leaderboard — only POST/DELETE need auth
     if (req.nextUrl.pathname === '/api/tiles/scores' && req.method === 'GET') {
         return NextResponse.next();
