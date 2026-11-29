@@ -3,8 +3,7 @@
 import { NextResponse } from "next/server";
 import { SignJWT } from "jose";
 import { requireAuth, getSecret } from "@/app/lib/utils/auth";
-
-const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL || 'https://iameric.me';
+import { MAIN_APP_URL } from "@/app/lib/config";
 
 export async function GET() {
     try {

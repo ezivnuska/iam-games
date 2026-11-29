@@ -5,6 +5,7 @@
 import { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react";
 import type { AppUser, User } from "@/app/lib/definitions";
 import { UserRole } from "@/app/lib/definitions/user";
+import { MAIN_APP_URL } from "@/app/lib/config";
 
 function partialUser(session: Pick<AppUser, 'id' | 'username' | 'role'>): User {
     return {
@@ -131,8 +132,7 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
     }, [userCache]);
 
     const signIn = useCallback(() => {
-        const mainApp = process.env.NEXT_PUBLIC_MAIN_APP_URL || 'https://iameric.me'
-        window.location.href = `${mainApp}/signin?callbackUrl=${encodeURIComponent('/games')}`
+        window.location.href = `${MAIN_APP_URL}/signin?callbackUrl=${encodeURIComponent('/games')}`
     }, []);
 
     const signOut = useCallback(async () => {

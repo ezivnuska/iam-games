@@ -5,7 +5,7 @@ import { ubuntu, Button } from '@iam/ui';
 import { AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import { useUser } from '@/app/lib/providers/user-provider';
 
-const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL || 'https://iameric.me';
+import { MAIN_APP_URL } from '@/app/lib/config';
 
 interface SignInFormProps {
     onSuccess: () => void;

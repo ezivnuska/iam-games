@@ -4,8 +4,7 @@ import clsx from 'clsx';
 import { useHorizontalLayout } from '@iam/ui';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { UserAvatar } from '@iam/ui';
-
-const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL || 'https://iameric.me';
+import { MAIN_APP_URL } from '@/app/lib/config';
 
 export default function UserButton() {
     const { user } = useUser();
