@@ -143,7 +143,8 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
         } catch (e) {
             // ignore
         }
-        window.location.href = process.env.NEXT_PUBLIC_MAIN_APP_URL || 'https://iameric.me';
+        setUser(null);
+        setStatus("unauthenticated");
     }, []);
 
     const value = useMemo(() => ({

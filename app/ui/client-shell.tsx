@@ -6,17 +6,21 @@ import SignInButton from '@/app/ui/header/sign-in-button';
 import SignOutButton from '@/app/ui/header/sign-out-button';
 import GameNav from '@/app/ui/header/game-nav';
 import { TitleProvider, useTitle } from '@/app/lib/providers/title-provider';
+import { useUser } from '@/app/lib/providers/user-provider';
 interface ClientShellProps {
     children: React.ReactNode;
     loggedIn: boolean;
 }
 
-function ShellInner({ children, loggedIn }: ClientShellProps) {
+function ShellInner({ children, loggedIn: initialLoggedIn }: ClientShellProps) {
     const { footer } = useFooter();
     const { title, screenLayout, leaveHandler, joinHandler } = useTitle();
     const isLandscape = useHorizontalLayout();
     const pathname = usePathname();
+    const { user } = useUser();
     useAppHeight();
+
+    const loggedIn = user !== null;
 
     const showGameNav = loggedIn || !!title;
 
