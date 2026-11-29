@@ -73,12 +73,12 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
         }
 
         // Partial data is already in state — hydrate full profile in the background.
-        fetch("/api/users/me")
+        fetch("/games/api/users/me")
             .then(res => res.ok ? res.json() : Promise.reject(new Error('fetch failed')))
             .then(async (fullUser: User) => {
                 setUser(fullUser);
 
-                const tokenRes = await fetch("/api/auth/session-token");
+                const tokenRes = await fetch("/games/api/auth/session-token");
                 if (tokenRes.ok) {
                     const data = await tokenRes.json();
                     setToken(data.token ?? null);
@@ -103,7 +103,7 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
         if (userCache.has(id)) return userCache.get(id)!;
 
         try {
-            const res = await fetch(`/api/users/by-id/${id}`);
+            const res = await fetch(`/games/api/users/by-id/${id}`);
             if (!res.ok) throw new Error("Failed to fetch user profile");
             const data: User = await res.json();
             userCache.set(id, data);
@@ -118,7 +118,7 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
         if (userCache.has(username)) return userCache.get(username)!;
 
         try {
-            const res = await fetch(`/api/users/${username}`);
+            const res = await fetch(`/games/api/users/${username}`);
             if (!res.ok) throw new Error(`Failed to fetch user profile (username: ${username})`);
             const data: User = await res.json();
             userCache.set(username, data);
@@ -131,15 +131,13 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
 
     const signIn = useCallback(() => {
         const mainApp = process.env.NEXT_PUBLIC_MAIN_APP_URL || 'https://iameric.me'
-        const returnUrl = typeof window !== 'undefined' ? window.location.pathname : '/'
-        const callbackUrl = encodeURIComponent(`/api/auth/games-token?redirect=${encodeURIComponent(returnUrl)}`)
-        window.location.href = `${mainApp}/signin?callbackUrl=${callbackUrl}`
+        window.location.href = `${mainApp}/signin?callbackUrl=${encodeURIComponent('/games')}`
     }, []);
 
     const signOut = useCallback(async () => {
         setStatus("signing-out");
         try {
-            await fetch("/api/auth/signout", { method: "POST" });
+            await fetch("/games/api/auth/signout", { method: "POST" });
         } catch (e) {
             // ignore
         }

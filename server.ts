@@ -47,7 +47,7 @@ app.prepare().then(() => {
     })
 
     const io = new Server(httpServer, {
-        path: '/api/socket/io',
+        path: '/games/api/socket/io',
         cors: {
             origin: process.env.NEXT_PUBLIC_APP_URL || `http://${hostname}:${port}`,
             methods: ['GET', 'POST'],
@@ -107,7 +107,7 @@ app.prepare().then(() => {
             })
 
             try {
-                await fetch(`http://localhost:${port}/api/socket/emit`, {
+                await fetch(`http://localhost:${port}/games/api/socket/emit`, {
                     method: 'POST',
                     headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:player_reconnected', userId, username }),
@@ -120,7 +120,7 @@ app.prepare().then(() => {
         socket.on('poker:join_game', async ({ gameId, username }: { gameId: string; username?: string }) => {
             try {
                 if (!socket.data.userId) { socket.emit('poker:join_error', { error: 'Not authenticated' }); return }
-                const res = await fetch(`http://localhost:${port}/api/socket/emit`, {
+                const res = await fetch(`http://localhost:${port}/games/api/socket/emit`, {
                     method: 'POST', headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:join_game', gameId, userId: socket.data.userId, username: username || 'Guest' }),
                 })
@@ -135,7 +135,7 @@ app.prepare().then(() => {
         socket.on('poker:leave_game', async ({ gameId }: { gameId: string }) => {
             try {
                 if (!socket.data.userId) { socket.emit('poker:leave_error', { error: 'Not authenticated' }); return }
-                const res = await fetch(`http://localhost:${port}/api/socket/emit`, {
+                const res = await fetch(`http://localhost:${port}/games/api/socket/emit`, {
                     method: 'POST', headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:leave_game', gameId, userId: socket.data.userId }),
                 })
@@ -149,7 +149,7 @@ app.prepare().then(() => {
 
         socket.on('poker:ready_for_next_turn', async ({ gameId }: { gameId: string }) => {
             try {
-                await fetch(`http://localhost:${port}/api/socket/emit`, {
+                await fetch(`http://localhost:${port}/games/api/socket/emit`, {
                     method: 'POST', headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:ready_for_next_turn', gameId }),
                 })
@@ -159,7 +159,7 @@ app.prepare().then(() => {
         socket.on('poker:bet', async ({ gameId, chipCount }: { gameId: string; chipCount: number }) => {
             try {
                 if (!socket.data.userId) { socket.emit('poker:bet_error', { error: 'Not authenticated' }); return }
-                const res = await fetch(`http://localhost:${port}/api/socket/emit`, {
+                const res = await fetch(`http://localhost:${port}/games/api/socket/emit`, {
                     method: 'POST', headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:bet', gameId, userId: socket.data.userId, chipCount }),
                 })
@@ -174,7 +174,7 @@ app.prepare().then(() => {
         socket.on('poker:fold', async ({ gameId }: { gameId: string }) => {
             try {
                 if (!socket.data.userId) { socket.emit('poker:fold_error', { error: 'Not authenticated' }); return }
-                const res = await fetch(`http://localhost:${port}/api/socket/emit`, {
+                const res = await fetch(`http://localhost:${port}/games/api/socket/emit`, {
                     method: 'POST', headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:fold', gameId, userId: socket.data.userId }),
                 })
@@ -189,7 +189,7 @@ app.prepare().then(() => {
         socket.on('poker:set_timer_action', async ({ gameId, timerAction, betAmount }: { gameId: string; timerAction: string; betAmount?: number }) => {
             try {
                 if (!socket.data.userId) { socket.emit('poker:timer_error', { error: 'Not authenticated' }); return }
-                const res = await fetch(`http://localhost:${port}/api/socket/emit`, {
+                const res = await fetch(`http://localhost:${port}/games/api/socket/emit`, {
                     method: 'POST', headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:set_timer_action', gameId, userId: socket.data.userId, timerAction, betAmount }),
                 })
@@ -204,7 +204,7 @@ app.prepare().then(() => {
         socket.on('poker:set_presence', async ({ gameId, isAway }: { gameId: string; isAway: boolean }) => {
             try {
                 if (!socket.data.userId) return
-                await fetch(`http://localhost:${port}/api/socket/emit`, {
+                await fetch(`http://localhost:${port}/games/api/socket/emit`, {
                     method: 'POST', headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:set_presence', gameId, userId: socket.data.userId, isAway }),
                 })
@@ -213,7 +213,7 @@ app.prepare().then(() => {
 
         socket.on('poker:winner_notification_complete', async ({ gameId }: { gameId: string }) => {
             try {
-                await fetch(`http://localhost:${port}/api/socket/emit`, {
+                await fetch(`http://localhost:${port}/games/api/socket/emit`, {
                     method: 'POST', headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:winner_notification_complete', gameId }),
                 })
@@ -240,6 +240,6 @@ app.prepare().then(() => {
         .once('error', (err) => { console.error(err); process.exit(1) })
         .listen(port, hostname, () => {
             console.log(`> Ready on http://${hostname}:${port}`)
-            console.log(`> Socket.IO running on /api/socket/io`)
+            console.log(`> Socket.IO running on /games/api/socket/io`)
         })
 })

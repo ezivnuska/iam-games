@@ -41,7 +41,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
             ? window.location.origin
             : (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3002')
         const socketInstance = socketIO(socketUrl, {
-            path: '/api/socket/io',
+            path: '/games/api/socket/io',
             transports: ['websocket', 'polling'],
             autoConnect: false,
         })

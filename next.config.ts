@@ -6,6 +6,7 @@ import { resolve } from 'path';
 const mongoosePath = resolve('./node_modules/mongoose');
 
 const nextConfig: NextConfig = {
+    basePath: '/games',
     transpilePackages: ['@iam/shared-types', '@iam/db', '@iam/ui'],
     images: {
         remotePatterns: [

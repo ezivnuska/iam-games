@@ -192,7 +192,7 @@ export const createDeleteGameAction = (
 ) => {
   return async (gameIdToDelete: string) => {
     try {
-      const response = await fetch('/api/poker/delete', {
+      const response = await fetch('/games/api/poker/delete', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ gameId: gameIdToDelete }),
@@ -274,7 +274,7 @@ export const createResetSingletonAction = (
     if (!confirmed) return;
 
     try {
-      const response = await fetch('/api/poker/reset-singleton', {
+      const response = await fetch('/games/api/poker/reset-singleton', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ gameId }),
@@ -305,7 +305,7 @@ export const initializeGames = async (
 ) => {
   try {
     // Fetch the singleton game (creates if doesn't exist)
-    const response = await fetch('/api/poker/singleton');
+    const response = await fetch('/games/api/poker/singleton');
 
     if (response.ok) {
       const data = await response.json();

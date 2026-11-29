@@ -97,7 +97,7 @@ export const TileProvider: React.FC<TileProviderProps> = ({ children }) => {
 
     const handleNewScore = async (score: string) => {
         try {
-            await fetch('/api/tiles/scores', {
+            await fetch('/games/api/tiles/scores', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ score }),
@@ -122,7 +122,7 @@ export const TileProvider: React.FC<TileProviderProps> = ({ children }) => {
 
     const clearScores = async () => {
         try {
-            await fetch('/api/tiles/scores', { method: 'DELETE' })
+            await fetch('/games/api/tiles/scores', { method: 'DELETE' })
         } catch (error) {
             console.error('Error clearing scores:', error)
         }
@@ -133,7 +133,7 @@ export const TileProvider: React.FC<TileProviderProps> = ({ children }) => {
 
     const fetchScores = async () => {
         try {
-            const res = await fetch('/api/tiles/scores')
+            const res = await fetch('/games/api/tiles/scores')
             if (!res.ok) return
             const { scores } = await res.json()
             setScores(scores)

@@ -4,12 +4,6 @@ echo "Starting games deployment..."
 
 cd /var/www/iam-games
 
-echo "Pulling iam-next-mongo packages..."
-cd /var/www/iam-next-mongo
-git fetch origin main
-git reset --hard origin/main
-cd /var/www/iam-games
-
 echo "Pulling latest code..."
 git checkout -- pnpm-lock.yaml tsconfig.json 2>/dev/null || true
 git pull origin main
@@ -30,7 +24,7 @@ else
 fi
 
 echo "Building Next.js application..."
-NEXT_PUBLIC_APP_URL=https://games.iameric.me NODE_ENV=production NODE_OPTIONS="--max-old-space-size=1536" pnpm build
+NEXT_PUBLIC_APP_URL=https://iameric.me NODE_ENV=production NODE_OPTIONS="--max-old-space-size=1536" pnpm build
 
 echo "Clearing logs..."
 pm2 flush
