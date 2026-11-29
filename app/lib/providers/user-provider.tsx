@@ -6,7 +6,7 @@ import { createContext, useContext, useState, useEffect, useMemo, useCallback } 
 import type { AppUser, User } from "@/app/lib/definitions";
 import { UserRole } from "@/app/lib/definitions/user";
 import { MAIN_APP_URL } from "@/app/lib/config";
-import { clearGuestCredentials } from "@/app/games/poker/lib/utils/guest-utils";
+import { clearGuestCredentials, generateGuestId } from "@/app/games/poker/lib/utils/guest-utils";
 
 function partialUser(session: Pick<AppUser, 'id' | 'username' | 'role'>): User {
     return {
@@ -25,8 +25,6 @@ function partialUser(session: Pick<AppUser, 'id' | 'username' | 'role'>): User {
 type AuthStatus = "loading" | "authenticated" | "unauthenticated" | "signing-out";
 
 export function createGuestUser(): User {
-    const { generateGuestId } = require('@/app/games/poker/lib/utils/guest-utils');
-
     return {
         id: generateGuestId(),
         username: 'Guest',
