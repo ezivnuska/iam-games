@@ -3,6 +3,7 @@
 import type { Socket } from 'socket.io-client';
 import type { Player, Card, Bet, GameStageProps, SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
 import type { User } from '@/app/lib/definitions';
+import { clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 import type {
   PokerStateUpdatePayload,
   PokerGameDeletedPayload,
@@ -181,13 +182,7 @@ export const createPlayerLeftHandler = (
     }
 
     if (user?.isGuest && payload.playerId === user.id) {
-      try {
-        localStorage.removeItem('poker_guest_id');
-        localStorage.removeItem('poker_guest_username');
-        localStorage.removeItem('poker_guest_created_at');
-      } catch (e) {
-        console.warn('Failed to clear guest credentials on auto-removal:', e);
-      }
+      clearGuestCredentials();
     }
   };
 };

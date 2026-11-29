@@ -9,6 +9,7 @@ import { PageContent } from '@iam/ui';
 import { useSetTitle, useSetScreenLayout, useSetLeaveHandler, useSetJoinHandler } from '@/app/lib/providers/title-provider';
 import { usePlayers, useGameState, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser, createGuestUser } from '@/app/lib/providers/user-provider';
+import { saveGuestCredentials, loadGuestCredentials, clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 import { useSocket } from '@/app/lib/providers/socket-provider';
 import GuestUsernameModal from './guest-username-modal';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';
@@ -39,28 +40,23 @@ export default function PokerTable() {
       setGuestRestorationComplete(true);
       return;
     }
+    const stored = loadGuestCredentials();
     try {
-      const storedGuestId = localStorage.getItem('poker_guest_id');
-      const storedGuestUsername = localStorage.getItem('poker_guest_username');
-      const storedCreatedAt = localStorage.getItem('poker_guest_created_at');
-
-      if (storedGuestId && storedGuestUsername) {
+      if (stored) {
         const EXPIRATION_DAYS = 30;
-        const isExpired = storedCreatedAt
-          ? (Date.now() - new Date(storedCreatedAt).getTime()) > (EXPIRATION_DAYS * 24 * 60 * 60 * 1000)
+        const isExpired = stored.createdAt
+          ? (Date.now() - new Date(stored.createdAt).getTime()) > (EXPIRATION_DAYS * 24 * 60 * 60 * 1000)
           : false;
 
         if (isExpired) {
-          localStorage.removeItem('poker_guest_id');
-          localStorage.removeItem('poker_guest_username');
-          localStorage.removeItem('poker_guest_created_at');
+          clearGuestCredentials();
           setGuestRestorationComplete(true);
           return;
         }
 
         const guestUser: User = {
-          id: storedGuestId,
-          username: storedGuestUsername,
+          id: stored.id,
+          username: stored.username,
           email: '',
           role: UserRole.User,
           bio: '',
@@ -144,13 +140,7 @@ export default function PokerTable() {
     if (!gameId) return;
     const guestUser = createGuestUser();
     guestUser.username = username;
-    try {
-      localStorage.setItem('poker_guest_id', guestUser.id);
-      localStorage.setItem('poker_guest_username', username);
-      localStorage.setItem('poker_guest_created_at', new Date().toISOString());
-    } catch (e) {
-      console.warn('[PokerTable] Failed to store guest credentials:', e);
-    }
+    saveGuestCredentials(guestUser.id, username);
     setUser(guestUser);
     await new Promise(resolve => setTimeout(resolve, 100));
     joinGame(gameId, username);

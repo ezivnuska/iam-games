@@ -3,6 +3,7 @@
 import type { Socket } from 'socket.io-client';
 import type { User } from '@/app/lib/definitions';
 import type { PokerStateUpdatePayload } from '@/app/lib/socket/events';
+import { clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 
 // ============= API Action Functions =============
 
@@ -150,13 +151,7 @@ export const createLeaveGameAction = (
       const successHandler = (data: { gameState?: { deleted?: boolean } }) => {
         // Clear guest credentials when guest explicitly leaves game
         if (user?.isGuest) {
-          try {
-            localStorage.removeItem('poker_guest_id');
-            localStorage.removeItem('poker_guest_username');
-            localStorage.removeItem('poker_guest_created_at');
-          } catch (e) {
-            console.warn('Failed to clear guest credentials:', e);
-          }
+          clearGuestCredentials();
         }
 
         // If game was deleted (no players left), reset state and return to lobby

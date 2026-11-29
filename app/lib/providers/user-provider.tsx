@@ -6,6 +6,7 @@ import { createContext, useContext, useState, useEffect, useMemo, useCallback } 
 import type { AppUser, User } from "@/app/lib/definitions";
 import { UserRole } from "@/app/lib/definitions/user";
 import { MAIN_APP_URL } from "@/app/lib/config";
+import { clearGuestCredentials } from "@/app/games/poker/lib/utils/guest-utils";
 
 function partialUser(session: Pick<AppUser, 'id' | 'username' | 'role'>): User {
     return {
@@ -86,13 +87,7 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
                     setToken(data.token ?? null);
                 }
 
-                try {
-                    localStorage.removeItem('poker_guest_id');
-                    localStorage.removeItem('poker_guest_username');
-                    localStorage.removeItem('poker_guest_created_at');
-                } catch (e) {
-                    console.warn('Failed to clear guest credentials on authentication:', e);
-                }
+                clearGuestCredentials();
             })
             .catch(err => {
                 console.error("Failed to fetch full user:", err);
@@ -160,11 +155,7 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
                 setToken(data.token ?? null);
             }
 
-            try {
-                localStorage.removeItem('poker_guest_id');
-                localStorage.removeItem('poker_guest_username');
-                localStorage.removeItem('poker_guest_created_at');
-            } catch {}
+            clearGuestCredentials();
         } catch (err) {
             console.error('completeSignIn failed:', err);
         }

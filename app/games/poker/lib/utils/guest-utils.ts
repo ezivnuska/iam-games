@@ -62,6 +62,43 @@ export function generateGuestUsername(): string {
   return `${adjective}${noun}${number}`;
 }
 
+const GUEST_KEYS = {
+    id: 'poker_guest_id',
+    username: 'poker_guest_username',
+    createdAt: 'poker_guest_created_at',
+} as const;
+
+export function saveGuestCredentials(id: string, username: string): void {
+    try {
+        localStorage.setItem(GUEST_KEYS.id, id);
+        localStorage.setItem(GUEST_KEYS.username, username);
+        localStorage.setItem(GUEST_KEYS.createdAt, new Date().toISOString());
+    } catch (e) {
+        console.warn('Failed to save guest credentials:', e);
+    }
+}
+
+export function loadGuestCredentials(): { id: string; username: string; createdAt: string | null } | null {
+    try {
+        const id = localStorage.getItem(GUEST_KEYS.id);
+        const username = localStorage.getItem(GUEST_KEYS.username);
+        if (!id || !username) return null;
+        return { id, username, createdAt: localStorage.getItem(GUEST_KEYS.createdAt) };
+    } catch {
+        return null;
+    }
+}
+
+export function clearGuestCredentials(): void {
+    try {
+        localStorage.removeItem(GUEST_KEYS.id);
+        localStorage.removeItem(GUEST_KEYS.username);
+        localStorage.removeItem(GUEST_KEYS.createdAt);
+    } catch (e) {
+        console.warn('Failed to clear guest credentials:', e);
+    }
+}
+
 /**
  * Check if a user ID is a guest ID
  */

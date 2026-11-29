@@ -7,6 +7,7 @@ import { io as socketIO, Socket } from 'socket.io-client'
 import { useUser } from '@/app/lib/providers/user-provider'
 import { SOCKET_EVENTS } from '@/app/lib/socket/events'
 import type { PokerPlayerLeftPayload } from '@iam/shared-types'
+import { clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils'
 
 interface SocketContextValue {
     socket: Socket | null
@@ -83,13 +84,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
             if (!currentUser?.isGuest) return
 
             if (payload.playerId === currentUser.id) {
-                try {
-                    localStorage.removeItem('poker_guest_id')
-                    localStorage.removeItem('poker_guest_username')
-                    localStorage.removeItem('poker_guest_created_at')
-                } catch (e) {
-                    console.warn('Failed to clear guest credentials on auto-removal:', e)
-                }
+                clearGuestCredentials()
             }
         })
 
