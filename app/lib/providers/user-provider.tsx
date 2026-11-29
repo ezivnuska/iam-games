@@ -46,6 +46,7 @@ interface UserContextValue {
     setUser: (u: User | null) => void;
     signIn: () => void;
     signOut: () => Promise<void>;
+    completeSignIn: () => Promise<void>;
     fetchUserById: (id: string) => Promise<User | null>;
     fetchUserByUsername: (username: string) => Promise<User | null>;
 }
@@ -145,6 +146,30 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
         setStatus("unauthenticated");
     }, []);
 
+    const completeSignIn = useCallback(async () => {
+        try {
+            const res = await fetch("/games/api/users/me");
+            if (!res.ok) return;
+            const fullUser: User = await res.json();
+            setUser(fullUser);
+            setStatus("authenticated");
+
+            const tokenRes = await fetch("/games/api/auth/session-token");
+            if (tokenRes.ok) {
+                const data = await tokenRes.json();
+                setToken(data.token ?? null);
+            }
+
+            try {
+                localStorage.removeItem('poker_guest_id');
+                localStorage.removeItem('poker_guest_username');
+                localStorage.removeItem('poker_guest_created_at');
+            } catch {}
+        } catch (err) {
+            console.error('completeSignIn failed:', err);
+        }
+    }, []);
+
     const value = useMemo(() => ({
         user,
         token,
@@ -152,9 +177,10 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
         setUser,
         signIn,
         signOut,
+        completeSignIn,
         fetchUserById,
         fetchUserByUsername,
-    }), [user, token, status, setUser, signIn, signOut, fetchUserById, fetchUserByUsername]);
+    }), [user, token, status, setUser, signIn, signOut, completeSignIn, fetchUserById, fetchUserByUsername]);
 
     return (
         <UserContext.Provider
