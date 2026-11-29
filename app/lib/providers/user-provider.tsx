@@ -74,9 +74,11 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
         }
 
         // Partial data is already in state — hydrate full profile in the background.
-        fetch("/games/api/users/me")
-            .then(res => res.ok ? res.json() : Promise.reject(new Error('fetch failed')))
-            .then(async (fullUser: User) => {
+        (async () => {
+            try {
+                const res = await fetch("/games/api/users/me");
+                if (!res.ok) throw new Error('fetch failed');
+                const fullUser: User = await res.json();
                 setUser(fullUser);
 
                 const tokenRes = await fetch("/games/api/auth/session-token");
@@ -86,12 +88,12 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
                 }
 
                 clearGuestCredentials();
-            })
-            .catch(err => {
+            } catch (err) {
                 console.error("Failed to fetch full user:", err);
                 setUser(null);
                 setStatus("unauthenticated");
-            });
+            }
+        })();
     }, [initialUser?.id]);
 
     const fetchUserById = useCallback(async (id: string): Promise<User | null> => {

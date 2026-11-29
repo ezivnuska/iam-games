@@ -5,10 +5,7 @@ import type { User } from '@/app/lib/definitions';
 import type { PokerStateUpdatePayload } from '@/app/lib/socket/events';
 import { clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 
-// ============= API Action Functions =============
 
-// NOTE: fetchCurrentGame removed - redundant with singleton pattern
-// NOTE: createAndJoinGameAction removed - using singleton game pattern instead
 
 export const createJoinGameAction = (
   setGameId: (id: string) => void,
