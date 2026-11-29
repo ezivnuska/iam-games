@@ -4,8 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { connectToDatabase, UserModel } from '@iam/db';
 import { encodeNextAuthCookie, getNextAuthCookieName } from '@/app/lib/utils/auth/nextauth';
-
-const VERIFICATION_CUTOFF = new Date('2026-10-24T00:00:00.000Z');
+import { VERIFICATION_CUTOFF } from '@iam/shared-types';
 
 export async function POST(req: NextRequest): Promise<Response> {
     try {
