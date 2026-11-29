@@ -1,7 +1,9 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { Screen, FooterProvider, useFooter, useAppHeight, useHorizontalLayout } from '@iam/ui';
 import SignInButton from '@/app/ui/header/sign-in-button';
+import SignOutButton from '@/app/ui/header/sign-out-button';
 import GameNav from '@/app/ui/header/game-nav';
 import { TitleProvider, useTitle } from '@/app/lib/providers/title-provider';
 interface ClientShellProps {
@@ -13,6 +15,7 @@ function ShellInner({ children, loggedIn }: ClientShellProps) {
     const { footer } = useFooter();
     const { title, screenLayout, leaveHandler, joinHandler } = useTitle();
     const isLandscape = useHorizontalLayout();
+    const pathname = usePathname();
     useAppHeight();
 
     const showGameNav = loggedIn || !!title;
@@ -31,17 +34,20 @@ function ShellInner({ children, loggedIn }: ClientShellProps) {
         >
             Join game
         </button>
+    ) : (!loggedIn && pathname === '/') ? (
+        <SignInButton />
+    ) : loggedIn ? (
+        <SignOutButton />
     ) : undefined;
 
     return (
         <Screen
             brandHref='https://iameric.me'
-            nav={
+            nav={showGameNav ? (
                 <div className={isLandscape ? 'flex flex-col items-center gap-3' : 'flex flex-row items-center gap-3'}>
-                    {!loggedIn && <SignInButton />}
-                    {showGameNav && <GameNav title={title} />}
+                    <GameNav title={title} />
                 </div>
-            }
+            ) : undefined}
             footer={footer}
             layout={screenLayout}
             centerAside

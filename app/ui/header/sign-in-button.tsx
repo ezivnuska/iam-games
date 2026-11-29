@@ -1,16 +1,18 @@
 'use client';
 
+import { Button } from '@iam/ui';
 import { useUser } from '@/app/lib/providers/user-provider';
 
 export default function SignInButton() {
     const { signIn } = useUser();
 
     return (
-        <button
+        <Button
             onClick={signIn}
-            className='flex items-center justify-center h-10 rounded-full px-4 text-sm font-medium bg-blue-600 text-white hover:bg-blue-500 transition-colors'
+            size='sm'
+            className='bg-black text-white border border-white hover:bg-white hover:text-black'
         >
             Sign In
-        </button>
+        </Button>
     );
 }
