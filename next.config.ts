@@ -1,5 +1,16 @@
 import type { NextConfig } from 'next';
 import { resolve } from 'path';
+import { realpathSync } from 'fs';
+
+// Resolve symlinked @iam/* packages to their real paths so Turbopack can find
+// them when they point outside the project root.
+function realPkg(name: string): string {
+    try {
+        return realpathSync(resolve(`node_modules/${name}`));
+    } catch {
+        return resolve(`node_modules/${name}`);
+    }
+}
 
 // Resolve mongoose from iam-games's own node_modules so that all bundles
 // (including transpiled @iam/db code) share a single module instance.
@@ -44,7 +55,13 @@ const nextConfig: NextConfig = {
             },
         ];
     },
-    turbopack: {},
+    turbopack: {
+        resolveAlias: {
+            '@iam/ui': realPkg('@iam/ui'),
+            '@iam/db': realPkg('@iam/db'),
+            '@iam/shared-types': realPkg('@iam/shared-types'),
+        },
+    },
     experimental: {
         serverActions: {
             bodySizeLimit: '10mb',
