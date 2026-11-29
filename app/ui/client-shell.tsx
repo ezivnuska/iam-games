@@ -1,12 +1,15 @@
 'use client';
 
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Screen, FooterProvider, useFooter, useAppHeight, useHorizontalLayout } from '@iam/ui';
 import SignInButton from '@/app/ui/header/sign-in-button';
 import SignOutButton from '@/app/ui/header/sign-out-button';
+import SignInModal from '@/app/ui/auth/sign-in-modal';
 import GameNav from '@/app/ui/header/game-nav';
 import { TitleProvider, useTitle } from '@/app/lib/providers/title-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
+
 interface ClientShellProps {
     children: React.ReactNode;
     loggedIn: boolean;
@@ -18,10 +21,10 @@ function ShellInner({ children, loggedIn: initialLoggedIn }: ClientShellProps) {
     const isLandscape = useHorizontalLayout();
     const pathname = usePathname();
     const { user } = useUser();
+    const [showSignIn, setShowSignIn] = useState(false);
     useAppHeight();
 
     const loggedIn = user !== null;
-
     const showGameNav = loggedIn || !!title;
 
     const headerEnd = leaveHandler ? (
@@ -39,26 +42,29 @@ function ShellInner({ children, loggedIn: initialLoggedIn }: ClientShellProps) {
             Join game
         </button>
     ) : (!loggedIn && pathname === '/') ? (
-        <SignInButton />
+        <SignInButton onClick={() => setShowSignIn(true)} />
     ) : loggedIn ? (
         <SignOutButton />
     ) : undefined;
 
     return (
-        <Screen
-            brandHref='https://iameric.me'
-            nav={showGameNav ? (
-                <div className={isLandscape ? 'flex flex-col items-center gap-3' : 'flex flex-row items-center gap-3'}>
-                    <GameNav title={title} />
-                </div>
-            ) : undefined}
-            footer={footer}
-            layout={screenLayout}
-            centerAside
-            headerEnd={headerEnd}
-        >
-            {children}
-        </Screen>
+        <>
+            <Screen
+                brandHref='https://iameric.me'
+                nav={showGameNav ? (
+                    <div className={isLandscape ? 'flex flex-col items-center gap-3' : 'flex flex-row items-center gap-3'}>
+                        <GameNav title={title} />
+                    </div>
+                ) : undefined}
+                footer={footer}
+                layout={screenLayout}
+                centerAside
+                headerEnd={headerEnd}
+            >
+                {children}
+            </Screen>
+            <SignInModal isOpen={showSignIn} onClose={() => setShowSignIn(false)} />
+        </>
     );
 }
 
