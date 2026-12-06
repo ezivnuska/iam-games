@@ -206,7 +206,7 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
 
         {/* Sliding background indicator */}
         <div
-          className='absolute top-1/2 -translate-y-1/2 h-8 bg-white/20 transition-all duration-200'
+          className='absolute top-1/2 -translate-y-1/2 h-8 bg-white/20 transition-all duration-200 pointer-events-none'
           style={{ left: pillStyle.left, width: pillStyle.width }}
         />
       </div>
