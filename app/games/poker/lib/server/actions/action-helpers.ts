@@ -35,8 +35,9 @@ export async function finalizeActionAndContinue(
   // Clear timer
   await clearGameTimer(game, gameId);
 
-  // Release lock and save
-  game.processing = false;
+  // Keep processing = true while the notification plays out. This prevents
+  // concurrent operations (AI timer, client ready signals) from grabbing the
+  // lock and double-advancing the round during the notification window.
   await game.save();
 
   // Emit state update
@@ -46,8 +47,13 @@ export async function finalizeActionAndContinue(
   const { onPlayerAction } = await import('../flow/step-orchestrator');
   await onPlayerAction(gameId, playerId, actionType);
 
-  // Schedule turn advancement after notification completes
+  // Schedule turn advancement after notification completes.
+  // Release the lock just before calling handleReadyForNextTurn to minimise
+  // the gap between release and re-acquisition.
   setTimeout(async () => {
+    const { releaseGameLock } = await import('../locking/game-lock-utils');
+    await releaseGameLock(gameId);
+
     const { handleReadyForNextTurn } = await import('../turn/turn-handler');
     try {
       await handleReadyForNextTurn(gameId);

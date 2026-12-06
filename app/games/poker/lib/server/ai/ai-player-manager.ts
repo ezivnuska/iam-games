@@ -101,22 +101,19 @@ async function executeAIAction(gameId: string): Promise<void> {
     const game = await PokerGame.findById(gameId);
     if (!game) return;
 
-    const currentPlayer = game.players[game.currentPlayerIndex];
-    if (!currentPlayer || !currentPlayer.isAI) return;
-
-    // Check if AI is still current player (game might have advanced)
-    if (currentPlayer.folded || currentPlayer.isAllIn) return;
+    const preDelayPlayer = game.players[game.currentPlayerIndex];
+    if (!preDelayPlayer || !preDelayPlayer.isAI) return;
+    if (preDelayPlayer.folded || preDelayPlayer.isAllIn) return;
 
     // Emit "thinking" notification to show AI is processing
     const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
     await PokerSocketEmitter.emitNotification({
       notificationType: 'player_thinking',
       category: 'action',
-      playerId: currentPlayer.id,
-      playerName: currentPlayer.username,
+      playerId: preDelayPlayer.id,
+      playerName: preDelayPlayer.username,
       isAI: true,
     });
-
 
     // Wait for thinking notification to display before making decision
     const { POKER_TIMERS } = await import('../../config/poker-constants');
@@ -124,19 +121,22 @@ async function executeAIAction(gameId: string): Promise<void> {
 
     // Re-fetch game to ensure we have latest state after delay
     const freshGame = await PokerGame.findById(gameId);
-    if (!freshGame || !freshGame.locked) {
-      return;
-    }
+    if (!freshGame || !freshGame.locked) return;
 
-    // Calculate current game state
+    // Use fresh player state so the decision reflects the current stage,
+    // community cards, and chip counts — not the pre-delay snapshot.
+    const currentPlayer = freshGame.players[freshGame.currentPlayerIndex];
+    if (!currentPlayer || !currentPlayer.isAI) return;
+    if (currentPlayer.id !== preDelayPlayer.id) return; // AI changed
+    if (currentPlayer.folded || currentPlayer.isAllIn) return;
+
+    // Calculate current game state from fresh snapshot
     const potSize = getPotTotal(freshGame.pot);
     const playerBet = freshGame.playerBets[freshGame.currentPlayerIndex] || 0;
-
-    // Find the highest bet to determine currentBet
     const maxBet = Math.max(...freshGame.playerBets);
     const currentBet = maxBet - playerBet;
 
-    // Get AI decision
+    // Get AI decision using fully fresh state
     const decision = makeAIDecision(
       currentPlayer,
       freshGame.communalCards,
@@ -147,9 +147,7 @@ async function executeAIAction(gameId: string): Promise<void> {
       AI_PLAYER_CONFIG.DEFAULT_AGGRESSION
     );
 
-
     // Execute the actual action using game controllers
-    // The controllers will emit notifications and clear timers automatically
     const { placeBet: placeBetController, fold: foldController } = await import('../actions/poker-game-controller');
 
     let result;
@@ -160,7 +158,6 @@ async function executeAIAction(gameId: string): Promise<void> {
         break;
 
       case 'check':
-        // Check means bet 0, but only if no bet to call
         if (currentBet > 0) {
           console.warn(`[AI Manager] AI tried to check with bet to call, calling instead`);
           result = await placeBetController(gameId, currentPlayer.id, currentBet);

@@ -36,7 +36,8 @@ export function dealCommunalCards(
   communalCards: Card[],
   numCards: number
 ): void {
-  // Deal cards from deck to communal cards
+  // Burn one card before dealing community cards (standard Texas Hold'em rules)
+  if (deck.length > numCards) deck.splice(0, 1);
   communalCards.push(...deck.splice(0, numCards));
 }
 
@@ -71,7 +72,8 @@ export function dealCommunalCardsByStage(
     stageName = 'RIVER';
   }
 
-  // Deal cards from deck to communal cards
+  // Burn one card before dealing community cards (standard Texas Hold'em rules)
+  if (deck.length > numCards) deck.splice(0, 1);
   communalCards.push(...deck.splice(0, numCards));
 
   const newStage = currentStage + 1;

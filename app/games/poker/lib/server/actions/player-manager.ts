@@ -316,21 +316,14 @@ export async function setPlayerPresence(
     throw new Error('Game not found');
   }
 
-  let playerIndex = game.players.findIndex((p: Player) => p.id === userId);
-
-  // If player not found and userId is 'guest-pending', this is a guest who returned
-  // For singleton game, find the guest player (there should only be one active guest)
-  if (playerIndex === -1 && userId === 'guest-pending') {
-    // Find any guest player (there should only be one per game session)
-    const guestPlayers = game.players.filter((p: Player) => p.id.startsWith('guest-') && !p.isAI);
-    if (guestPlayers.length === 1) {
-      playerIndex = game.players.findIndex((p: Player) => p.id === guestPlayers[0].id);
-    } else if (guestPlayers.length > 1) {
-      // Multiple guests - can't determine which one without more context
-      console.warn('[SetPlayerPresence] Multiple guest players found, cannot determine which reconnected');
-      throw new Error('Cannot identify guest player - multiple guests in game');
-    }
+  // 'guest-pending' is a client-side placeholder that is never a real player ID.
+  // Any socket registered with this string bypasses JWT (it starts with 'guest-'),
+  // so accepting it here would let an attacker mark any single guest as away.
+  if (userId === 'guest-pending') {
+    return;
   }
+
+  let playerIndex = game.players.findIndex((p: Player) => p.id === userId);
 
   if (playerIndex === -1) {
     // Player not in game - this is common and not an error
@@ -554,11 +547,10 @@ export async function removePlayer(
     const isPlayer = game.players.some((p: Player) => p.id === user.id);
     if (!isPlayer) return game.toObject();
 
-    // STEP 1: Remove player from game and track context
+    // STEP 1: Remove player from game and track context (in-memory only)
     const { leavingPlayer, wasCurrentPlayer, leavingPlayerIndex, wasDealer } = removePlayerFromGame(game, user.id);
-    await game.save();
 
-    // STEP 2: Manage lock timer based on player count
+    // STEP 2: Manage lock timer based on updated player count
     await manageLockTimerAfterRemoval(game, gameId);
 
     // STEP 3: Adjust current player index if needed
@@ -577,6 +569,8 @@ export async function removePlayer(
       logPlayerLeftAction(game, user.id, leavingPlayer.username);
     }
 
+    // Single save: player removal, index adjustments, and history all go out together,
+    // so no reader ever sees the removed player alongside stale indices.
     await game.save();
 
     // Return fresh game state

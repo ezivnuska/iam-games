@@ -60,6 +60,7 @@ export async function handleJoinGame(body: SignalBody): Promise<NextResponse> {
             const trimmed = username.trim()
             if (trimmed.length < 2) return NextResponse.json({ error: 'Username must be at least 2 characters' }, { status: 400 })
             if (trimmed.length > 20) return NextResponse.json({ error: 'Username must be 20 characters or less' }, { status: 400 })
+            if (/[<>&"'`]/.test(trimmed)) return NextResponse.json({ error: 'Username contains invalid characters' }, { status: 400 })
             validatedUsername = trimmed
         } else {
             validatedUsername = generateGuestUsername()

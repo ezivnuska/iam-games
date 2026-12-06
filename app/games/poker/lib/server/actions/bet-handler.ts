@@ -30,6 +30,11 @@ async function validateBetRequest(
   currentPlayerBetAmount: number;
   betAlreadyProcessed: boolean;
 }> {
+  // Reject non-finite or negative bet amounts before any other logic
+  if (!Number.isFinite(chipCount) || chipCount < 0) {
+    throw new Error('Invalid bet amount');
+  }
+
   // Validate player exists and get index
   const playerIndex = validatePlayerExists(game.players, playerId);
   const player = game.players[playerIndex];

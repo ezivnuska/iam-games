@@ -45,6 +45,7 @@ export function processBetTransaction(
     player,
     chipsToAdd: {
       player: player.username,
+      playerId: player.id,
       chipCount: actualChipCount,
     },
     actualChipCount,

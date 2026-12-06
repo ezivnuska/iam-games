@@ -72,7 +72,9 @@ export async function lockGameInternal(gameId: string) {
       // Set starting player based on game size (calculated after button position is set)
       const buttonPosition = game.dealerButtonPosition || 0;
       const smallBlindPos = game.players.length === 2 ? buttonPosition : (buttonPosition + 1) % game.players.length;
-      const bigBlindPos = (buttonPosition + 1) % game.players.length;
+      const bigBlindPos = game.players.length === 2
+        ? (buttonPosition + 1) % game.players.length
+        : (buttonPosition + 2) % game.players.length;
 
       // Heads-up: small blind (button) acts first pre-flop
       // 3+ players: player after big blind acts first pre-flop

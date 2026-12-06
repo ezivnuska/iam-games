@@ -640,6 +640,8 @@ export class StageManager {
       gameToReset.deck = initializeDeck(); // Fresh shuffled deck
       gameToReset.stages = [];
       gameToReset.lockTime = undefined;
+      gameToReset.stageStatus = undefined;
+      gameToReset.stageCompletionChecks = undefined;
 
       // Remove players with insufficient balance or who are away
       const { BIG_BLIND } = POKER_GAME_CONFIG;

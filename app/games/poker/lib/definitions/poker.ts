@@ -38,7 +38,8 @@ export interface Chip {
 }
 
 export interface Bet {
-  player: string;
+  player: string;   // username (for display)
+  playerId?: string; // player ID (for logic — avoids username-collision bugs)
   chipCount: number;
 }
 

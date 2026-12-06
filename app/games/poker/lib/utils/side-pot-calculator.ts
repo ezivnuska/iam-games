@@ -183,7 +183,9 @@ export function convertLegacyPotToPotInfo(
 
   const contributions: { [key: string]: number } = {};
   pot.forEach(bet => {
-    const player = players.find(p => p.username === bet.player);
+    const player = bet.playerId
+      ? players.find(p => p.id === bet.playerId)
+      : players.find(p => p.username === bet.player);
     if (player) {
       const betAmount = bet.chipCount || 0;
       contributions[player.id] = (contributions[player.id] || 0) + betAmount;

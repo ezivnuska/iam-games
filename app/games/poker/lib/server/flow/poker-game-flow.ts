@@ -73,7 +73,11 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
   const cumulativePlayerBets = new Array(game.players.length).fill(0);
 
   game.pot.forEach((bet: Bet) => {
-    const playerIndex = game.players.findIndex((p: Player) => p.username === bet.player);
+    // Prefer ID match (populated since CONS-2 fix); fall back to username for
+    // bets recorded before the fix was deployed.
+    const playerIndex = bet.playerId
+      ? game.players.findIndex((p: Player) => p.id === bet.playerId)
+      : game.players.findIndex((p: Player) => p.username === bet.player);
     if (playerIndex !== -1) {
       cumulativePlayerBets[playerIndex] += bet.chipCount;
     }
@@ -134,9 +138,12 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
     );
 
     if (eligiblePlayers.length === 0) {
-      // No eligible players — award to overall winner to preserve chip conservation
-      console.warn(`[AwardPot] No eligible players for pot ${potIndex} (${pot.amount} chips) — awarding to game winner`);
-      const fallback = game.players.find((p: Player) => p.id === winnerInfo.winnerId);
+      // All pot-eligible players have folded. Award to any player who was eligible
+      // for this specific pot (they contributed to it), not the unrelated overall
+      // winner who may never have been eligible for it.
+      console.warn(`[AwardPot] No unfolded eligible players for pot ${potIndex} (${pot.amount} chips) — awarding to pot contributor`);
+      const potContributor = game.players.find((p: Player) => pot.eligiblePlayers.includes(p.id));
+      const fallback = potContributor ?? game.players.find((p: Player) => p.id === winnerInfo.winnerId);
       if (fallback) fallback.chipCount += pot.amount;
       continue;
     }

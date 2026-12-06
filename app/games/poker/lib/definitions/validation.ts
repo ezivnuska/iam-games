@@ -104,5 +104,9 @@ export function validateGuestUsername(username: string): UsernameValidationResul
     return { valid: false, error: 'Username must be 20 characters or less' };
   }
 
+  if (/[<>&"'`]/.test(trimmed)) {
+    return { valid: false, error: 'Username may not contain the characters < > & " \' `' };
+  }
+
   return { valid: true };
 }

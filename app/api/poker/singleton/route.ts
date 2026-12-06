@@ -12,7 +12,16 @@ export async function GET() {
     const game = await getOrCreateSingletonGame();
     const serialized = serializeGame(game);
 
-    return NextResponse.json({ game: serialized });
+    // Strip the deck (card order is exploitable) and every player's hole cards.
+    // Hole cards are delivered to the owning player via authenticated socket state
+    // updates — they must never be broadcast to unauthenticated callers.
+    const publicGame = {
+      ...serialized,
+      deck: [],
+      players: serialized.players.map(p => ({ ...p, hand: [] })),
+    };
+
+    return NextResponse.json({ game: publicGame });
   } catch (error) {
     console.error('Error fetching singleton game:', error);
     return NextResponse.json({ error: 'Failed to fetch game' }, { status: 500 });
