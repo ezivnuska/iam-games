@@ -2,6 +2,7 @@
 // Runs every 2 minutes and targets games locked for more than 5 minutes with no humans.
 
 import { PokerGame } from '@/app/games/poker/lib/models/poker-game';
+import { connectToDatabase } from '@/app/lib/mongoose';
 import { resetSingletonGame } from './singleton-game';
 
 const INTERVAL_MS = 2 * 60 * 1000;   // 2 minutes
@@ -9,6 +10,7 @@ const STALE_THRESHOLD_MS = 5 * 60 * 1000; // 5 minutes
 
 async function checkForAiOnlyGames(): Promise<void> {
     try {
+        await connectToDatabase();
         const cutoff = new Date(Date.now() - STALE_THRESHOLD_MS);
         const candidates = await PokerGame.find(
             { locked: true, lockedAt: { $lt: cutoff } },
