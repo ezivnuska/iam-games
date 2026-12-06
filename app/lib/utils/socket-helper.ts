@@ -20,6 +20,11 @@ export class PokerSocketEmitter {
     await emitViaAPI(SOCKET_EVENTS.POKER_STATE_UPDATE, serialized);
   }
 
+  static async emitStateUpdateToUser(game: PokerGameDocument, userId: string) {
+    const serialized = serializeGame(game);
+    await emitViaAPI(SOCKET_EVENTS.POKER_STATE_UPDATE, serialized, `user:${userId}`);
+  }
+
   static async emitGameCreated(game: PokerGameDocument) {
     const serialized = serializeGame(game);
     await emitViaAPI(SOCKET_EVENTS.POKER_GAME_CREATED, serialized);

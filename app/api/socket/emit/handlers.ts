@@ -252,6 +252,11 @@ export async function handlePlayerReconnected(body: SignalBody): Promise<NextRes
         await PokerSocketEmitter.emitPlayerPresenceUpdated({ playerId: userId, isAway: false })
     }
 
+    // Always push a full state sync to the reconnecting client so it catches
+    // up on any updates missed while the socket was disconnected.
+    const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper')
+    await PokerSocketEmitter.emitStateUpdateToUser(game, userId)
+
     return NextResponse.json({ success: true, wasAway })
 }
 
