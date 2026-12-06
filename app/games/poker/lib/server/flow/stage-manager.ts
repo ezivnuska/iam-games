@@ -216,9 +216,7 @@ export class StageManager {
     game.stageStatus = StageStatus.ENTERING;
     game.markModified('stageStatus');
 
-    // Emit stage notification
     const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-    await this.emitStageNotification(newStage);
 
     // Preflop stage is handled at game start - this method is for advancing BETWEEN stages
     // Preflop should never be entered via advanceToNextStage
@@ -287,26 +285,13 @@ export class StageManager {
         // This ensures timer-triggered actions read correct state from database
         await game.save();
 
-        // Emit dealing notification for visual feedback
-        if (result.stageName) {
-          await PokerSocketEmitter.emitNotification({
-            notificationType: 'cards_dealt',
-            category: 'deal',
-            stageName: result.stageName, // Include stage name for appropriate message
-          });
-
-          // Emit cards dealt event immediately so cards appear at start of notification
-          await PokerSocketEmitter.emitCardsDealt({
-            stage: newStage,
-            communalCards: game.communalCards,
-            deckCount: game.deck.length,
-            players: game.players,
-            currentPlayerIndex: game.currentPlayerIndex, // Include currentPlayerIndex so clients know whose turn it is
-          });
-
-          // Wait for dealing notification to display
-          await new Promise(resolve => setTimeout(resolve, POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS));
-        }
+        await PokerSocketEmitter.emitCardsDealt({
+          stage: newStage,
+          communalCards: game.communalCards,
+          deckCount: game.deck.length,
+          players: game.players,
+          currentPlayerIndex: game.currentPlayerIndex,
+        });
       }
     }
 
@@ -365,49 +350,6 @@ export class StageManager {
         game.markModified('currentPlayerIndex');
       }
     }
-  }
-
-  /**
-   * Emit stage transition notification
-   */
-  private static async emitStageNotification(stage: GameStage): Promise<void> {
-    const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-
-    let message = '';
-    let type: 'deal' | 'info' = 'deal';
-    let duration: number = POKER_TIMERS.STAGE_TRANSITION_DELAY_MS;
-
-    switch (stage) {
-      case GameStage.Preflop:
-        // No notification for Preflop - handled at game start
-        return; // Exit early
-      case GameStage.Flop:
-        message = 'Dealing the Flop...';
-        break;
-      case GameStage.Turn:
-        message = 'Dealing the Turn...';
-        break;
-      case GameStage.River:
-        message = 'Dealing the River...';
-        break;
-      case GameStage.Showdown:
-        message = 'Revealing hands...';
-        type = 'info';
-        duration = 2000; // Shorter notification for showdown
-        break;
-      case GameStage.End:
-        // No notification for End - winner notification already shown
-        return; // Exit early
-      default:
-        return;
-    }
-
-    await PokerSocketEmitter.emitGameNotification({
-      message,
-      type,
-      duration,
-    });
-
   }
 
   /**

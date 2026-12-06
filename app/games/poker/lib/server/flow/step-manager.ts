@@ -406,12 +406,7 @@ async function executeDealHoleCards(gameId: string): Promise<number> {
 
   await saveWithRetry(game);
 
-  // Queue notification (hole cards = Pre-Flop)
-  // The notification queue manager will handle timing and sequential display
-  const { queueCardsDealtNotification } = await import('../notifications/notification-queue-manager');
-  await queueCardsDealtNotification(gameId, 'PRE-FLOP');
-
-  // Emit cards dealt event immediately (for state updates and sound effects)
+  // Emit cards dealt event (for state updates and sound effects)
   await PokerSocketEmitter.emitCardsDealt({
     stage: game.stage,
     communalCards: game.communalCards,
@@ -459,11 +454,7 @@ async function executeDealFlop(gameId: string): Promise<number> {
 
   await saveWithRetry(game);
 
-  // Queue notification
-  const { queueCardsDealtNotification: queueFlopNotification } = await import('../notifications/notification-queue-manager');
-  await queueFlopNotification(gameId, 'FLOP');
-
-  // Emit cards dealt event immediately (for state updates and sound effects)
+  // Emit cards dealt event (for state updates and sound effects)
   await PokerSocketEmitter.emitCardsDealt({
     stage: game.stage,
     communalCards: game.communalCards,
@@ -508,11 +499,7 @@ async function executeDealTurn(gameId: string): Promise<number> {
 
   await saveWithRetry(game);
 
-  // Queue notification
-  const { queueCardsDealtNotification: queueTurnNotification } = await import('../notifications/notification-queue-manager');
-  await queueTurnNotification(gameId, 'TURN');
-
-  // Emit cards dealt event immediately (for state updates and sound effects)
+  // Emit cards dealt event (for state updates and sound effects)
   await PokerSocketEmitter.emitCardsDealt({
     stage: game.stage,
     communalCards: game.communalCards,
@@ -556,11 +543,7 @@ async function executeDealRiver(gameId: string): Promise<number> {
 
   await saveWithRetry(game);
 
-  // Queue notification
-  const { queueCardsDealtNotification: queueRiverNotification } = await import('../notifications/notification-queue-manager');
-  await queueRiverNotification(gameId, 'RIVER');
-
-  // Emit cards dealt event immediately (for state updates and sound effects)
+  // Emit cards dealt event (for state updates and sound effects)
   await PokerSocketEmitter.emitCardsDealt({
     stage: game.stage,
     communalCards: game.communalCards,
