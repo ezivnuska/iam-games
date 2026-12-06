@@ -144,8 +144,8 @@ export default function PokerTableList({
                     <Pot />
                     <CommunalCards />
                 </div>
-                {/* Player controls overlay — always mounted so GameNotification socket sub stays alive */}
-                <div className={showPlayerControls ? 'absolute bottom-0 left-0 right-0 z-20' : 'hidden'}>
+                {/* Bottom bar — always visible for timer and stage feedback */}
+                <div className='absolute bottom-0 left-0 right-0 z-20'>
                     <PokerDashboard showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
                 </div>
             </div>
