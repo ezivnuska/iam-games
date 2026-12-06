@@ -204,11 +204,9 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
           Fold
         </button>
 
-        {/* Sliding pill indicator */}
+        {/* Sliding background indicator */}
         <div
-          className={`absolute bottom-0 h-0.5 transition-all duration-200 ${
-            isFoldSelected ? 'bg-red-500' : isAllInSelected ? 'bg-yellow-400' : 'bg-yellow-400'
-          }`}
+          className='absolute top-1/2 -translate-y-1/2 h-8 bg-white/20 transition-all duration-200'
           style={{ left: pillStyle.left, width: pillStyle.width }}
         />
       </div>
