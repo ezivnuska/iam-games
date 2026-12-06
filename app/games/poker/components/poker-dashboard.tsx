@@ -69,7 +69,7 @@ export default function PokerDashboard({
     !!currentNotification &&
     currentNotification.type !== 'action' &&
     !overlayTypes.includes(currentNotification.metadata?.notificationType ?? '');
-  const showActingPlayerPlaceholder = !showPlayerControls && !showNotification && !!actingPlayer && !actingPlayer.isAI && actingPlayer.id !== user?.id;
+  const showActingPlayerPlaceholder = !showPlayerControls && !showNotification && !!actingPlayer && actingPlayer.id !== user?.id;
   const hasHumanPlayers = players.some(p => !p.isAI);
   const showWaitingForPlayers = !hasHumanPlayers && !showPlayerControls && !showNotification && !showActingPlayerPlaceholder;
 
