@@ -61,6 +61,7 @@ export async function lockGameInternal(gameId: string) {
       // Lock the game
       game.lockTime = undefined;
       game.locked = true;
+      game.lockedAt = new Date();
       game.stage = 0; // Preflop
       game.playerBets = initializeBets(game.players.length);
 

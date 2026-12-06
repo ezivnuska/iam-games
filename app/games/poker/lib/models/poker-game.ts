@@ -18,6 +18,7 @@ export interface PokerGameDocument extends Document {
   stage: GameStage | number; // Stored as number in DB
   stageStatus?: StageStatus;    // NEW: Track stage lifecycle position
   locked: boolean; // Whether game is in progress (locked from new joins)
+  lockedAt?: Date; // When the current round was locked (stamped at lock time)
   lockTime?: Date; // When game will auto-lock
   queuedPlayers?: Array<{ id: string; username: string }>; // Players waiting to join when game unlocks
   processing: boolean; // Distributed lock for concurrent operations
@@ -185,6 +186,7 @@ const PokerGameSchema = new Schema<PokerGameDocument>(
     autoAdvanceMode: { type: Boolean, default: false, required: false },
 
     locked: { type: Boolean, default: false },
+    lockedAt: { type: Date, required: false },
     lockTime: { type: Date, required: false },
     queuedPlayers: {
       type: [{

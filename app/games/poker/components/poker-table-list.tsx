@@ -1,8 +1,10 @@
 'use client';
 
+import { useMemo } from 'react';
 import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { UserRole } from '@/app/lib/definitions/user';
+import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
 import Pot from './pot';
 import PokerDashboard from './poker-dashboard';
@@ -44,8 +46,17 @@ export default function PokerTableList({
     pendingLeaveUserId,
 }: PokerTableListProps) {
     const { players } = usePlayers();
-    const { locked, currentPlayerIndex, dealerButtonPosition, winner } = useGameState();
+    const { locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards } = useGameState();
     const { currentNotification } = useNotifications();
+
+    const winnerCards = useMemo(() => {
+        if (!winner || winner.isTie || communalCards.length === 0) return undefined;
+        const winnerPlayer = players.find(p => p.id === winner.winnerId);
+        if (!winnerPlayer || winnerPlayer.hand.length === 0) return undefined;
+        const bestHand = evaluateHand([...winnerPlayer.hand, ...communalCards]);
+        const winningIds = new Set(bestHand.cards.map(c => `${c.type}-${c.suit}`));
+        return { communal: communalCards, hole: winnerPlayer.hand, winningIds };
+    }, [winner, players, communalCards]);
     const hasHumanPlayers = players.some(p => !p.isAI);
     const { gameId } = useViewers();
     const { resetSingleton } = usePokerActions();
@@ -106,7 +117,7 @@ export default function PokerTableList({
                 <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
                     <Pot />
                     <CommunalCards />
-                    <GameOverlay message={overlayMessage} />
+                    <GameOverlay message={overlayMessage} winnerCards={winnerCards} />
                 </div>
                 {/* Bottom bar — always visible for timer and stage feedback */}
                 <div className='absolute bottom-0 left-0 right-0 z-20'>

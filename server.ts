@@ -263,8 +263,10 @@ app.prepare().then(() => {
 
     httpServer
         .once('error', (err) => { console.error(err); process.exit(1) })
-        .listen(port, hostname, () => {
+        .listen(port, hostname, async () => {
             console.log(`> Ready on http://${hostname}:${port}`)
             console.log(`> Socket.IO running on /games/api/socket/io`)
+            const { startAiOnlyWatchdog } = await import('./app/games/poker/lib/server/game/ai-only-watchdog')
+            startAiOnlyWatchdog()
         })
 })

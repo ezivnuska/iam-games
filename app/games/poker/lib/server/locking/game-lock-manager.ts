@@ -46,6 +46,7 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
         }
 
         gameToLock.locked = true;
+        gameToLock.lockedAt = new Date();
         gameToLock.lockTime = undefined; // Clear lock time since we're locking now
         gameToLock.stage = 0; // Preflop
         gameToLock.playerBets = initializeBets(gameToLock.players.length);

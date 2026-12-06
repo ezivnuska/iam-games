@@ -701,6 +701,31 @@ export class StageManager {
         return; // Exit early - no restart
       }
 
+      // Check if any human players remain - if not, reset without restarting
+      const humanCount = gameToReset.players.filter((p: Player) => !p.isAI).length;
+      if (humanCount === 0) {
+        // Reset AI chips and unlock; don't restart the game
+        gameToReset.players = gameToReset.players.map((p: Player) => ({
+          ...p,
+          chipCount: POKER_GAME_CONFIG.DEFAULT_STARTING_CHIPS,
+        }));
+        gameToReset.dealerButtonPosition = 0;
+        gameToReset.markModified('dealerButtonPosition');
+        gameToReset.locked = false;
+        gameToReset.markModified('winner');
+        gameToReset.markModified('stage');
+        gameToReset.markModified('communalCards');
+        gameToReset.markModified('playerBets');
+        gameToReset.markModified('pot');
+        gameToReset.markModified('pots');
+        gameToReset.markModified('actionHistory');
+        gameToReset.markModified('players');
+        await gameToReset.save();
+        await PokerSocketEmitter.emitNotificationCanceled();
+        await PokerSocketEmitter.emitStateUpdate(gameToReset);
+        return;
+      }
+
       gameToReset.markModified('winner');
       gameToReset.markModified('stage');
       gameToReset.markModified('communalCards');
