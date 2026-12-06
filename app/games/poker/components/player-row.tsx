@@ -21,6 +21,15 @@ interface PlayerRowProps {
     isPendingLeave?: boolean;
 }
 
+const ACTION_BADGE: Record<string, string> = {
+    'Bet':     'bg-orange-500/20 text-orange-300',
+    'Raised':  'bg-orange-500/20 text-orange-300',
+    'Called':  'bg-blue-500/20 text-blue-300',
+    'Checked': 'bg-green-500/20 text-green-300',
+    'Folded':  'bg-red-500/20 text-red-400',
+    'All-In':  'bg-red-500/20 text-red-300',
+};
+
 export default function PlayerRow({
     player,
     index,
@@ -91,7 +100,9 @@ export default function PlayerRow({
                         <span className='text-xs text-gray-400'>{player.chipCount}</span>
                     )}
                     {actionLabel && !player.isAllIn && (
-                        <span className='text-xs text-white/50'>· {actionLabel}</span>
+                        <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${ACTION_BADGE[actionLabel] ?? 'bg-white/10 text-white/50'}`}>
+                            {actionLabel}
+                        </span>
                     )}
                 </div>
             </div>
