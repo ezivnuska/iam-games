@@ -1,64 +1,17 @@
 'use client';
 
-import { useEffect } from 'react';
 import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { UserRole } from '@/app/lib/definitions/user';
-import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
-import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import CommunalCards from './communal-cards';
 import Pot from './pot';
 import PokerDashboard from './poker-dashboard';
-import PokerNotificationDisplay from './poker-notification-display';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
 import { Button } from '@iam/ui';
 import { useScreenOrientation } from '@/app/lib/hooks/use-screen-orientation';
 
 const MAX_SLOTS = 5;
-
-const ACTION_LABELS: Partial<Record<string, string>> = {
-    player_bet: 'Bet',
-    player_raise: 'Raised',
-    player_call: 'Called',
-    player_check: 'Checked',
-    player_fold: 'Folded',
-    player_all_in: 'All-In',
-};
-
-function NotificationBar() {
-    const { currentNotification } = useNotifications();
-    const { showPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
-
-    // Bridge: sync action notifications to per-player state; clear on stage advance
-    useEffect(() => {
-        if (!currentNotification) return;
-        const { type, metadata } = currentNotification;
-        if (type === 'action' && metadata?.playerId) {
-            const label = ACTION_LABELS[metadata.notificationType];
-            if (label) {
-                showPlayerNotification({
-                    playerId: metadata.playerId,
-                    message: label,
-                    timestamp: Date.now(),
-                });
-            }
-        }
-        if (metadata?.notificationType === 'stage_advanced') {
-            clearAllPlayerNotifications();
-        }
-    }, [currentNotification?.id]);
-
-    if (!currentNotification || currentNotification.type === 'action') return null;
-
-    return (
-        <div className='absolute top-0 left-0 right-0 z-10'>
-            <div className='w-full h-10 bg-gray-900/90 flex items-center justify-center'>
-                <PokerNotificationDisplay notification={currentNotification} />
-            </div>
-        </div>
-    );
-}
 
 function getBlindPositions(dealerButtonPosition: number, playerCount: number) {
     if (playerCount < 2) return { smallBlindPos: -1, bigBlindPos: -1 };
@@ -139,7 +92,6 @@ export default function PokerTableList({
                 className={`relative flex flex-col min-h-0 min-w-0 transition-[flex-basis] duration-300 ease-in-out ${isLandscape ? 'border-r border-green-700' : 'border-b border-green-700'}`}
                 style={{ flexGrow: 1, flexShrink: 1, flexBasis: (hasHumanPlayers || locked) ? '50%' : '20%' }}
             >
-                <NotificationBar />
                 <div className='flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
                     <Pot />
                     <CommunalCards />

@@ -1,18 +1,23 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useGameState, usePlayers, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
 import { useNotificationPotSync } from '@/app/games/poker/lib/hooks/use-notification-pot-sync';
 import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
+import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
+import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
+import { useUser } from '@/app/lib/providers/user-provider';
 import PlayerControls from './player-controls';
+import PokerNotificationDisplay from './poker-notification-display';
 
-const STAGE_NAMES: Record<number, string> = {
-  0: 'Pre-Flop',
-  1: 'Flop',
-  2: 'Turn',
-  3: 'River',
-  4: 'Showdown',
+const ACTION_LABELS: Partial<Record<string, string>> = {
+  player_bet: 'Bet',
+  player_raise: 'Raised',
+  player_call: 'Called',
+  player_check: 'Checked',
+  player_fold: 'Folded',
+  player_all_in: 'All-In',
 };
 
 interface PokerDashboardProps {
@@ -28,37 +33,50 @@ export default function PokerDashboard({
   usePokerEventHandler(gameId);
   useNotificationPotSync();
 
-  const { actionTimer, stage, locked } = useGameState();
+  const { actionTimer } = useGameState();
   const { players } = usePlayers();
+  const { currentNotification } = useNotifications();
+  const { showPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
+  const { user } = useUser();
 
   const timerPercentage = useActionTimerPercentage(actionTimer ?? undefined);
 
-  const [flashStageName, setFlashStageName] = useState<string | null>(null);
-  const prevStageRef = useRef(stage);
+  // Bridge: sync action notifications to per-player state; clear on stage advance
   useEffect(() => {
-    if (stage !== prevStageRef.current) {
-      prevStageRef.current = stage;
-      const name = locked ? (STAGE_NAMES[stage] ?? null) : null;
-      if (name) {
-        setFlashStageName(name);
-        const t = setTimeout(() => setFlashStageName(null), 2000);
-        return () => clearTimeout(t);
+    if (!currentNotification) return;
+    const { type, metadata } = currentNotification;
+    if (type === 'action' && metadata?.playerId) {
+      const label = ACTION_LABELS[metadata.notificationType];
+      if (label) {
+        showPlayerNotification({
+          playerId: metadata.playerId,
+          message: label,
+          timestamp: Date.now(),
+        });
       }
     }
-  }, [stage, locked]);
+    if (metadata?.notificationType === 'stage_advanced') {
+      clearAllPlayerNotifications();
+    }
+  }, [currentNotification?.id]);
 
   const actingPlayer = actionTimer?.targetPlayerId
     ? players.find(p => p.id === actionTimer.targetPlayerId)
     : null;
 
-  const showActingPlayerPlaceholder = !showPlayerControls && actingPlayer && !actingPlayer.isAI;
+  const showNotification = !showPlayerControls && !!currentNotification && currentNotification.type !== 'action';
+  const showActingPlayerPlaceholder = !showPlayerControls && !showNotification && !!actingPlayer && !actingPlayer.isAI && actingPlayer.id !== user?.id;
   const hasHumanPlayers = players.some(p => !p.isAI);
-  const showWaitingForPlayers = !hasHumanPlayers && !showPlayerControls && !showActingPlayerPlaceholder;
+  const showWaitingForPlayers = !hasHumanPlayers && !showPlayerControls && !showNotification && !showActingPlayerPlaceholder;
 
   return (
     <div className='relative w-full h-10 bg-gray-900/90 flex items-center justify-center overflow-hidden'>
       {showPlayerControls && (
         <PlayerControls onActionTaken={onActionTaken} />
+      )}
+
+      {showNotification && (
+        <PokerNotificationDisplay notification={currentNotification} />
       )}
 
       {showActingPlayerPlaceholder && (
@@ -72,13 +90,6 @@ export default function PokerDashboard({
           Waiting for players
         </div>
       )}
-
-      {/* Stage name flash */}
-      <div className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-500 ${flashStageName ? 'opacity-100' : 'opacity-0'}`}>
-        <span className='text-sm font-semibold tracking-widest uppercase text-white/70'>
-          {flashStageName}
-        </span>
-      </div>
 
       {/* Action timer bar */}
       {timerPercentage > 0 && (
