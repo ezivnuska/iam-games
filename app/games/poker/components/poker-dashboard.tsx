@@ -84,13 +84,13 @@ export default function PokerDashboard({
       )}
 
       {showActingPlayerPlaceholder && (
-        <div className='text-sm text-white/50 px-4'>
+        <div className='text-sm text-white/50'>
           Waiting for {actingPlayer.username}...
         </div>
       )}
 
       {showWaitingForPlayers && (
-        <div className='text-sm text-white/30 px-4'>
+        <div className='text-sm text-white/30'>
           Waiting for players
         </div>
       )}

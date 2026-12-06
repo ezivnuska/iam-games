@@ -141,10 +141,10 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
   const isAllInSelected = selectedAction === 'all_in';
 
   return (
-    <div id='playerControls' className='flex h-full w-full items-center px-2 gap-2'>
+    <div id='playerControls' className='flex h-full w-full items-center'>
 
       {/* Selectable area */}
-      <div ref={containerRef} className='relative flex flex-1 items-center gap-1'>
+      <div ref={containerRef} className='relative flex flex-1 items-center'>
 
         {/* All In */}
         <button

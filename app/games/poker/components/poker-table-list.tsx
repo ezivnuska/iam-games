@@ -91,7 +91,7 @@ export default function PokerTableList({
             return (
                 <div
                     key={`empty-${slot.slotIndex}`}
-                    className='flex h-12 w-full rounded-lg border border-dashed border-gray-600 opacity-30'
+                    className='flex h-12 w-full border border-dashed border-gray-600 opacity-30'
                 />
             );
         }
@@ -132,7 +132,7 @@ export default function PokerTableList({
 
             {/* Player list — 80% pre-game, 50% in-game */}
             <div
-                className='flex flex-col min-h-0 overflow-y-auto px-2 py-2 gap-1 transition-[flex-basis] duration-300 ease-in-out'
+                className='flex flex-col min-h-0 overflow-y-auto transition-[flex-basis] duration-300 ease-in-out'
                 style={{ flexGrow: 1, flexShrink: 1, flexBasis: (hasHumanPlayers || locked) ? '50%' : '80%' }}
             >
                 {renderSlots()}

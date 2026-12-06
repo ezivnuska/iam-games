@@ -50,7 +50,7 @@ export default function PlayerRow({
 
     return (
         <div className={clsx(
-            'relative flex items-center gap-3 px-3 py-2 rounded-lg overflow-hidden transition-all duration-300',
+            'relative flex items-center gap-3 px-3 py-2 overflow-hidden transition-all duration-300',
             {
                 'opacity-50': player.isAway || player.folded || isPendingLeave,
                 'bg-green-400 shadow-[0_0_16px_rgba(74,222,128,0.65)]': isActive,
