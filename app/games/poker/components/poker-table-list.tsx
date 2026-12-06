@@ -8,8 +8,10 @@ import Pot from './pot';
 import PokerDashboard from './poker-dashboard';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
+import GameOverlay from './game-overlay';
 import { Button } from '@iam/ui';
 import { useScreenOrientation } from '@/app/lib/hooks/use-screen-orientation';
+import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 
 const MAX_SLOTS = 5;
 
@@ -42,7 +44,8 @@ export default function PokerTableList({
     pendingLeaveUserId,
 }: PokerTableListProps) {
     const { players } = usePlayers();
-    const { locked, currentPlayerIndex, dealerButtonPosition } = useGameState();
+    const { locked, currentPlayerIndex, dealerButtonPosition, winner } = useGameState();
+    const { currentNotification } = useNotifications();
     const hasHumanPlayers = players.some(p => !p.isAI);
     const { gameId } = useViewers();
     const { resetSingleton } = usePokerActions();
@@ -50,6 +53,14 @@ export default function PokerTableList({
 
     const orientation = useScreenOrientation();
     const isLandscape = orientation === 'landscape';
+
+    const overlayMessage = winner
+      ? winner.handRank
+        ? `${winner.winnerName} wins with ${winner.handRank}!`
+        : `${winner.winnerName} wins!`
+      : (!locked && currentNotification?.metadata?.notificationType === 'game_starting')
+        ? currentNotification.message
+        : null;
 
     const { smallBlindPos, bigBlindPos } = getBlindPositions(dealerButtonPosition, players.length);
 
@@ -92,9 +103,10 @@ export default function PokerTableList({
                 className={`relative flex flex-col min-h-0 min-w-0 transition-[flex-basis] duration-300 ease-in-out ${isLandscape ? 'border-r border-green-700' : 'border-b border-green-700'}`}
                 style={{ flexGrow: 1, flexShrink: 1, flexBasis: (hasHumanPlayers || locked) ? '50%' : '20%' }}
             >
-                <div className='flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
+                <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
                     <Pot />
                     <CommunalCards />
+                    <GameOverlay message={overlayMessage} />
                 </div>
                 {/* Bottom bar — always visible for timer and stage feedback */}
                 <div className='absolute bottom-0 left-0 right-0 z-20'>

@@ -64,7 +64,11 @@ export default function PokerDashboard({
     ? players.find(p => p.id === actionTimer.targetPlayerId)
     : null;
 
-  const showNotification = !showPlayerControls && !!currentNotification && currentNotification.type !== 'action';
+  const overlayTypes = ['game_starting', 'winner_determined', 'game_tied'];
+  const showNotification = !showPlayerControls &&
+    !!currentNotification &&
+    currentNotification.type !== 'action' &&
+    !overlayTypes.includes(currentNotification.metadata?.notificationType ?? '');
   const showActingPlayerPlaceholder = !showPlayerControls && !showNotification && !!actingPlayer && !actingPlayer.isAI && actingPlayer.id !== user?.id;
   const hasHumanPlayers = players.some(p => !p.isAI);
   const showWaitingForPlayers = !hasHumanPlayers && !showPlayerControls && !showNotification && !showActingPlayerPlaceholder;
