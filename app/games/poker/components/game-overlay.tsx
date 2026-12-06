@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import type { Card as CardType } from '@/app/games/poker/lib/definitions/poker';
 import Card from './card';
 
@@ -14,6 +15,8 @@ interface WinnerCards {
 interface GameOverlayProps {
   message: string | null;
   winnerCards?: WinnerCards;
+  countdownDuration?: number; // ms
+  countdownStart?: number;    // ms timestamp
 }
 
 const STAGGER_X = 22;
@@ -43,8 +46,23 @@ function FannedCards({ cards, winningIds }: { cards: CardType[]; winningIds: Set
   );
 }
 
-export default function GameOverlay({ message, winnerCards }: GameOverlayProps) {
+export default function GameOverlay({ message, winnerCards, countdownDuration, countdownStart }: GameOverlayProps) {
   const showCards = !!winnerCards && winnerCards.communal.length > 0 && winnerCards.hole.length > 0;
+
+  const [barPercent, setBarPercent] = useState(100);
+  useEffect(() => {
+    if (!countdownDuration || !countdownStart) {
+      setBarPercent(100);
+      return;
+    }
+    const tick = () => {
+      const elapsed = Date.now() - countdownStart;
+      setBarPercent(Math.max(0, 100 - (elapsed / countdownDuration) * 100));
+    };
+    tick();
+    const id = setInterval(tick, 100);
+    return () => clearInterval(id);
+  }, [countdownDuration, countdownStart]);
 
   return (
     <div
@@ -55,6 +73,15 @@ export default function GameOverlay({ message, winnerCards }: GameOverlayProps) 
       <span className='text-white text-lg font-semibold text-center px-4'>
         {message}
       </span>
+
+      {countdownDuration && (
+        <div className='w-32 h-1 rounded-full bg-white/15 overflow-hidden'>
+          <div
+            className='h-full bg-white/60 rounded-full'
+            style={{ width: `${barPercent}%` }}
+          />
+        </div>
+      )}
 
       {showCards && (
         <div className='flex items-center gap-4'>

@@ -65,13 +65,18 @@ export default function PokerTableList({
     const orientation = useScreenOrientation();
     const isLandscape = orientation === 'landscape';
 
+    const isGameStarting = !winner && !locked && currentNotification?.metadata?.notificationType === 'game_starting';
+
     const overlayMessage = winner
       ? winner.handRank
         ? `${winner.winnerName} wins with ${winner.handRank}!`
         : `${winner.winnerName} wins!`
-      : (!locked && currentNotification?.metadata?.notificationType === 'game_starting')
-        ? currentNotification.message
+      : isGameStarting
+        ? currentNotification!.message
         : null;
+
+    const countdownDuration = isGameStarting ? currentNotification!.duration : undefined;
+    const countdownStart = isGameStarting ? currentNotification!.timestamp : undefined;
 
     const { smallBlindPos, bigBlindPos } = getBlindPositions(dealerButtonPosition, players.length);
 
@@ -117,7 +122,7 @@ export default function PokerTableList({
                 <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
                     <Pot />
                     <CommunalCards />
-                    <GameOverlay message={overlayMessage} winnerCards={winnerCards} />
+                    <GameOverlay message={overlayMessage} winnerCards={winnerCards} countdownDuration={countdownDuration} countdownStart={countdownStart} />
                 </div>
                 {/* Bottom bar — always visible for timer and stage feedback */}
                 <div className='absolute bottom-0 left-0 right-0 z-20'>
