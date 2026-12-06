@@ -208,7 +208,7 @@ export default function PokerTable() {
   if (isLoading || !guestRestorationComplete) return null;
 
   return (
-    <PageContent scrollable={false} fullscreen>
+    <PageContent scrollable={false}>
       <PokerTableList
         showPlayerControls={showPlayerControls}
         handleActionTaken={handleActionTaken}

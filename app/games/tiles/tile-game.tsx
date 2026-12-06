@@ -39,7 +39,7 @@ export default function TileGame() {
     }, [])
 
     return (
-        <PageContent scrollable={false} fullscreen>
+        <PageContent scrollable={false}>
             <div className='flex flex-1 min-h-0 min-w-0 items-center justify-center'>
                 <TileBoard />
             </div>
