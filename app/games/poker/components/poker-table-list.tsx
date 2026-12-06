@@ -76,6 +76,7 @@ interface PokerTableListProps {
     actionTriggered: boolean;
     showStaleModal: boolean;
     handleStaleReset: () => void;
+    pendingLeaveUserId?: string;
 }
 
 export default function PokerTableList({
@@ -84,6 +85,7 @@ export default function PokerTableList({
     actionTriggered,
     showStaleModal,
     handleStaleReset,
+    pendingLeaveUserId,
 }: PokerTableListProps) {
     const { players } = usePlayers();
     const { locked, currentPlayerIndex, dealerButtonPosition } = useGameState();
@@ -124,6 +126,7 @@ export default function PokerTableList({
                 isSmallBlind={slot.slotIndex === smallBlindPos}
                 isBigBlind={slot.slotIndex === bigBlindPos}
                 actionTriggered={actionTriggered}
+                isPendingLeave={pendingLeaveUserId === slot.player.id}
             />
         );
     });

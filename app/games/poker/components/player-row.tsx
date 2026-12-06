@@ -18,6 +18,7 @@ interface PlayerRowProps {
     isSmallBlind: boolean;
     isBigBlind: boolean;
     actionTriggered: boolean;
+    isPendingLeave?: boolean;
 }
 
 export default function PlayerRow({
@@ -29,6 +30,7 @@ export default function PlayerRow({
     isSmallBlind,
     isBigBlind,
     actionTriggered,
+    isPendingLeave,
 }: PlayerRowProps) {
     const { winner, actionTimer, locked } = useGameState();
     const { getPlayerNotification } = usePlayerNotifications();
@@ -45,7 +47,7 @@ export default function PlayerRow({
         <div className={clsx(
             'relative flex items-center gap-3 px-3 py-2 rounded-lg border-l-4 overflow-hidden transition-opacity duration-300',
             {
-                'opacity-50': player.isAway || player.folded,
+                'opacity-50': player.isAway || player.folded || isPendingLeave,
                 'border-white bg-black/60': isCurrentPlayer && !player.folded,
                 'border-transparent bg-black/30': !isCurrentPlayer || player.folded,
                 'border-yellow-400': isWinner,
@@ -78,6 +80,9 @@ export default function PlayerRow({
                         <span className='flex items-center justify-center w-4 h-4 rounded-full bg-red-600 text-white text-[10px] font-bold shrink-0'>B</span>
                     )}
                     <PlayerConnectionStatus playerId={player.id} lastHeartbeat={player.lastHeartbeat} isCurrentPlayer={isCurrentPlayer} />
+                    {isPendingLeave && (
+                        <span className='text-[10px] text-orange-400 italic'>Leaving</span>
+                    )}
                 </div>
                 <div className='flex items-center gap-1'>
                     {player.isAllIn && !winner ? (

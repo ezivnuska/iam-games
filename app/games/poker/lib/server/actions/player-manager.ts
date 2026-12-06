@@ -243,9 +243,12 @@ export async function handlePlayerLeave(
       return { success: false, gameState: null, error: 'Game not found' };
     }
 
-    // Players can only leave when game is unlocked
+    // Players can only leave when unlocked, unless they've already folded
     if (gameBefore.locked) {
-      return { success: false, gameState: null, error: 'Cannot leave - game is in progress' };
+      const leavingPlayer = gameBefore.players.find((p: Player) => p.id === userId);
+      if (!leavingPlayer?.folded) {
+        return { success: false, gameState: null, error: 'Cannot leave - game is in progress' };
+      }
     }
 
     const hadTimer = !!gameBefore.actionTimer;

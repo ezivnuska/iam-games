@@ -89,5 +89,5 @@ export function useSetHeaderExtra(node: React.ReactNode | null) {
     useEffect(() => {
         setHeaderExtra(node);
         return () => setHeaderExtra(null);
-    });
+    }, [node, setHeaderExtra]);
 }
