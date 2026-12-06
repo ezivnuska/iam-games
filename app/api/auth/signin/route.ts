@@ -2,7 +2,8 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import { connectToDatabase, UserModel } from '@iam/db';
+import { connectToDatabase } from '@/app/lib/mongoose';
+import UserModel from '@/app/lib/models/user';
 import { encodeNextAuthCookie, getNextAuthCookieName } from '@/app/lib/utils/auth/nextauth';
 import { VERIFICATION_CUTOFF } from '@iam/shared-types';
 

@@ -69,6 +69,8 @@ app.prepare().then(() => {
 
     const onlineUsers = new Map<string, Set<string>>()
     const onlineUsernames = new Map<string, string>()
+    // gameId → Set of socket IDs currently on the poker page
+    const watchersByGame = new Map<string, Set<string>>()
 
     io.on('connection', (socket: AppSocket) => {
         socket.on('register', async (data: unknown) => {
@@ -220,6 +222,22 @@ app.prepare().then(() => {
             } catch { /* Silently fail */ }
         })
 
+        socket.on('poker:watching', ({ gameId }: { gameId: string }) => {
+            if (!gameId) return
+            if (!watchersByGame.has(gameId)) watchersByGame.set(gameId, new Set())
+            watchersByGame.get(gameId)!.add(socket.id)
+            io.emit('poker:watcher_count', { gameId, count: watchersByGame.get(gameId)!.size })
+        })
+
+        socket.on('poker:stop_watching', ({ gameId }: { gameId: string }) => {
+            if (!gameId) return
+            const watchers = watchersByGame.get(gameId)
+            if (watchers) {
+                watchers.delete(socket.id)
+                io.emit('poker:watcher_count', { gameId, count: watchers.size })
+            }
+        })
+
         socket.on('disconnect', () => {
             if (socket.data.userId) {
                 const userId = socket.data.userId
@@ -231,6 +249,13 @@ app.prepare().then(() => {
                         onlineUsernames.delete(userId)
                         io.emit('user:offline', { userId })
                     }
+                }
+            }
+            // Remove from all watcher sets
+            for (const [gameId, sockets] of watchersByGame) {
+                if (sockets.has(socket.id)) {
+                    sockets.delete(socket.id)
+                    io.emit('poker:watcher_count', { gameId, count: sockets.size })
                 }
             }
         })

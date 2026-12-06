@@ -58,6 +58,9 @@ export const SOCKET_EVENTS = {
     POKER_NOTIFICATION: 'poker:notification',
     POKER_NOTIFICATION_CANCELED: 'poker:notification_canceled',
     POKER_WINNER_NOTIFICATION_COMPLETE: 'poker:winner_notification_complete',
+
+    // Poker events - Watchers
+    POKER_WATCHER_COUNT: 'poker:watcher_count',
 } as const
 
 export type SocketEventType = typeof SOCKET_EVENTS[keyof typeof SOCKET_EVENTS]

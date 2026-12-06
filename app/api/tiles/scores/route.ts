@@ -15,8 +15,9 @@ export const GET = withRateLimit(RATE_LIMITS.READ, async () => {
         const { connectToDatabase } = await import('@/app/lib/mongoose')
         await connectToDatabase()
 
-        const { TileScoreModel } = await import('@iam/db')
+        const { default: TileScoreModel } = await import('@/app/lib/models/tile-score')
         const { default: UserModel } = await import('@/app/lib/models/user')
+        await import('@/app/lib/models/image') // register Image schema for populate
 
         const rawScores = await TileScoreModel.find().lean()
 
@@ -67,7 +68,7 @@ export const POST = withRateLimit(RATE_LIMITS.GAME_ACTION, withAuth(async (reque
         const { connectToDatabase } = await import('@/app/lib/mongoose')
         await connectToDatabase()
 
-        const { TileScoreModel } = await import('@iam/db')
+        const { default: TileScoreModel } = await import('@/app/lib/models/tile-score')
 
         const newScore = await TileScoreModel.create({
             userId: user.id,
@@ -105,7 +106,7 @@ export const DELETE = withRateLimit(RATE_LIMITS.DESTRUCTIVE, withAuth(async (_re
         const { connectToDatabase } = await import('@/app/lib/mongoose')
         await connectToDatabase()
 
-        const { TileScoreModel } = await import('@iam/db')
+        const { default: TileScoreModel } = await import('@/app/lib/models/tile-score')
         await TileScoreModel.deleteMany({})
 
         return Response.json({ success: true })

@@ -4,9 +4,9 @@
 
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { useRouter } from 'next/navigation';
 import { PageContent } from '@iam/ui';
-import { useSetTitle, useSetScreenLayout, useSetLeaveHandler, useSetJoinHandler } from '@/app/lib/providers/title-provider';
+import { useSetTitle, useSetScreenLayout, useSetLeaveHandler, useSetJoinHandler, useSetHeaderExtra } from '@/app/lib/providers/title-provider';
+import WatcherCount from './watcher-count';
 import { usePlayers, useGameState, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser, createGuestUser } from '@/app/lib/providers/user-provider';
 import { saveGuestCredentials, loadGuestCredentials, clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
@@ -22,12 +22,11 @@ export default function PokerTable() {
   useSetTitle('Poker');
   useSetScreenLayout('game');
   const { players } = usePlayers();
-  const { stage, locked, currentPlayerIndex, winner, isLoading, canPlayerAct, setSelectedAction } = useGameState();
+  const { stage, locked, currentPlayerIndex, winner, isLoading, canPlayerAct } = useGameState();
   const { gameId } = useViewers();
-  const { setTurnTimerAction, leaveGame, joinGame } = usePokerActions();
+  const { leaveGame, joinGame } = usePokerActions();
   const { user, status, setUser } = useUser();
   const { socket, isConnected } = useSocket();
-  const router = useRouter();
   // Restore guest user from localStorage on page load (for reconnection after refresh)
   const [guestRestorationComplete, setGuestRestorationComplete] = useState(false);
 
@@ -103,21 +102,11 @@ export default function PokerTable() {
     };
   }, [players, user?.id, currentPlayerIndex]);
 
+  const [watcherCount, setWatcherCount] = useState(0);
+
   const handleLeave = useCallback(() => {
-    if (userGameInfo.isUserInGame && gameId) {
-      if (locked && !winner) {
-        // Game actively running — set fold preset and store flag for return
-        try { localStorage.setItem('poker_pending_leave', gameId); } catch {}
-        setTurnTimerAction('fold');
-      } else if (!locked) {
-        // Pre-game lobby — remove immediately
-        leaveGame();
-      }
-      // If locked && winner: game just ended but server hasn't unlocked yet;
-      // navigate away and the return effect will auto-leave once the game unlocks.
-    }
-    router.push('/');
-  }, [userGameInfo.isUserInGame, gameId, locked, winner, setTurnTimerAction, leaveGame, router]);
+    leaveGame();
+  }, [leaveGame]);
 
   useSetLeaveHandler(userGameInfo.isUserInGame ? handleLeave : null);
 
@@ -149,44 +138,20 @@ export default function PokerTable() {
 
   useSetJoinHandler(canJoin ? handleJoinClick : null);
 
-  // Reactive: handle pending-leave flag on every state change so leaveGame() fires
-  // as soon as the game unlocks after the player pressed Leave mid-game.
+  // Emit poker:watching on mount so the server counts this connection as a viewer
   useEffect(() => {
-    if (isLoading || !guestRestorationComplete || !gameId) return;
+    if (!socket || !gameId || !isConnected) return;
+    socket.emit('poker:watching', { gameId });
+    return () => { socket.emit('poker:stop_watching', { gameId }); };
+  }, [socket, gameId, isConnected]);
 
-    let pendingGameId: string | null = null;
-    try { pendingGameId = localStorage.getItem('poker_pending_leave'); } catch {}
-    if (pendingGameId !== gameId) return;
-
-    if (!userGameInfo.isUserInGame) {
-      try { localStorage.removeItem('poker_pending_leave'); } catch {}
-      return;
-    }
-
-    if (locked) {
-      setSelectedAction('fold');
-    } else {
-      try { localStorage.removeItem('poker_pending_leave'); } catch {}
-      leaveGame();
-    }
-  }, [isLoading, guestRestorationComplete, gameId, userGameInfo.isUserInGame, locked, setSelectedAction, leaveGame]);
-
-  // One-shot on mount: auto-leave if the player returns to a game that already ended
-  // (navigated away without pressing Leave). Gate prevents firing during ongoing sessions.
-  const returnCheckDoneRef = useRef(false);
+  // Track live watcher count broadcast by the server
   useEffect(() => {
-    if (isLoading || !guestRestorationComplete || !gameId) return;
-    if (returnCheckDoneRef.current) return;
-    returnCheckDoneRef.current = true;
-
-    let pendingGameId: string | null = null;
-    try { pendingGameId = localStorage.getItem('poker_pending_leave'); } catch {}
-    if (pendingGameId === gameId) return; // already handled by the reactive effect above
-
-    if (winner && !locked && userGameInfo.isUserInGame) {
-      leaveGame();
-    }
-  }, [isLoading, guestRestorationComplete, gameId, userGameInfo.isUserInGame, locked, winner, leaveGame]);
+    if (!socket || !gameId) return;
+    const handleCount = ({ count }: { gameId: string; count: number }) => setWatcherCount(count);
+    socket.on(SOCKET_EVENTS.POKER_WATCHER_COUNT, handleCount);
+    return () => { socket.off(SOCKET_EVENTS.POKER_WATCHER_COUNT, handleCount); };
+  }, [socket, gameId]);
 
   useEffect(() => {
     if (currentPlayerIndex !== prevPlayerIndexRef.current) {
@@ -211,11 +176,11 @@ export default function PokerTable() {
     return () => { socket.off(SOCKET_EVENTS.POKER_NOTIFICATION, handleTimerAction); };
   }, [socket, user?.id]);
 
+  const seatedHumanCount = players.filter(p => !p.isAI).length;
+  useSetHeaderExtra(<WatcherCount count={Math.max(0, watcherCount - seatedHumanCount)} />);
+
   const showPlayerControls = locked && canPlayerAct && !actionTriggered && !winner && stage < 4;
-  const handleActionTaken = () => {
-    setActionTriggered(true);
-    try { localStorage.removeItem('poker_pending_leave'); } catch {}
-  };
+  const handleActionTaken = () => setActionTriggered(true);
 
   useEffect(() => {
     const prev = document.body.style.overscrollBehavior

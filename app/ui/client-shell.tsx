@@ -17,7 +17,7 @@ interface ClientShellProps {
 
 function ShellInner({ children, loggedIn: initialLoggedIn }: ClientShellProps) {
     const { footer } = useFooter();
-    const { title, screenLayout, leaveHandler, joinHandler } = useTitle();
+    const { title, screenLayout, leaveHandler, joinHandler, headerExtra } = useTitle();
     const isLandscape = useHorizontalLayout();
     const pathname = usePathname();
     const { user } = useUser();
@@ -27,7 +27,7 @@ function ShellInner({ children, loggedIn: initialLoggedIn }: ClientShellProps) {
     const loggedIn = user !== null;
     const showGameNav = loggedIn || !!title;
 
-    const headerEnd = leaveHandler ? (
+    const headerActionButton = leaveHandler ? (
         <button
             onClick={leaveHandler}
             className='text-sm text-white/70 hover:text-white transition-colors px-2 py-1'
@@ -45,6 +45,13 @@ function ShellInner({ children, loggedIn: initialLoggedIn }: ClientShellProps) {
         <SignInButton onClick={() => setShowSignIn(true)} />
     ) : loggedIn ? (
         <SignOutButton />
+    ) : undefined;
+
+    const headerEnd = (headerExtra || headerActionButton) ? (
+        <div className='flex items-center gap-2'>
+            {headerExtra}
+            {headerActionButton}
+        </div>
     ) : undefined;
 
     return (

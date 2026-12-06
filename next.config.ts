@@ -6,6 +6,10 @@ const mongoosePath = resolve('./node_modules/mongoose');
 
 const nextConfig: NextConfig = {
     basePath: '/games',
+    // Allow Turbopack and production file tracing to reach symlinked @iam/* packages
+    // that live in ../iam-next-mongo/packages/. Without this, Turbopack panics when
+    // global.css's @source directive references .tsx files there.
+    outputFileTracingRoot: resolve('..'),
     transpilePackages: ['@iam/shared-types', '@iam/db', '@iam/ui'],
     images: {
         remotePatterns: [

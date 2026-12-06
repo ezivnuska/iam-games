@@ -13,6 +13,8 @@ interface TitleContextValue {
     setLeaveHandler: (fn: (() => void) | null) => void;
     joinHandler: (() => void) | null;
     setJoinHandler: (fn: (() => void) | null) => void;
+    headerExtra: React.ReactNode | null;
+    setHeaderExtra: (node: React.ReactNode | null) => void;
 }
 
 const TitleContext = createContext<TitleContextValue>({
@@ -24,6 +26,8 @@ const TitleContext = createContext<TitleContextValue>({
     setLeaveHandler: () => {},
     joinHandler: null,
     setJoinHandler: () => {},
+    headerExtra: null,
+    setHeaderExtra: () => {},
 });
 
 export function TitleProvider({ children }: { children: React.ReactNode }) {
@@ -31,8 +35,9 @@ export function TitleProvider({ children }: { children: React.ReactNode }) {
     const [screenLayout, setScreenLayout] = useState<ScreenLayout>('default');
     const [leaveHandler, setLeaveHandler] = useState<(() => void) | null>(null);
     const [joinHandler, setJoinHandler] = useState<(() => void) | null>(null);
+    const [headerExtra, setHeaderExtra] = useState<React.ReactNode | null>(null);
     return (
-        <TitleContext.Provider value={{ title, setTitle, screenLayout, setScreenLayout, leaveHandler, setLeaveHandler, joinHandler, setJoinHandler }}>
+        <TitleContext.Provider value={{ title, setTitle, screenLayout, setScreenLayout, leaveHandler, setLeaveHandler, joinHandler, setJoinHandler, headerExtra, setHeaderExtra }}>
             {children}
         </TitleContext.Provider>
     );
@@ -77,4 +82,12 @@ export function useSetJoinHandler(handler: (() => void) | null) {
         setJoinHandler(() => handler);
         return () => setJoinHandler(null);
     }, [handler]);
+}
+
+export function useSetHeaderExtra(node: React.ReactNode | null) {
+    const { setHeaderExtra } = useTitle();
+    useEffect(() => {
+        setHeaderExtra(node);
+        return () => setHeaderExtra(null);
+    });
 }
