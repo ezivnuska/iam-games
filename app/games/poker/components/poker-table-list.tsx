@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
+import { UserRole } from '@/app/lib/definitions/user';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import CommunalCards from './communal-cards';
@@ -157,7 +158,7 @@ export default function PokerTableList({
                 {renderSlots()}
             </div>
 
-            {gameId && (
+            {gameId && user?.role === UserRole.Admin && (
                 <Button
                     onClick={resetSingleton}
                     size='sm'
