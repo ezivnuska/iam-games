@@ -248,6 +248,11 @@ app.prepare().then(() => {
                         onlineUsers.delete(userId)
                         onlineUsernames.delete(userId)
                         io.emit('user:offline', { userId })
+                        fetch(`http://localhost:${port}/games/api/socket/emit`, {
+                            method: 'POST',
+                            headers: internalHeaders,
+                            body: JSON.stringify({ signal: 'poker:player_disconnected', userId }),
+                        }).catch(() => { /* fire-and-forget */ })
                     }
                 }
             }

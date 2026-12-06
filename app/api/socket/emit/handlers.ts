@@ -260,6 +260,33 @@ export async function handlePlayerReconnected(body: SignalBody): Promise<NextRes
     return NextResponse.json({ success: true, wasAway })
 }
 
+export async function handlePlayerDisconnected(body: SignalBody): Promise<NextResponse> {
+    const { userId } = body
+    if (!userId) return NextResponse.json({ error: 'Missing userId' }, { status: 400 })
+
+    const validation = await validateUserId(userId)
+    if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 403 })
+
+    const { PokerGame } = await import('@/app/games/poker/lib/models/poker-game')
+    const game = await PokerGame.findOne({ code: 'MAIN' })
+    if (!game) return NextResponse.json({ success: true, message: 'No active game' })
+
+    const playerIndex = game.players.findIndex((p: { id: string }) => p.id === userId)
+    if (playerIndex === -1) return NextResponse.json({ success: true, message: 'Player not in game' })
+
+    const player = game.players[playerIndex]
+    if (player.isAway) return NextResponse.json({ success: true, message: 'Already away' })
+
+    player.isAway = true
+    game.markModified('players')
+    await game.save()
+
+    const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper')
+    await PokerSocketEmitter.emitPlayerPresenceUpdated({ playerId: userId, isAway: true })
+
+    return NextResponse.json({ success: true })
+}
+
 // ---------------------------------------------------------------------------
 // Dispatch table
 // ---------------------------------------------------------------------------
@@ -274,4 +301,5 @@ export const SIGNAL_HANDLERS: Record<string, (body: SignalBody) => Promise<NextR
     'poker:set_presence':                 handleSetPresence,
     'poker:winner_notification_complete': handleWinnerNotificationComplete,
     'poker:player_reconnected':           handlePlayerReconnected,
+    'poker:player_disconnected':          handlePlayerDisconnected,
 }

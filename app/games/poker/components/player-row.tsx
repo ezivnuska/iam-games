@@ -69,7 +69,7 @@ export default function PlayerRow({
             {/* Username + badges */}
             <div className='flex flex-col min-w-0 flex-1'>
                 <div className='flex items-center gap-1.5 flex-wrap'>
-                    <span className={`text-sm font-medium truncate ${isActive ? 'text-gray-900' : 'text-white'}`}>{player.username}</span>
+                    <span className={`text-base font-medium truncate ${isActive ? 'text-gray-900' : 'text-white'}`}>{player.username}</span>
                     {isDealer && locked && !winner && (
                         <span className='flex items-center justify-center w-4 h-4 rounded-full bg-yellow-500 text-black text-[10px] font-bold shrink-0'>D</span>
                     )}
@@ -86,12 +86,12 @@ export default function PlayerRow({
                 </div>
                 <div className='flex items-center gap-1'>
                     {player.isAllIn && !winner ? (
-                        <span className='text-white px-1 py-0.5 bg-red-500 rounded text-[10px] font-bold'>ALL-IN</span>
+                        <span className='text-white px-1 py-0.5 bg-red-500 rounded text-xs font-bold'>ALL-IN</span>
                     ) : (
-                        <span className={`text-xs ${isActive ? 'text-gray-700' : 'text-gray-400'}`}>{player.chipCount}</span>
+                        <span className={`text-sm ${isActive ? 'text-gray-700' : 'text-gray-400'}`}>{player.chipCount}</span>
                     )}
                     {actionLabel && !player.isAllIn && (
-                        <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${ACTION_BADGE[actionLabel] ?? 'bg-white/10 text-white/50'}`}>
+                        <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${ACTION_BADGE[actionLabel] ?? 'bg-white/10 text-white/50'}`}>
                             {actionLabel}
                         </span>
                     )}
