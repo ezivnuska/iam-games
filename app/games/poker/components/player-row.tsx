@@ -27,6 +27,8 @@ const ACTION_BADGE: Record<string, string> = {
     'Checked': 'bg-green-500/20 text-green-300',
     'Folded':  'bg-red-500/20 text-red-400',
     'All-In':  'bg-red-500/20 text-red-300',
+    'SB':      'bg-blue-500/20 text-blue-300',
+    'BB':      'bg-red-500/20 text-red-300',
 };
 
 export default function PlayerRow({

@@ -141,17 +141,17 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
   const isAllInSelected = selectedAction === 'all_in';
 
   return (
-    <div id='playerControls' className='flex h-full w-full items-center'>
+    <div id='playerControls' className='flex h-full w-full items-stretch'>
 
       {/* Selectable area */}
-      <div ref={containerRef} className='relative flex flex-1 items-center'>
+      <div ref={containerRef} className='relative flex flex-1 h-full items-stretch'>
 
         {/* All In */}
         <button
           ref={allInRef}
           onClick={() => setSelectedAction('all_in')}
           disabled={isActionProcessing || isPlayerAllIn || playerChipCount === 0}
-          className={`px-4 h-8 rounded text-sm font-medium transition-colors disabled:opacity-40 ${
+          className={`px-4 h-full rounded text-sm font-medium transition-colors disabled:opacity-40 ${
             isAllInSelected ? 'text-yellow-400' : 'text-white/55 hover:text-white/80'
           }`}
         >
@@ -161,7 +161,7 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
         {/* Bet control */}
         <div
           ref={betRef}
-          className='flex items-center'
+          className='flex h-full items-center'
         >
           <button
             onClick={() => handleBetAmountChange(Math.max(minBetAmount, betAmount - 1))}
@@ -176,7 +176,7 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
               if (isFoldSelected || isAllInSelected) setSelectedAction(canCheck ? 'check' : hasBetToCall ? 'call' : 'bet');
             }}
             disabled={isActionProcessing}
-            className={`px-3 h-8 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-40 ${
+            className={`px-3 h-full text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-40 ${
               !isFoldSelected && !isAllInSelected ? 'text-blue-300' : 'text-white/55 hover:text-white/80'
             }`}
           >
@@ -197,7 +197,7 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
           ref={foldRef}
           onClick={() => setSelectedAction('fold')}
           disabled={isActionProcessing}
-          className={`px-4 h-8 rounded text-sm font-medium transition-colors disabled:opacity-40 ${
+          className={`px-4 h-full rounded text-sm font-medium transition-colors disabled:opacity-40 ${
             isFoldSelected ? 'text-red-400' : 'text-white/55 hover:text-white/80'
           }`}
         >
@@ -206,7 +206,7 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
 
         {/* Sliding background indicator */}
         <div
-          className='absolute top-1/2 -translate-y-1/2 h-8 bg-white/20 transition-all duration-200 pointer-events-none'
+          className='absolute top-1/2 -translate-y-1/2 h-full bg-white/20 transition-all duration-200 pointer-events-none'
           style={{ left: pillStyle.left, width: pillStyle.width }}
         />
       </div>
@@ -215,7 +215,7 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
       <button
         onClick={handleGo}
         disabled={isActionProcessing}
-        className={`px-5 h-8 rounded text-sm font-semibold transition-colors disabled:opacity-50 ${
+        className={`px-5 h-full text-sm font-semibold transition-colors disabled:opacity-50 ${
           isFoldSelected
             ? 'bg-red-600 hover:bg-red-700 text-white'
             : 'bg-blue-600 hover:bg-blue-700 text-white'

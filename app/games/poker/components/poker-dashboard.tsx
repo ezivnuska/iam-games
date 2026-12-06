@@ -41,12 +41,17 @@ export default function PokerDashboard({
 
   const timerPercentage = useActionTimerPercentage(actionTimer ?? undefined);
 
-  // Bridge: sync action notifications to per-player state; clear on stage advance
+  // Bridge: sync action/blind notifications to per-player state; clear on stage advance
   useEffect(() => {
     if (!currentNotification) return;
     const { type, metadata } = currentNotification;
-    if (type === 'action' && metadata?.playerId) {
-      const label = ACTION_LABELS[metadata.notificationType];
+    if (metadata?.playerId) {
+      let label: string | undefined;
+      if (type === 'action') {
+        label = ACTION_LABELS[metadata.notificationType];
+      } else if (type === 'blind' && metadata.notificationType === 'blind_posted') {
+        label = metadata.blindType === 'small' ? 'SB' : 'BB';
+      }
       if (label) {
         showPlayerNotification({
           playerId: metadata.playerId,
@@ -68,13 +73,14 @@ export default function PokerDashboard({
   const showNotification = !showPlayerControls &&
     !!currentNotification &&
     currentNotification.type !== 'action' &&
+    currentNotification.type !== 'blind' &&
     !overlayTypes.includes(currentNotification.metadata?.notificationType ?? '');
   const showActingPlayerPlaceholder = !showPlayerControls && !showNotification && !!actingPlayer && actingPlayer.id !== user?.id;
   const hasHumanPlayers = players.some(p => !p.isAI);
   const showWaitingForPlayers = !hasHumanPlayers && !showPlayerControls && !showNotification && !showActingPlayerPlaceholder;
 
   return (
-    <div className='relative w-full h-10 bg-gray-900/90 flex items-center justify-center overflow-hidden'>
+    <div className='relative w-full h-10 bg-gray-900/90 flex items-stretch justify-center overflow-hidden'>
       {showPlayerControls && (
         <PlayerControls onActionTaken={onActionTaken} />
       )}
