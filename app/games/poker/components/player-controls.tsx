@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { memo, useState, useEffect } from 'react';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import { usePlayers, useGameState, usePokerActions, useProcessing } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
@@ -27,7 +27,7 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
 
   const minBetAmount = hasBetToCall ? Math.min(currentBet, playerChipCount) : 0;
 
-  const [selectedAction, setSelectedAction] = useState<'bet' | 'call' | 'raise' | 'fold' | 'check'>(
+  const [selectedAction, setSelectedAction] = useState<'bet' | 'call' | 'raise' | 'check'>(
     canCheck ? 'check' : hasBetToCall ? 'call' : 'bet'
   );
   const [timerActive, setTimerActive] = useState(false);
@@ -82,9 +82,11 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
     fold();
   };
 
-  const handleGo = () => {
-    if (selectedAction === 'fold') handleFold();
-    else handleUnifiedBetAction();
+  const handleAllIn = () => {
+    onActionTaken?.();
+    clearTimerOptimistically();
+    playSound('raise');
+    placeBet(playerChipCount);
   };
 
   useEffect(() => {
@@ -111,95 +113,61 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
     return 'Check';
   };
 
-  // Sliding pill
-  const foldRef = useRef<HTMLButtonElement>(null);
-  const betRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [pillStyle, setPillStyle] = useState({ left: 0, width: 0 });
-
-  useLayoutEffect(() => {
-    const target = selectedAction === 'fold' ? foldRef.current : betRef.current;
-    const container = containerRef.current;
-    if (!target || !container) return;
-    const tRect = target.getBoundingClientRect();
-    const cRect = container.getBoundingClientRect();
-    setPillStyle({ left: tRect.left - cRect.left, width: tRect.width });
-  }, [selectedAction, betAmount]);
-
-  const isFoldSelected = selectedAction === 'fold';
-
   return (
     <div id='playerControls' className='flex h-full w-full items-center px-2 gap-2'>
 
-      {/* Selectable area */}
-      <div ref={containerRef} className='relative flex flex-1 items-center gap-1'>
+      {/* All In */}
+      <button
+        onClick={handleAllIn}
+        disabled={isActionProcessing || isPlayerAllIn || playerChipCount === 0}
+        className='px-4 h-8 rounded text-sm font-medium text-yellow-400 hover:text-yellow-300 disabled:opacity-40 transition-colors'
+      >
+        All In
+      </button>
 
-        {/* Fold */}
+      {/* Bet control */}
+      <div className='flex flex-1 items-center justify-center gap-1'>
         <button
-          ref={foldRef}
-          onClick={() => setSelectedAction('fold')}
-          disabled={isActionProcessing}
-          className={`px-4 h-8 rounded text-sm font-medium transition-colors disabled:opacity-40 ${
-            isFoldSelected ? 'text-red-400' : 'text-white/55 hover:text-white/80'
-          }`}
+          onClick={() => handleBetAmountChange(Math.max(minBetAmount, betAmount - 1))}
+          disabled={betAmount <= minBetAmount || isActionProcessing || isPlayerAllIn}
+          className='p-1 text-white/50 hover:text-white/80 disabled:opacity-25 transition-colors'
         >
-          Fold
+          <ChevronDownIcon className='w-3.5 h-3.5' />
         </button>
 
-        {/* Bet control */}
-        <div
-          ref={betRef}
-          className='flex items-center'
+        <button
+          onClick={handleUnifiedBetAction}
+          disabled={isActionProcessing}
+          className='px-3 h-8 text-sm font-medium whitespace-nowrap text-blue-300 hover:text-blue-200 disabled:opacity-40 transition-colors'
         >
-          <button
-            onClick={() => handleBetAmountChange(Math.max(minBetAmount, betAmount - 1))}
-            disabled={betAmount <= minBetAmount || isActionProcessing || isPlayerAllIn}
-            className='p-1 text-white/50 hover:text-white/80 disabled:opacity-25 transition-colors'
-          >
-            <ChevronDownIcon className='w-3.5 h-3.5' />
-          </button>
+          {getBetLabel()}
+        </button>
 
-          <button
-            onClick={() => {
-              if (isFoldSelected) setSelectedAction(canCheck ? 'check' : hasBetToCall ? 'call' : 'bet');
-            }}
-            disabled={isActionProcessing}
-            className={`px-3 h-8 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-40 ${
-              !isFoldSelected ? 'text-blue-300' : 'text-white/55 hover:text-white/80'
-            }`}
-          >
-            {getBetLabel()}
-          </button>
-
-          <button
-            onClick={() => handleBetAmountChange(Math.min(playerChipCount, betAmount + 1))}
-            disabled={betAmount >= playerChipCount || isActionProcessing || isPlayerAllIn}
-            className='p-1 text-white/50 hover:text-white/80 disabled:opacity-25 transition-colors'
-          >
-            <ChevronUpIcon className='w-3.5 h-3.5' />
-          </button>
-        </div>
-
-        {/* Sliding pill indicator */}
-        <div
-          className={`absolute bottom-0 h-0.5 transition-all duration-200 ${
-            isFoldSelected ? 'bg-red-500' : 'bg-yellow-400'
-          }`}
-          style={{ left: pillStyle.left, width: pillStyle.width }}
-        />
+        <button
+          onClick={() => handleBetAmountChange(Math.min(playerChipCount, betAmount + 1))}
+          disabled={betAmount >= playerChipCount || isActionProcessing || isPlayerAllIn}
+          className='p-1 text-white/50 hover:text-white/80 disabled:opacity-25 transition-colors'
+        >
+          <ChevronUpIcon className='w-3.5 h-3.5' />
+        </button>
       </div>
 
       {/* Go */}
       <button
-        onClick={handleGo}
+        onClick={handleUnifiedBetAction}
         disabled={isActionProcessing}
-        className={`px-5 h-8 rounded text-sm font-semibold transition-colors disabled:opacity-50 ${
-          isFoldSelected
-            ? 'bg-red-600 hover:bg-red-700 text-white'
-            : 'bg-blue-600 hover:bg-blue-700 text-white'
-        }`}
+        className='px-5 h-8 rounded text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors disabled:opacity-50'
       >
         Go
+      </button>
+
+      {/* Fold */}
+      <button
+        onClick={handleFold}
+        disabled={isActionProcessing}
+        className='px-4 h-8 rounded text-sm font-medium text-red-400 hover:text-red-300 disabled:opacity-40 transition-colors'
+      >
+        Fold
       </button>
     </div>
   );
