@@ -4,7 +4,7 @@ type ActionType = 'bet' | 'call' | 'raise' | 'fold' | 'check';
 
 interface UseTimerActionSyncProps {
     timerActive: boolean;
-    selectedAction: ActionType;
+    selectedAction: ActionType | 'all_in';
     betAmount: number;
     currentBet: number;
     hasBetToCall: boolean;
@@ -25,7 +25,9 @@ export function useTimerActionSync({
         if (!timerActive) return;
 
         let actionToSet: ActionType;
-        if (selectedAction === 'bet' || selectedAction === 'raise') {
+        if (selectedAction === 'all_in') {
+            actionToSet = hasBetToCall ? 'raise' : 'bet';
+        } else if (selectedAction === 'bet' || selectedAction === 'raise') {
             actionToSet = hasBetToCall
                 ? (betAmount === currentBet ? 'call' : 'raise')
                 : 'bet';
