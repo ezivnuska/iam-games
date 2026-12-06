@@ -19,13 +19,13 @@ export const POKER_GAME_CONFIG = {
   PLAYER_JOINED_NOTIFICATION_DURATION_MS: 2000,  // 2 seconds
 
   /** Delay in milliseconds before game starts after players join (game starting notification) */
-  AUTO_LOCK_DELAY_MS: 10000,  // 10 seconds
+  AUTO_LOCK_DELAY_MS: 5000,  // 5 seconds
 
   /** Delay in seconds before game auto-locks (for timer display) */
-  AUTO_LOCK_DELAY_SECONDS: 10,  // 10 seconds
+  AUTO_LOCK_DELAY_SECONDS: 5,  // 5 seconds
 
   /** Duration in milliseconds for winner notification before resetting */
-  WINNER_NOTIFICATION_DURATION_MS: 10000,  // 10 seconds
+  WINNER_NOTIFICATION_DURATION_MS: 5000,  // 5 seconds
 
   /** Minimum bet amount in chips */
   MIN_BET_AMOUNT: 1,
@@ -48,19 +48,19 @@ export const POKER_TIMERS = {
   GAME_LOCK_TIMEOUT_MS: 10000,
 
   /** Delay in milliseconds before advancing to next stage (for paced transitions) */
-  STAGE_TRANSITION_DELAY_MS: 4000,
+  STAGE_TRANSITION_DELAY_MS: 2000,
 
   /** Buffer delay in milliseconds to ensure client has time to process previous stage */
   CLIENT_PROCESSING_BUFFER_MS: 1500,
 
   /** Duration in milliseconds for general game notifications (stage changes, etc.) */
-  NOTIFICATION_DURATION_MS: 4000,
+  NOTIFICATION_DURATION_MS: 2000,
 
   /** Duration in milliseconds for player action notifications (bet, fold, call, etc.) */
-  PLAYER_ACTION_NOTIFICATION_DURATION_MS: 2000,
+  PLAYER_ACTION_NOTIFICATION_DURATION_MS: 1000,
 
   /** Delay in milliseconds after showing notification (notification duration + buffer) */
-  POST_NOTIFICATION_DELAY_MS: 4000,
+  POST_NOTIFICATION_DELAY_MS: 2000,
 
   /** Interval in milliseconds for timer percentage updates */
   TIMER_UPDATE_INTERVAL_MS: 100,
