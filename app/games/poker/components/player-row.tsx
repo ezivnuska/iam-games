@@ -59,12 +59,14 @@ export default function PlayerRow({
                 <UserAvatar username={player.username} isAI={player.isAI} />
             </div>
 
-            {/* Username + badges */}
+            {/* Username + chips */}
             <div className='flex flex-col min-w-0 flex-1'>
-                <div className='flex items-center gap-1.5 flex-wrap'>
+                <div className='flex items-center gap-1.5'>
                     <span className={`text-base font-medium truncate ${isActive ? 'text-gray-900' : 'text-white'}`}>{player.username}</span>
-                    {isPendingLeave && (
-                        <span className='text-[10px] text-orange-400 italic'>Leaving</span>
+                    {actionLabel && !player.isAllIn && (
+                        <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${ACTION_BADGE[actionLabel] ?? 'bg-white/10 text-white/50'}`}>
+                            {actionLabel}
+                        </span>
                     )}
                 </div>
                 <div className='flex items-center gap-1'>
@@ -75,11 +77,6 @@ export default function PlayerRow({
                     )}
                     {isDealer && locked && !winner && (
                         <span className='flex items-center justify-center w-4 h-4 rounded-full bg-yellow-500 text-black text-[10px] font-bold shrink-0'>D</span>
-                    )}
-                    {actionLabel && !player.isAllIn && (
-                        <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${ACTION_BADGE[actionLabel] ?? 'bg-white/10 text-white/50'}`}>
-                            {actionLabel}
-                        </span>
                     )}
                 </div>
             </div>
