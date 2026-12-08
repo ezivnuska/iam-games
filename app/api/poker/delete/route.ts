@@ -11,12 +11,12 @@ export const DELETE = withRateLimit(RATE_LIMITS.DESTRUCTIVE, withAuth(async (req
     return Response.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  const { gameId } = await request.json();
-  if (!gameId) {
-    return Response.json({ error: 'gameId is required' }, { status: 400 });
-  }
-
   try {
+    const { gameId } = await request.json();
+    if (!gameId) {
+      return Response.json({ error: 'gameId is required' }, { status: 400 });
+    }
+
     await deleteGame(gameId);
     await PokerSocketEmitter.emitGameDeleted(gameId);
     return Response.json({ success: true });
