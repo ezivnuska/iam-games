@@ -6,6 +6,7 @@ import Hand from './player-hand';
 import PlayerConnectionStatus from './player-connection-status';
 import { useGameState } from '@/app/games/poker/lib/providers/poker-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
+import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
 import type { Player } from '@/app/games/poker/lib/definitions/poker';
 
 interface PlayerRowProps {
@@ -42,11 +43,12 @@ export default function PlayerRow({
     actionTriggered,
     isPendingLeave,
 }: PlayerRowProps) {
-    const { winner, locked } = useGameState();
+    const { winner, locked, actionTimer } = useGameState();
     const { getPlayerNotification } = usePlayerNotifications();
     const isCurrentPlayer = index === currentPlayerIndex;
     const isWinner = player.id === winner?.winnerId;
     const isActive = isCurrentPlayer && !player.folded;
+    const timerPercentage = useActionTimerPercentage(actionTimer ?? undefined, player.id);
 
     const actionLabel = getPlayerNotification(player.id)?.message;
 
@@ -103,6 +105,13 @@ export default function PlayerRow({
                 <div className='shrink-0'>
                     <Hand cards={player.hand} hidden={!(isCurrentUser || !!winner)} />
                 </div>
+            )}
+
+            {timerPercentage > 0 && (
+                <div
+                    className='absolute bottom-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
+                    style={{ width: `${timerPercentage}%` }}
+                />
             )}
         </div>
     );

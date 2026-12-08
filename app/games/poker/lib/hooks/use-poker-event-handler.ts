@@ -19,7 +19,7 @@ import { useUser } from '@/app/lib/providers/user-provider';
 import { useNotifications } from '../providers/notification-provider';
 import { usePlayerNotifications } from '../providers/player-notification-provider';
 import { usePotSync } from './use-pot-sync';
-import { usePokerActions } from '../providers/poker-provider';
+import { usePokerActions, usePlayers } from '../providers/poker-provider';
 import { SOCKET_EVENTS, type PokerNotificationPayload, type PokerActionTimerStartedPayload } from '@/app/lib/socket/events';
 import { formatNotificationMessage } from '../utils/notification-formatter';
 import { POKER_TIMERS } from '../config/poker-constants';
@@ -27,6 +27,7 @@ import { POKER_TIMERS } from '../config/poker-constants';
 export function usePokerEventHandler(gameId: string | null) {
   const { socket } = useSocket();
   const { user } = useUser();
+  const { players } = usePlayers();
   const { showNotification, clearNotification, resetNotifications } = useNotifications();
   const { clearAllPlayerNotifications, clearPlayerNotification } = usePlayerNotifications();
   const { syncPotFromNotification, shouldSyncPot } = usePotSync();
@@ -39,6 +40,10 @@ export function usePokerEventHandler(gameId: string | null) {
 
 
     const handlePokerNotification = (payload: PokerNotificationPayload) => {
+      // Watchers only see info notifications (winner, game_starting)
+      const isWatcher = !user || !players.some(p => p.id === user.id);
+      if (isWatcher && payload.category !== 'info') return;
+
       // Format message using shared formatter utility
       const message = formatNotificationMessage(payload);
 
