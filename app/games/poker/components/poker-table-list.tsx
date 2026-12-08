@@ -35,6 +35,8 @@ interface PokerTableListProps {
     showStaleModal: boolean;
     handleStaleReset: () => void;
     pendingLeaveUserId?: string;
+    canJoin: boolean;
+    onJoin: () => void;
 }
 
 export default function PokerTableList({
@@ -44,6 +46,8 @@ export default function PokerTableList({
     showStaleModal,
     handleStaleReset,
     pendingLeaveUserId,
+    canJoin,
+    onJoin,
 }: PokerTableListProps) {
     const { players } = usePlayers();
     const { locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards } = useGameState();
@@ -86,8 +90,20 @@ export default function PokerTableList({
         return { type: 'player' as const, slotIndex: i, player };
     });
 
-    const renderSlots = () => slots.map(slot => {
+    const renderSlots = () => {
+        let joinPlaced = false;
+        return slots.map(slot => {
         if (slot.type === 'empty') {
+            if (canJoin && !joinPlaced) {
+                joinPlaced = true;
+                return (
+                    <button
+                        key={`empty-${slot.slotIndex}`}
+                        onClick={onJoin}
+                        className='flex h-12 w-full border border-dashed border-gray-600 opacity-30 cursor-pointer'
+                    />
+                );
+            }
             return (
                 <div
                     key={`empty-${slot.slotIndex}`}
@@ -110,7 +126,8 @@ export default function PokerTableList({
                 isPendingLeave={pendingLeaveUserId === slot.player.id}
             />
         );
-    });
+        });
+    };
 
     return (
         <div className={`relative flex flex-1 min-h-0 bg-gray-900 ${isLandscape ? 'flex-row' : 'flex-col'}`}>

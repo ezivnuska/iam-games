@@ -5,7 +5,7 @@
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { PageContent } from '@iam/ui';
-import { useSetTitle, useSetScreenLayout, useSetLeaveHandler, useSetJoinHandler, useSetHeaderExtra } from '@/app/lib/providers/title-provider';
+import { useSetTitle, useSetScreenLayout, useSetLeaveHandler, useSetHeaderExtra } from '@/app/lib/providers/title-provider';
 import WatcherCount from './watcher-count';
 import { usePlayers, useGameState, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser, createGuestUser } from '@/app/lib/providers/user-provider';
@@ -155,7 +155,6 @@ export default function PokerTable() {
     setShowGuestModal(false);
   }, [gameId, setUser, joinGame]);
 
-  useSetJoinHandler(canJoin ? handleJoinClick : null);
 
   // Emit poker:watching on mount so the server counts this connection as a viewer
   useEffect(() => {
@@ -239,6 +238,8 @@ export default function PokerTable() {
         showStaleModal={showStaleModal}
         handleStaleReset={handleStaleReset}
         pendingLeaveUserId={pendingLeave && user ? user.id : undefined}
+        canJoin={canJoin}
+        onJoin={handleJoinClick}
       />
       {showGuestModal && typeof document !== 'undefined' && createPortal(
         <GuestUsernameModal
