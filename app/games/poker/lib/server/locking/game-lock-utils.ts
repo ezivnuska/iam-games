@@ -71,29 +71,6 @@ export async function releaseGameLock(gameId: string): Promise<void> {
 }
 
 /**
- * Execute a game operation with automatic lock acquisition and release
- * Handles lock lifecycle and error recovery
- *
- * @param gameId - Game to lock
- * @param operation - Async function to execute while holding the lock
- * @returns Result of the operation
- */
-export async function withGameLock<T>(
-  gameId: string,
-  operation: (game: PokerGameDocument) => Promise<T>
-): Promise<T> {
-  const game = await acquireGameLock(gameId);
-
-  try {
-    return await operation(game);
-  } catch (error) {
-    // Release lock on error
-    await releaseGameLock(gameId);
-    throw error;
-  }
-}
-
-/**
  * Save a game document with version error handling
  * Handles concurrent modification conflicts gracefully
  *

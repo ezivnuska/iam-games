@@ -206,7 +206,7 @@ export async function placeBet(gameId: string, playerId: string, chipCount = 1, 
       // VALIDATION GATE: Use TurnManager to validate player can act
       const turnValidation = TurnManager.validatePlayerCanAct(game, playerId);
       if (!turnValidation.valid) {
-        console.error('[PlaceBet] Turn validation failed:', turnValidation.errors);
+        throw new Error(`Turn validation failed: ${turnValidation.errors?.join(', ')}`);
       }
 
       // STEP 1: Validate the bet request
@@ -215,13 +215,7 @@ export async function placeBet(gameId: string, playerId: string, chipCount = 1, 
 
       // STEP 2: Process bet if not already processed
       if (!betAlreadyProcessed) {
-        const { wentAllIn, actualChipCount } = processBetAmountAndUpdateState(
-          game,
-          playerIndex,
-          player,
-          chipCount
-        );
-
+        processBetAmountAndUpdateState(game, playerIndex, player, chipCount);
       }
 
       // STEP 3: Emit bet notification (with deduplication)

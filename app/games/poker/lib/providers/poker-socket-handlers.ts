@@ -15,7 +15,6 @@ import type {
   PokerCardsDealtPayload,
   PokerRoundCompletePayload,
   PokerActionTimerStartedPayload,
-  PokerActionTimerPausedPayload,
   PokerActionTimerResumedPayload,
   PokerWinner,
 } from '@/app/lib/socket/events';
@@ -63,7 +62,6 @@ export interface SocketHandlerDeps {
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void;
   setAutoAdvanceMode: (mode: boolean) => void;
   playSound: (sound: PokerSoundType) => void;
-  getGameNotification?: () => { type: string; timestamp: number; duration: number } | null;
   user?: User | null;
   setUser?: (user: User | null) => void;
 }
@@ -228,7 +226,6 @@ export const createBetPlacedHandler = (
 export const createCardsDealtHandler = (
   updateStageState: (stage: number, communalCards: Card[], deck: Card[], stages?: GameStageProps[]) => void,
   updatePlayers?: (players: Player[]) => void,
-  playSound?: (sound: PokerSoundType) => void,
   setCurrentPlayerIndex?: (index: number) => void
 ) => {
   return (payload: PokerCardsDealtPayload) => {
@@ -331,7 +328,7 @@ export const createTimerStartedHandler = (
 export const createTimerPausedHandler = (
   setActionTimer: React.Dispatch<React.SetStateAction<SerializedActionTimer | undefined>>
 ) => {
-  return (_payload: PokerActionTimerPausedPayload) => {
+  return (_payload: unknown) => {
     setActionTimer(prev => prev ? { ...prev, isPaused: true } : undefined);
   };
 };

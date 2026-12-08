@@ -63,14 +63,11 @@ export function usePokerEventHandler(gameId: string | null) {
         // Game starting with countdown (from player join)
         duration = payload.countdownSeconds * 1000;
       } else if (payload.notificationType === 'winner_determined' || payload.notificationType === 'game_tied') {
-        // Winner notifications use 10 second duration
-        duration = POKER_GAME_CONFIG.AUTO_LOCK_DELAY_MS; // 10 seconds
+        duration = POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS;
       } else if (isPlayerAction || isPreGameNotification) {
-        // Player action and pre-game notifications use 2 second duration
-        duration = POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS; // 2 seconds
+        duration = POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
       } else {
-        // Default duration for all other notifications (stage changes, etc.)
-        duration = POKER_TIMERS.NOTIFICATION_DURATION_MS; // 4 seconds
+        duration = POKER_TIMERS.NOTIFICATION_DURATION_MS;
       }
 
       // Winner and game_starting notifications are now PURELY VISUAL

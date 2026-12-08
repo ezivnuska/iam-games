@@ -3,13 +3,6 @@
 import type { Player } from '@/app/games/poker/lib/definitions/poker';
 
 /**
- * Find a player by their ID
- * @param players - Array of players
- * @param id - Player ID to search for
- * @returns Tuple of [player, index] or [undefined, -1] if not found
- */
-
-/**
  * Find a player by their username
  * @param players - Array of players
  * @param username - Username to search for
@@ -72,9 +65,3 @@ export function getActivePlayers(players: Player[]): Player[] {
   return players.filter((p) => !p.folded);
 }
 
-/**
- * Find the next active player starting from a given index
- * @param players - Array of players
- * @param startIndex - Index to start searching from
- * @returns Object with the next active player's index and whether one was found
- */

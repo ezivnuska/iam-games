@@ -3,8 +3,6 @@
 'use client';
 
 import { createContext, useContext, useState, useCallback, useMemo, ReactNode, useRef, useEffect } from 'react';
-import type { PokerSoundType } from '../hooks/use-poker-sounds';
-
 export interface PlayerNotification {
   playerId: string;
   message: string;
@@ -16,7 +14,7 @@ export interface PlayerNotification {
 
 interface PlayerNotificationContextType {
   activeNotifications: Map<string, PlayerNotification>;
-  showPlayerNotification: (notification: PlayerNotification, playSound?: (sound: PokerSoundType) => void) => void;
+  showPlayerNotification: (notification: PlayerNotification) => void;
   clearPlayerNotification: (playerId: string) => void;
   clearAllPlayerNotifications: () => void;
   getPlayerNotification: (playerId: string) => PlayerNotification | undefined;
@@ -30,13 +28,8 @@ export function PlayerNotificationProvider({ children }: { children: ReactNode }
 
   // Show a notification for a specific player
   // New notifications automatically replace any existing notification for the same player
-  const showPlayerNotification = useCallback((notification: PlayerNotification, playSound?: (sound: PokerSoundType) => void) => {
+  const showPlayerNotification = useCallback((notification: PlayerNotification) => {
     const { playerId, duration, onComplete } = notification;
-
-    // Sound effects removed - player actions are silent in notification provider
-    // Individual sounds are handled by:
-    // - Optimistic feedback in player-controls.tsx for user's own actions
-    // - Socket handlers in poker-socket-handlers.ts for other players' actions
 
     // Clear any existing timer for this player (handles replacement case)
     const existingTimer = timersRef.current.get(playerId);

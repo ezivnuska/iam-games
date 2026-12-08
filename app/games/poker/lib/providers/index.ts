@@ -39,7 +39,6 @@ export {
 } from './poker-hooks';
 
 // Export custom hooks
-export { useAutoRestart } from './use-auto-restart';
 export { usePokerSocketEffects } from './use-poker-socket-effects';
 export type { PokerSocketEffectsDeps } from './use-poker-socket-effects';
 

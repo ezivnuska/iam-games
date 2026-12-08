@@ -103,10 +103,6 @@ export function useStageCoordinator(gameId: string | null, playSound?: PlaySound
     }
 
     // Stage is advancing - coordinate with notification
-    const stageNames = ['Pre-flop', 'Flop', 'Turn', 'River', 'Showdown'];
-    const stageName = stageNames[stage] || `Stage ${stage}`;
-
-
     // Check if there's an action notification that needs to complete first
     if (isActionNotificationActive()) {
 
@@ -163,10 +159,6 @@ export function useStageCoordinator(gameId: string | null, playSound?: PlaySound
       const isStageAdvancing = data.stage > currentStageRef.current;
 
       if (isStageAdvancing) {
-        // Stage is advancing - apply immediately
-        const stageNames = ['Pre-flop', 'Flop', 'Turn', 'River', 'Showdown'];
-        const stageName = stageNames[data.stage] || `Stage ${data.stage}`;
-
         callbacks.setStage(data.stage);
         callbacks.setCommunalCards(data.communalCards);
         if (data.currentPlayerIndex !== undefined && callbacks.setCurrentPlayerIndex) {
