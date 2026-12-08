@@ -114,8 +114,6 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     playSound,
     setCurrentPlayerIndex,
     setDealerButtonPosition,
-    showNotification,
-    clearAllPlayerNotifications,
   } = deps;
 
   useEffect(() => {
@@ -144,14 +142,14 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     const handleGameCreated = createGameCreatedHandler(setAvailableGames);
     const handleGameDeleted = createGameDeletedHandler(gameId, resetGameState, setAvailableGames);
     const handlePlayerJoined = createPlayerJoinedHandler(updaters.updatePlayers, setActionHistory, updaters.updateGameStatus);
-    const handlePlayerLeft = createPlayerLeftHandler(updaters.updatePlayers, updaters.updateGameStatus, setActionHistory, playSound, user);
+    const handlePlayerLeft = createPlayerLeftHandler(updaters.updatePlayers, updaters.updateGameStatus, setActionHistory, user);
     const handlePlayerPresenceUpdated = createPlayerPresenceUpdatedHandler(updaters.updatePlayers, () => stateRef.current.players);
-    const handleGameLocked = createGameLockedHandler(updaters.updatePlayers, updaters.updateGameStatus, setStage, updaters.updateBettingState, setActionHistory, playSound);
+    const handleGameLocked = createGameLockedHandler(updaters.updatePlayers, updaters.updateGameStatus, setActionHistory);
     const handleGameUnlocked = createGameUnlockedHandler(updaters.updateGameStatus, setStage, setDealerButtonPosition);
-    const handleBetPlaced = createBetPlacedHandler(updaters.updateBettingState, setActionHistory, setIsActionProcessing, setPendingAction, playSound, updaters.updatePlayers);
+    const handleBetPlaced = createBetPlacedHandler(updaters.updateBettingState, setActionHistory, setIsActionProcessing, setPendingAction, updaters.updatePlayers);
 
     const handleCardsDealt = createCardsDealtHandler(updaters.updateStageState, updaters.updatePlayers, playSound, setCurrentPlayerIndex);
-    const handleRoundComplete = createRoundCompleteHandler(setWinner, updaters.updatePlayers, playSound, showNotification, gameId);
+    const handleRoundComplete = createRoundCompleteHandler(setWinner, updaters.updatePlayers);
     const handleDealerButtonMoved = createDealerButtonMovedHandler(setDealerButtonPosition);
     const handleTimerStarted = createTimerStartedHandler(setActionTimer);
     const handleTimerPaused = createTimerPausedHandler(setActionTimer);
@@ -202,6 +200,5 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     playSound,
     setCurrentPlayerIndex,
     setDealerButtonPosition,
-    showNotification,
   ]);
 }

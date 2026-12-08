@@ -43,10 +43,6 @@ export async function finalizeActionAndContinue(
   // Emit state update
   await PokerSocketEmitter.emitStateUpdate(game.toObject());
 
-  // Signal step orchestrator
-  const { onPlayerAction } = await import('../flow/step-orchestrator');
-  await onPlayerAction(gameId, playerId, actionType);
-
   // Schedule turn advancement after notification completes.
   // Release the lock just before calling handleReadyForNextTurn to minimise
   // the gap between release and re-acquisition.

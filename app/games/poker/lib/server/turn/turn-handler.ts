@@ -10,12 +10,11 @@ import { startActionTimer } from '../timers/poker-timer-controller';
 import { POKER_TIMERS } from '../../config/poker-constants';
 import { GameActionType } from '../../definitions/game-actions';
 import { GameStage } from '../../definitions/poker';
-import { saveGameSafe } from '../locking/game-lock-utils';
+import { acquireGameLock, saveGameSafe } from '../locking/game-lock-utils';
 
 export async function handleReadyForNextTurn(gameId: string): Promise<void> {
 
   // Acquire game lock to prevent concurrent turn advancements
-  const { acquireGameLock } = await import('../locking/game-lock-utils');
   let game;
   try {
     game = await acquireGameLock(gameId);
@@ -69,7 +68,7 @@ export async function handleReadyForNextTurn(gameId: string): Promise<void> {
 
     // *** NEW STEP-BASED FLOW ***
     // Signal the step orchestrator that betting cycle is complete
-    const { onBettingCycleComplete, onPlayerAction } = await import('../flow/step-orchestrator');
+    const { onBettingCycleComplete } = await import('../flow/step-orchestrator');
     await onBettingCycleComplete(gameId);
     return; // Step orchestrator handles all advancement logic now
 

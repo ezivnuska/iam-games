@@ -4,6 +4,7 @@ import type { Socket } from 'socket.io-client';
 import type { Player, Card, Bet, GameStageProps, SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
 import type { User } from '@/app/lib/definitions';
 import { clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
+import type { PokerSoundType } from '../hooks/use-poker-sounds';
 import type {
   PokerStateUpdatePayload,
   PokerGameDeletedPayload,
@@ -18,8 +19,6 @@ import type {
   PokerActionTimerResumedPayload,
   PokerWinner,
 } from '@/app/lib/socket/events';
-import type { PokerSoundType } from '../hooks/use-poker-sounds';
-import type { NotificationType } from './notification-provider';
 
 // ============= Socket Handler Factory Functions =============
 
@@ -167,7 +166,6 @@ export const createPlayerLeftHandler = (
   updatePlayers: (players: Player[]) => void,
   updateGameStatus: (locked: boolean, lockTime?: string, winner?: PokerWinner) => void,
   setActionHistory: (history: unknown[]) => void,
-  playSound?: (sound: PokerSoundType) => void,
   user?: User | null
 ) => {
   return (payload: PokerPlayerLeftPayload) => {
@@ -190,18 +188,11 @@ export const createPlayerLeftHandler = (
 export const createGameLockedHandler = (
   updatePlayers: (players: Player[]) => void,
   updateGameStatus: (locked: boolean, lockTime?: string, winner?: PokerWinner) => void,
-  setStage: (stage: number) => void,
-  updateBettingState: (pot: Bet[], playerBets: number[], currentPlayerIndex: number) => void,
   setActionHistory: (history: unknown[]) => void,
-  playSound: (sound: PokerSoundType) => void
 ) => {
   return (payload: PokerGameLockedPayload) => {
     updatePlayers(payload.players);
     updateGameStatus(true, payload.lockTime, undefined);
-
-    // NOTE: pot and playerBets are no longer included in game locked event
-    // They're synced via blind_posted notifications and state updates from step flow
-    // This prevents race condition where empty betting state overwrites blinds
 
     if (payload.actionHistory !== undefined) {
       setActionHistory(payload.actionHistory);
@@ -214,7 +205,6 @@ export const createBetPlacedHandler = (
   setActionHistory: (history: unknown[]) => void,
   setIsActionProcessing: (processing: boolean) => void,
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void,
-  playSound: (sound: PokerSoundType) => void,
   updatePlayers?: (players: Player[]) => void
 ) => {
   return (payload: PokerBetPlacedPayload) => {
@@ -262,9 +252,6 @@ export const createCardsDealtHandler = (
 export const createRoundCompleteHandler = (
   setWinner: (winner?: PokerWinner) => void,
   updatePlayers: (players: Player[]) => void,
-  playSound?: (sound: PokerSoundType) => void,
-  showNotification?: (notification: { message: string; type: NotificationType; duration: number; onComplete?: () => void; metadata?: import('@/app/lib/socket/events').PokerNotificationPayload }) => void,
-  gameId?: string | null
 ) => {
   return (payload: PokerRoundCompletePayload) => {
     setWinner(payload.winner);

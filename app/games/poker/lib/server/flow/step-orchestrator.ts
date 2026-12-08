@@ -98,7 +98,7 @@ async function tryAdvanceStep(gameId: string): Promise<void> {
   }
 
   // Advance to next step
-  const { advanced, nextStep, stageChanged } = await advanceToNextStep(gameId);
+  const { advanced, nextStep } = await advanceToNextStep(gameId);
 
   if (!advanced) {
     return;
@@ -121,17 +121,3 @@ export async function onBettingCycleComplete(gameId: string): Promise<void> {
   await tryAdvanceStep(gameId);
 }
 
-/**
- * Signal that a player action occurred
- * Used for tracking sub-steps within betting cycle
- */
-export async function onPlayerAction(
-  gameId: string,
-  playerId: string,
-  action: string
-): Promise<void> {
-
-  // NOTE: Early completion check removed from here to prevent premature stage advancement
-  // The turn-handler will check for early completion when handleReadyForNextTurn is called
-  // This ensures action notifications have time to display before stage advances
-}
