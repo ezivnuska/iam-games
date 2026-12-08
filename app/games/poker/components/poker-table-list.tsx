@@ -100,8 +100,10 @@ export default function PokerTableList({
                     <button
                         key={`empty-${slot.slotIndex}`}
                         onClick={onJoin}
-                        className='flex h-12 w-full border border-dashed border-gray-600 opacity-30 cursor-pointer'
-                    />
+                        className='flex items-center justify-center h-12 w-full border border-dashed border-gray-600 opacity-30 cursor-pointer text-sm text-white'
+                    >
+                        Join game
+                    </button>
                 );
             }
             return (
