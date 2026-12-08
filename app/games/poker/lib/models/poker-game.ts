@@ -88,7 +88,6 @@ const PlayerSchema = new Schema<Player>(
     username: { type: String, required: true },
     hand: { type: [CardSchema], default: [] },
     chipCount: { type: Number, required: true, default: 0 },
-    lastHeartbeat: { type: Date, required: false },
     folded: { type: Boolean, required: false },
     isAllIn: { type: Boolean, required: false },
     allInAmount: { type: Number, required: false },

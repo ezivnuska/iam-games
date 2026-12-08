@@ -29,17 +29,6 @@ const ACTION_LABELS: Partial<Record<string, string>> = {
 
 const MAX_SLOTS = 5;
 
-function getBlindPositions(dealerButtonPosition: number, playerCount: number) {
-    if (playerCount < 2) return { smallBlindPos: -1, bigBlindPos: -1 };
-    const smallBlindPos = playerCount === 2
-        ? dealerButtonPosition
-        : (dealerButtonPosition + 1) % playerCount;
-    const bigBlindPos = playerCount === 2
-        ? (dealerButtonPosition + 1) % playerCount
-        : (dealerButtonPosition + 2) % playerCount;
-    return { smallBlindPos, bigBlindPos };
-}
-
 interface PokerTableListProps {
     showPlayerControls: boolean;
     handleActionTaken: () => void;
@@ -115,8 +104,6 @@ export default function PokerTableList({
     const countdownDuration = isGameStarting ? currentNotification!.duration : undefined;
     const countdownStart = isGameStarting ? currentNotification!.timestamp : undefined;
 
-    const { smallBlindPos, bigBlindPos } = getBlindPositions(dealerButtonPosition, players.length);
-
     const slots = Array.from({ length: MAX_SLOTS }, (_, i) => {
         const player = players[i];
         if (!player) return { type: 'empty' as const, slotIndex: i };
@@ -150,8 +137,6 @@ export default function PokerTableList({
                 currentPlayerIndex={currentPlayerIndex}
                 isCurrentUser={isCurrentUser}
                 isDealer={slot.slotIndex === dealerButtonPosition}
-                isSmallBlind={slot.slotIndex === smallBlindPos}
-                isBigBlind={slot.slotIndex === bigBlindPos}
                 actionTriggered={actionTriggered}
                 isPendingLeave={pendingLeaveUserId === slot.player.id}
             />
