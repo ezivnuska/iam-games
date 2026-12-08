@@ -8,9 +8,10 @@ import { useTimerActionSync } from '@/app/games/poker/lib/hooks/use-timer-action
 
 interface PlayerControlsProps {
   onActionTaken?: () => void;
+  vertical?: boolean;
 }
 
-function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
+function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps = {}) {
   const { players } = usePlayers();
   const { currentBet, actionTimer, currentPlayerIndex, stage, canPlayerAct } = useGameState();
   const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound } = usePokerActions();
@@ -124,7 +125,7 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
   const foldRef = useRef<HTMLButtonElement>(null);
   const betRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [pillStyle, setPillStyle] = useState({ left: 0, width: 0 });
+  const [pillStyle, setPillStyle] = useState({ offset: 0, size: 0 });
 
   useLayoutEffect(() => {
     const target = selectedAction === 'fold' ? foldRef.current
@@ -134,24 +135,28 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
     if (!target || !container) return;
     const tRect = target.getBoundingClientRect();
     const cRect = container.getBoundingClientRect();
-    setPillStyle({ left: tRect.left - cRect.left, width: tRect.width });
-  }, [selectedAction, betAmount]);
+    if (vertical) {
+      setPillStyle({ offset: tRect.top - cRect.top, size: tRect.height });
+    } else {
+      setPillStyle({ offset: tRect.left - cRect.left, size: tRect.width });
+    }
+  }, [selectedAction, betAmount, vertical]);
 
   const isFoldSelected = selectedAction === 'fold';
   const isAllInSelected = selectedAction === 'all_in';
 
   return (
-    <div id='playerControls' className='flex h-full w-full items-stretch'>
+    <div id='playerControls' className={`flex ${vertical ? 'flex-col' : 'flex-row'} h-full w-full items-stretch`}>
 
       {/* Selectable area */}
-      <div ref={containerRef} className='relative flex flex-1 h-full items-stretch'>
+      <div ref={containerRef} className={`relative flex ${vertical ? 'flex-col' : 'flex-row'} flex-1 items-stretch`}>
 
         {/* All In */}
         <button
           ref={allInRef}
           onClick={() => setSelectedAction('all_in')}
           disabled={isActionProcessing || isPlayerAllIn || playerChipCount === 0}
-          className={`px-4 h-full rounded text-sm font-medium transition-colors disabled:opacity-40 ${
+          className={`${vertical ? 'flex-1 flex items-center justify-center' : 'px-4 h-full'} rounded text-sm font-medium transition-colors disabled:opacity-40 ${
             isAllInSelected ? 'text-yellow-400' : 'text-white/55 hover:text-white/80'
           }`}
         >
@@ -161,7 +166,7 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
         {/* Bet control */}
         <div
           ref={betRef}
-          className='flex h-full items-center'
+          className={`flex ${vertical ? 'flex-1 w-full' : 'h-full'} items-center`}
         >
           <button
             onClick={() => handleBetAmountChange(Math.max(minBetAmount, betAmount - 1))}
@@ -176,7 +181,7 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
               if (isFoldSelected || isAllInSelected) setSelectedAction(canCheck ? 'check' : hasBetToCall ? 'call' : 'bet');
             }}
             disabled={isActionProcessing}
-            className={`px-3 h-full text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-40 ${
+            className={`flex-1 ${vertical ? 'py-2' : 'px-3 h-full'} text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-40 ${
               !isFoldSelected && !isAllInSelected ? 'text-blue-300' : 'text-white/55 hover:text-white/80'
             }`}
           >
@@ -197,7 +202,7 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
           ref={foldRef}
           onClick={() => setSelectedAction('fold')}
           disabled={isActionProcessing}
-          className={`px-4 h-full rounded text-sm font-medium transition-colors disabled:opacity-40 ${
+          className={`${vertical ? 'flex-1 flex items-center justify-center' : 'px-4 h-full'} rounded text-sm font-medium transition-colors disabled:opacity-40 ${
             isFoldSelected ? 'text-red-400' : 'text-white/55 hover:text-white/80'
           }`}
         >
@@ -206,8 +211,13 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
 
         {/* Sliding background indicator */}
         <div
-          className='absolute top-1/2 -translate-y-1/2 h-full bg-white/20 transition-all duration-200 pointer-events-none'
-          style={{ left: pillStyle.left, width: pillStyle.width }}
+          className={`absolute bg-white/20 transition-all duration-200 pointer-events-none ${
+            vertical ? 'left-0 right-0' : 'top-1/2 -translate-y-1/2 h-full'
+          }`}
+          style={vertical
+            ? { top: pillStyle.offset, height: pillStyle.size }
+            : { left: pillStyle.offset, width: pillStyle.size }
+          }
         />
       </div>
 
@@ -215,7 +225,7 @@ function PlayerControls({ onActionTaken }: PlayerControlsProps = {}) {
       <button
         onClick={handleGo}
         disabled={isActionProcessing}
-        className={`px-5 h-full text-sm font-semibold transition-colors disabled:opacity-50 ${
+        className={`${vertical ? 'w-full py-4 shrink-0' : 'px-5 h-full'} text-sm font-semibold transition-colors disabled:opacity-50 ${
           isFoldSelected
             ? 'bg-red-600 hover:bg-red-700 text-white'
             : 'bg-blue-600 hover:bg-blue-700 text-white'

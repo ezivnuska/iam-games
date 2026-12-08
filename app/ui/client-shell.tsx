@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Screen, FooterProvider, useFooter, useAppHeight, useHorizontalLayout } from '@iam/ui';
 import SignInButton from '@/app/ui/header/sign-in-button';
-import SignOutButton from '@/app/ui/header/sign-out-button';
 import SignInModal from '@/app/ui/auth/sign-in-modal';
 import GameNav from '@/app/ui/header/game-nav';
 import { TitleProvider, useTitle } from '@/app/lib/providers/title-provider';
@@ -28,8 +27,6 @@ function ShellInner({ children }: ClientShellProps) {
 
     const headerActionButton = (!loggedIn && pathname === '/') ? (
         <SignInButton onClick={() => setShowSignIn(true)} />
-    ) : loggedIn ? (
-        <SignOutButton />
     ) : undefined;
 
     const headerEnd = (headerExtra || headerActionButton) ? (

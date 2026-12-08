@@ -7,7 +7,7 @@ import { UserRole } from '@/app/lib/definitions/user';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
 import Pot from './pot';
-import PokerControlsBar from './poker-controls-bar';
+import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
 import GameOverlay from './game-overlay';
@@ -166,15 +166,24 @@ export default function PokerTableList({
                 {renderSlots()}
             </div>
 
+            {/* Controls — portrait: between player-list and game-area */}
+            {!isLandscape && (
+                <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+            )}
+
             {/* Game area — fills remaining space */}
             <div className='relative flex flex-col flex-1 min-h-0 min-w-0'>
-                <PokerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
                 <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
                     <Pot />
                     <CommunalCards />
                     <GameOverlay message={overlayMessage} winnerCards={winnerCards} countdownDuration={countdownDuration} countdownStart={countdownStart} onLeave={onLeave} />
                 </div>
             </div>
+
+            {/* Controls — landscape: right of game-area */}
+            {isLandscape && (
+                <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+            )}
 
             {gameId && user?.role === UserRole.Admin && (
                 <Button
