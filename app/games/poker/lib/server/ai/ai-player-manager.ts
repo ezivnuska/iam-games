@@ -224,12 +224,12 @@ export async function autoManageAIPlayer(gameId: string): Promise<void> {
   const hasAI = game.players.some((p: Player) => p.isAI);
 
 
-  // If we have 2+ human players and AI exists, remove AI
+  // Remove AI when 2+ humans are present
   if (humanCount >= 2 && hasAI) {
     await removeAIPlayerFromGame(gameId);
   }
-  // If we have less than 2 total players and no AI, add AI
-  else if (game.players.length < 2 && !hasAI) {
+  // Add AI when exactly 1 human is present (first human just joined)
+  else if (humanCount === 1 && !hasAI) {
     await addAIPlayerToGame(gameId);
   }
 }

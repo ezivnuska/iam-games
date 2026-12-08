@@ -15,21 +15,6 @@ export async function getOrCreateSingletonGame() {
   // Try to find existing singleton game
   let game = await PokerGame.findOne({ code: SINGLETON_CODE });
 
-  if (game) {
-    // Ensure AI is present in an unlocked game
-    const hasAI = game.players.some((p: { isAI?: boolean }) => p.isAI);
-    if (!hasAI && !game.locked) {
-      try {
-        const { addAIPlayerToGame } = await import('../ai/ai-player-manager');
-        await addAIPlayerToGame(game._id.toString());
-        game = await PokerGame.findById(game._id);
-        if (!game) throw new Error('Failed to refresh game after adding AI');
-      } catch (aiError) {
-        console.error('[Singleton] Error adding AI player to existing game:', aiError);
-      }
-    }
-  }
-
   // Create if it doesn't exist
   if (!game) {
     try {
@@ -46,20 +31,6 @@ export async function getOrCreateSingletonGame() {
         currentPlayerIndex: 0,
         playerBets: [],
       });
-
-      // Add AI player to new singleton game
-      try {
-        const { addAIPlayerToGame } = await import('../ai/ai-player-manager');
-        await addAIPlayerToGame(game._id.toString());
-        // Refresh game to get updated player list
-        game = await PokerGame.findById(game._id);
-        if (!game) {
-          throw new Error('Failed to refresh game after adding AI');
-        }
-      } catch (aiError) {
-        console.error('[Singleton] Error adding initial AI player:', aiError);
-        // Don't fail game creation if AI add fails
-      }
     } catch (error: unknown) {
       // Handle race condition: another request created the game between our check and create
       if ((error as { code?: number }).code === 11000) {
@@ -130,16 +101,5 @@ export async function resetSingletonGame(gameId: string) {
 
   await game.save();
 
-  // Add AI player to reset game
-  try {
-    const { addAIPlayerToGame } = await import('../ai/ai-player-manager');
-    await addAIPlayerToGame(gameId);
-    // Refresh game to get updated player list
-    const refreshedGame = await PokerGame.findById(gameId);
-    return refreshedGame || game;
-  } catch (aiError) {
-    console.error('[Singleton] Error adding AI player after reset:', aiError);
-    // Don't fail reset if AI add fails
-    return game;
-  }
+  return game;
 }

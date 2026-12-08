@@ -189,34 +189,44 @@ export async function handlePlayerJoin(
       username: username || 'Guest',
     }, options);
 
-    // Find the newly joined player
-    const joinedPlayer = gameState.players.find((p: { id: string }) => p.id === userId);
+    // Manage AI: add on first human join, remove on second human join
+    const humanCount = (gameState.players as Player[]).filter((p: Player) => !p.isAI).length;
+    const hasAI = (gameState.players as Player[]).some((p: Player) => p.isAI);
 
-    // Fetch game document and log player join action
+    if (humanCount === 1 && !hasAI) {
+      const { addAIPlayerToGame } = await import('../ai/ai-player-manager');
+      await addAIPlayerToGame(gameId);
+      if (!options.skipLockTimeReset) {
+        const lockTime = new Date(Date.now() + POKER_GAME_CONFIG.AUTO_LOCK_DELAY_MS);
+        await PokerGame.findByIdAndUpdate(gameId, { lockTime });
+      }
+    } else if (humanCount >= 2 && hasAI) {
+      const { removeAIPlayerFromGame } = await import('../ai/ai-player-manager');
+      await removeAIPlayerFromGame(gameId);
+    }
+
+    // Fetch fresh state after AI management — includes updated players and lockTime
     const updatedGame = await PokerGame.findById(gameId);
     if (updatedGame) {
       logPlayerJoinAction(updatedGame, userId, username || 'Guest');
       await updatedGame.save();
     }
+
     const { serializeGame } = await import('@/app/lib/utils/game-serialization');
     const serializedState = serializeGame(updatedGame);
 
-    // Emit granular player joined event with actionHistory and lockTime
+    const joinedPlayer = updatedGame?.players.find((p: Player) => p.id === userId);
+
     await PokerSocketEmitter.emitPlayerJoined({
       player: joinedPlayer,
-      players: gameState.players,
-      playerCount: gameState.players.length,
-      lockTime: gameState.lockTime ? new Date(gameState.lockTime).toISOString() : undefined,
+      players: updatedGame?.players || [],
+      playerCount: updatedGame?.players.length || 0,
+      lockTime: updatedGame?.lockTime ? new Date(updatedGame.lockTime).toISOString() : undefined,
       actionHistory: updatedGame?.actionHistory || [],
     });
 
-    // If this player join brings the count to 2+ and game isn't locked, queue notifications
-    // Note: lockTime may be undefined during restart, but we still queue notifications to cancel timers
-    if (gameState.players.length >= 2 && !gameState.locked) {
-      // Import notification queue manager
+    if (updatedGame && updatedGame.players.length >= 2 && !updatedGame.locked) {
       const { queuePlayerJoinedNotification } = await import('../notifications/notification-queue-manager');
-
-      // Queue player joined notification (cancels any active timers and resets countdown)
       await queuePlayerJoinedNotification(gameId);
     }
 
