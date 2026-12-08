@@ -609,15 +609,27 @@ async function executeDetermineWinner(gameId: string): Promise<number> {
 }
 
 /**
- * Execute reset game step
- * NOTE: This step no longer triggers the reset directly.
- * Reset is now triggered by client after winner notification completes.
- * This ensures communal cards remain visible during the winner notification.
+ * Execute reset game step — server-side fallback for game reset.
+ *
+ * The step orchestrator reaches here only after WINNER_NOTIFICATION_DURATION_MS
+ * has elapsed, so the notification has already been displayed. Normally the
+ * client sends poker:winner_notification_complete first, which resets the game
+ * and clears game.winner. If that signal was never received (e.g. WebSocket
+ * disconnection), this fallback performs the reset instead.
+ *
+ * The !game.winner guard in both paths prevents double-reset.
  */
 async function executeResetGame(gameId: string): Promise<number> {
-  // Mark requirement as complete - actual reset will be triggered by
-  // poker:winner_notification_complete event from client
   await completeRequirement(gameId, RequirementType.GAME_RESET);
 
-  return 0; // No wait - client will trigger reset after notification
+  const { PokerGame } = await import('../../models/poker-game');
+  const game = await PokerGame.findById(gameId);
+
+  // Only reset if the client hasn't already done so (winner still set)
+  if (game && game.winner && game.players.length >= 2) {
+    const { StageManager } = await import('./stage-manager');
+    await StageManager.resetGameForNextRound(game);
+  }
+
+  return 0;
 }
