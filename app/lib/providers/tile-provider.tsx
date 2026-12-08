@@ -18,12 +18,10 @@ import { useUser } from '@/app/lib/providers/user-provider'
 // ------------------ Types ------------------
 
 export type TileState = {
-    data: unknown
     level: number
     status: GameStatus
     ticks: number
     tiles: TileType[]
-    time?: string
 }
 
 export type TileAction =
@@ -35,7 +33,6 @@ export type TileAction =
 export type TileContextValue = TileState & {
     ticking: boolean
     time?: string
-    emptySpace?: EmptyPosition
     scores: Score[]
     clearScores: () => void
     getSpace: (tiles: TileType[]) => EmptyPosition
@@ -50,7 +47,6 @@ export type TileContextValue = TileState & {
 // ------------------ Initial State ------------------
 
 const initialState: TileState = {
-    data: null,
     level: 4,
     status: GameStatus.IDLE,
     ticks: 0,
@@ -325,7 +321,7 @@ export const TileProvider: React.FC<TileProviderProps> = ({ children }) => {
         }
     }, [ticker])
 
-    const ticking = useMemo(() => ticker ? ticker !== null : false, [ticker])
+    const ticking = ticker !== null
 
     const actions = useMemo(() => ({
         clearScores,
