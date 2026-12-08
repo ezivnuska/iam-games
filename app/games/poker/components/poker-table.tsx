@@ -16,6 +16,7 @@ import { SOCKET_EVENTS } from '@/app/lib/socket/events';
 import type { PokerNotificationPayload } from '@/app/lib/socket/events';
 import type { User } from '@/app/lib/definitions';
 import { UserRole } from '@/app/lib/definitions/user';
+import { GameStage } from '@/app/games/poker/lib/definitions/poker';
 import PokerTableList from './poker-table-list';
 
 export default function PokerTable() {
@@ -84,7 +85,7 @@ export default function PokerTable() {
     return () => { socket.off(SOCKET_EVENTS.POKER_GAME_STALE_RESET, handleStale); };
   }, [socket]);
 
-  const handleStaleReset = () => window.location.reload();
+  const handleStaleReset = useCallback(() => window.location.reload(), []);
 
   const [pendingLeave, setPendingLeave] = useState(false);
 
@@ -186,7 +187,7 @@ export default function PokerTable() {
   );
   useSetHeaderExtra(watcherCountNode);
 
-  const showPlayerControls = locked && canPlayerAct && !actionTriggered && !winner && stage < 4;
+  const showPlayerControls = locked && canPlayerAct && !actionTriggered && !winner && stage < GameStage.Showdown;
   const handleActionTaken = () => setActionTriggered(true);
 
   useEffect(() => {

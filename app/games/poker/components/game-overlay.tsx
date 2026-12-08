@@ -39,7 +39,7 @@ function FannedCards({ cards, winningIds }: { cards: CardType[]; winningIds: Set
             }`}
             style={{ left: index * STAGGER_X, zIndex: index + 1 }}
           >
-            <Card card={card} index={index} size='sm' hidden={false} />
+            <Card card={card} size='sm' hidden={false} />
           </div>
         );
       })}
@@ -48,28 +48,34 @@ function FannedCards({ cards, winningIds }: { cards: CardType[]; winningIds: Set
 }
 
 export default function GameOverlay({ message, winnerCards, countdownDuration, countdownStart, onLeave }: GameOverlayProps) {
-  // Keep the last non-null message so text stays visible during the fade-out transition
+  // Keep the last non-null values so content stays visible during the 500ms opacity fade-out
   const [displayedMessage, setDisplayedMessage] = useState<string | null>(message);
+  const [displayedCountdownDuration, setDisplayedCountdownDuration] = useState<number | undefined>(countdownDuration);
+  const [displayedCountdownStart, setDisplayedCountdownStart] = useState<number | undefined>(countdownStart);
   useEffect(() => {
-    if (message !== null) setDisplayedMessage(message);
-  }, [message]);
+    if (message !== null) {
+      setDisplayedMessage(message);
+      setDisplayedCountdownDuration(countdownDuration);
+      setDisplayedCountdownStart(countdownStart);
+    }
+  }, [message, countdownDuration, countdownStart]);
 
   const showCards = !!winnerCards && winnerCards.communal.length > 0 && winnerCards.hole.length > 0;
 
   const [barPercent, setBarPercent] = useState(100);
   useEffect(() => {
-    if (!countdownDuration || !countdownStart) {
+    if (!displayedCountdownDuration || !displayedCountdownStart) {
       setBarPercent(100);
       return;
     }
     const tick = () => {
-      const elapsed = Date.now() - countdownStart;
-      setBarPercent(Math.max(0, 100 - (elapsed / countdownDuration) * 100));
+      const elapsed = Date.now() - displayedCountdownStart;
+      setBarPercent(Math.max(0, 100 - (elapsed / displayedCountdownDuration) * 100));
     };
     tick();
     const id = setInterval(tick, 100);
     return () => clearInterval(id);
-  }, [countdownDuration, countdownStart]);
+  }, [displayedCountdownDuration, displayedCountdownStart]);
 
   return (
     <div
@@ -81,7 +87,7 @@ export default function GameOverlay({ message, winnerCards, countdownDuration, c
         {displayedMessage}
       </span>
 
-      {countdownDuration && (
+      {displayedCountdownDuration && (
         <div className='w-32 h-1 rounded-full bg-white/15 overflow-hidden'>
           <div
             className='h-full bg-white/60 rounded-full'

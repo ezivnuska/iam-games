@@ -27,7 +27,7 @@ export default function Hand({ cards, hidden = true }: HandProps) {
                         zIndex: index + 1,
                     }}
                 >
-                    <Card index={index} card={card} size='sm' hidden={hidden} />
+                    <Card card={card} size='sm' hidden={hidden} />
                 </div>
             ))}
         </div>

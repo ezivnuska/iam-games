@@ -9,16 +9,15 @@ type CardSize = 'sm' | 'md' | 'lg';
 
 interface CardProps {
   card: CardType;
-  index: number;
   size?: CardSize;
   hidden: boolean;
 }
 
-export default function Card({ card, index, size = 'md', hidden = false }: CardProps) {
+export default function Card({ card, size = 'md', hidden = false }: CardProps) {
     const cardSizeClasses = {
         sm: 'w-[36px] h-[54px] items-center justify-center',
-        md: 'flex w-[72px] h-[108px] py-2 justify-start items-start',
-        lg: 'w-[72px] h-[108px]',
+        md: 'w-[72px] h-[108px] py-2 justify-start items-start',
+        lg: 'w-[72px] h-[108px] py-2 justify-start items-start',
     };
     const cardTextClasses = {
         sm: 'text-lg items-center justify-evenly',

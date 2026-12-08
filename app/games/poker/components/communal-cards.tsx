@@ -10,7 +10,6 @@ function CommunalCards() {
   const { communalCards, locked } = useGameState();
   const { players } = usePlayers();
   const cardWidth = 72
-  const cardHeight = 108
 
   // Check if there are any human players
   const hasHumanPlayers = players.some(p => !p.isAI);
@@ -21,17 +20,16 @@ function CommunalCards() {
   const shouldShowCards = communalCards.length > 0 && (locked || hasHumanPlayers);
 
   const containerWidth = shouldShowCards ? cardWidth + (communalCards.length - 1) * (cardWidth / 2) : 0;
-  const containerHeight = cardHeight
 
 return (
-    <div className='relative' style={{ width: `${containerWidth}px`, height: `${containerHeight}px` }}>
+    <div className='relative' style={{ width: `${containerWidth}px`, height: '108px' }}>
         {shouldShowCards && communalCards.map((card, index) => (
             <div
                 key={`communal-card-${index}`}
                 className='absolute'
                 style={{ left: `${index * 36}px`, zIndex: index }}
             >
-                <Card key={`${card.id}-${index}`} index={index} card={card} size='md' hidden={false} />
+                <Card card={card} size='md' hidden={false} />
             </div>
         ))}
     </div>
