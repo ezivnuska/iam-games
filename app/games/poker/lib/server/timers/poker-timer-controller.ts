@@ -64,25 +64,15 @@ export async function startActionTimer(
 
   if (!updatedGame) throw new Error('Failed to start timer');
 
-  // Emit timer started event to all clients
-  const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-  await PokerSocketEmitter.emitTimerStarted({
-    startTime: startTime.toISOString(),
-    duration,
-    currentActionIndex,
-    totalActions,
-    actionType,
-    targetPlayerId,
-  });
-
-  // Cancel any existing timer for this game before creating a new one
+  // Cancel any existing timer before scheduling the new one
   const existingTimer = activeTimers.get(gameId);
   if (existingTimer) {
     clearTimeout(existingTimer);
     activeTimers.delete(gameId);
   }
 
-  // Schedule auto-execution after duration and store reference
+  // Schedule auto-execution and store reference BEFORE emitting so a cancel
+  // that arrives during the emit await can't miss the timer ref
   const timerId = setTimeout(async () => {
     try {
       await Promise.race([
@@ -96,8 +86,18 @@ export async function startActionTimer(
     }
   }, duration * 1000);
 
-  // Store timer reference for potential cancellation
   activeTimers.set(gameId, timerId);
+
+  // Emit timer started event to all clients
+  const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
+  await PokerSocketEmitter.emitTimerStarted({
+    startTime: startTime.toISOString(),
+    duration,
+    currentActionIndex,
+    totalActions,
+    actionType,
+    targetPlayerId,
+  });
 
   return updatedGame.toObject();
 }
@@ -307,22 +307,14 @@ export async function resumeActionTimer(gameId: string) {
     const elapsed = (Date.now() - game.actionTimer.startTime.getTime()) / 1000;
     const remainingSeconds = Math.max(0, game.actionTimer.duration - elapsed);
 
+    // Capture resume time once so startTime, emit, and setTimeout all use the same epoch
+    const resumeTime = new Date();
+
     // Reset timer with remaining time
-    game.actionTimer.startTime = new Date();
+    game.actionTimer.startTime = resumeTime;
     game.actionTimer.duration = remainingSeconds;
     game.actionTimer.isPaused = false;
     await game.save();
-
-    // Emit timer resumed event
-    const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-    await PokerSocketEmitter.emitTimerResumed({
-      resumedAt: game.actionTimer.startTime.toISOString(),
-      duration: remainingSeconds,
-      currentActionIndex: game.actionTimer.currentActionIndex,
-      totalActions: game.actionTimer.totalActions,
-      actionType: game.actionTimer.actionType,
-      targetPlayerId: game.actionTimer.targetPlayerId,
-    });
 
     // Cancel any existing timer before creating new one
     const existingTimer = activeTimers.get(gameId);
@@ -331,7 +323,7 @@ export async function resumeActionTimer(gameId: string) {
       activeTimers.delete(gameId);
     }
 
-    // Schedule new timeout for remaining time and store reference
+    // Schedule and store BEFORE emitting so a concurrent cancel can't miss the ref
     const timerId = setTimeout(async () => {
       try {
         await Promise.race([
@@ -345,8 +337,18 @@ export async function resumeActionTimer(gameId: string) {
       }
     }, remainingSeconds * 1000);
 
-    // Store timer reference for potential cancellation
     activeTimers.set(gameId, timerId);
+
+    // Emit timer resumed event
+    const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
+    await PokerSocketEmitter.emitTimerResumed({
+      resumedAt: resumeTime.toISOString(),
+      duration: remainingSeconds,
+      currentActionIndex: game.actionTimer.currentActionIndex,
+      totalActions: game.actionTimer.totalActions,
+      actionType: game.actionTimer.actionType,
+      targetPlayerId: game.actionTimer.targetPlayerId,
+    });
 
     return game.toObject();
   }, POKER_RETRY_CONFIG);

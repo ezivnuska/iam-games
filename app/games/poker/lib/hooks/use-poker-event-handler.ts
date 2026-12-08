@@ -22,7 +22,7 @@ import { usePotSync } from './use-pot-sync';
 import { usePokerActions, usePlayers } from '../providers/poker-provider';
 import { SOCKET_EVENTS, type PokerNotificationPayload } from '@/app/lib/socket/events';
 import { formatNotificationMessage } from '../utils/notification-formatter';
-import { POKER_TIMERS } from '../config/poker-constants';
+import { POKER_TIMERS, POKER_GAME_CONFIG } from '../config/poker-constants';
 
 export function usePokerEventHandler(gameId: string | null) {
   const { socket } = useSocket();
@@ -50,7 +50,6 @@ export function usePokerEventHandler(gameId: string | null) {
       const type = payload.category;
 
       // Determine notification duration based on type
-      const { POKER_GAME_CONFIG } = require('../config/poker-constants');
       let duration: number;
 
       // Check if this is a player action notification
