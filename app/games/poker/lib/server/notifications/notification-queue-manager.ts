@@ -76,9 +76,7 @@ async function resetGameStartingNotification(gameId: string): Promise<void> {
  * Add a player joined notification to the queue
  */
 export async function queuePlayerJoinedNotification(
-  gameId: string,
-  playerName: string,
-  playerId: string
+  gameId: string
 ): Promise<void> {
   await resetGameStartingNotification(gameId);
 }

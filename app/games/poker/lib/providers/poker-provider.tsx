@@ -508,8 +508,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     playSound,
     setCurrentPlayerIndex,
     setDealerButtonPosition,
-    showNotification,
-    clearAllPlayerNotifications,
   });
 
   // --- Memoized context values ---

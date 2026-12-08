@@ -328,7 +328,7 @@ export const createTimerStartedHandler = (
 export const createTimerPausedHandler = (
   setActionTimer: React.Dispatch<React.SetStateAction<SerializedActionTimer | undefined>>
 ) => {
-  return (_payload: unknown) => {
+  return () => {
     setActionTimer(prev => prev ? { ...prev, isPaused: true } : undefined);
   };
 };
@@ -375,7 +375,7 @@ export const registerSocketHandlers = (
     handleRoundComplete: (payload: PokerRoundCompletePayload) => void;
     handleDealerButtonMoved: (payload: { dealerButtonPosition: number }) => void;
     handleTimerStarted: (payload: PokerActionTimerStartedPayload) => void;
-    handleTimerPaused: (payload: PokerActionTimerPausedPayload) => void;
+    handleTimerPaused: () => void;
     handleTimerResumed: (payload: PokerActionTimerResumedPayload) => void;
     handleTimerCleared: () => void;
   },
