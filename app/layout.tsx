@@ -54,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     <ThemeProvider>
                         <SocketProvider>
                             <TileProvider>
-                                <ClientShell loggedIn={!!initialUser}>
+                                <ClientShell>
                                     {children}
                                 </ClientShell>
                             </TileProvider>

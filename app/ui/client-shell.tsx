@@ -12,10 +12,9 @@ import { useUser } from '@/app/lib/providers/user-provider';
 
 interface ClientShellProps {
     children: React.ReactNode;
-    loggedIn: boolean;
 }
 
-function ShellInner({ children, loggedIn: initialLoggedIn }: ClientShellProps) {
+function ShellInner({ children }: ClientShellProps) {
     const { footer } = useFooter();
     const { title, screenLayout, headerExtra } = useTitle();
     const isLandscape = useHorizontalLayout();
@@ -61,11 +60,11 @@ function ShellInner({ children, loggedIn: initialLoggedIn }: ClientShellProps) {
     );
 }
 
-export default function ClientShell({ children, loggedIn }: ClientShellProps) {
+export default function ClientShell({ children }: ClientShellProps) {
     return (
         <FooterProvider>
             <TitleProvider>
-                <ShellInner loggedIn={loggedIn}>{children}</ShellInner>
+                <ShellInner>{children}</ShellInner>
             </TitleProvider>
         </FooterProvider>
     );
