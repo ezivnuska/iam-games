@@ -215,6 +215,13 @@ export async function handleWinnerNotificationComplete(body: SignalBody): Promis
     const game = await PokerGame.findById(gameId)
     if (!game) return NextResponse.json({ error: 'Game not found' }, { status: 404 })
 
+    // If the winner was already cleared (e.g. player left and resetGameForSinglePlayer ran
+    // concurrently), or fewer than 2 players remain, there is nothing to reset — a restart
+    // here would start a 1-player game and loop endlessly.
+    if (!game.winner || game.players.length < 2) {
+        return NextResponse.json({ success: true })
+    }
+
     try {
         await StageManager.resetGameForNextRound(game)
     } catch (error: unknown) {
