@@ -45,9 +45,6 @@ export function formatNotificationMessage(payload: PokerNotificationPayload): st
         ? `It's a tie! ${payload.tiedPlayers.join(', ')}`
         : `It's a tie!`;
 
-    case 'stage_advanced':
-      return payload.stageName || `Stage ${payload.stage}`;
-
     case 'game_starting':
       return 'Game starting!';
 

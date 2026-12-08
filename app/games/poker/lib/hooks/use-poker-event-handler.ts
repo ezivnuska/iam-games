@@ -42,8 +42,7 @@ export function usePokerEventHandler(gameId: string | null) {
       // Format message using shared formatter utility
       const message = formatNotificationMessage(payload);
 
-      // Map category to NotificationType (stage -> info for stage advancement)
-      const type = payload.category === 'stage' ? 'info' : payload.category;
+      const type = payload.category;
 
       // Determine notification duration based on type
       const { POKER_GAME_CONFIG } = require('../config/poker-constants');

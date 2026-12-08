@@ -80,9 +80,9 @@ export default function PokerTableList({
     useNotificationPotSync();
     const { resetSingleton } = usePokerActions();
     const { user } = useUser();
-    const { showPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
+    const { showPlayerNotification } = usePlayerNotifications();
 
-    // Bridge: sync action/blind notifications to per-player state; clear on stage advance
+    // Bridge: sync action/blind notifications to per-player state
     useEffect(() => {
         if (!currentNotification) return;
         const { type, metadata } = currentNotification;
@@ -96,9 +96,6 @@ export default function PokerTableList({
             if (label) {
                 showPlayerNotification({ playerId: metadata.playerId, message: label, timestamp: Date.now() });
             }
-        }
-        if (metadata?.notificationType === 'stage_advanced') {
-            clearAllPlayerNotifications();
         }
     }, [currentNotification?.id]);
 

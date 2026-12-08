@@ -244,9 +244,6 @@ export async function executeStepAction(
 ): Promise<number> {
 
   switch (stepType) {
-    case StepType.STAGE_NOTIFICATION:
-      return await executeStageNotification(gameId);
-
     case StepType.POST_SMALL_BLIND:
       return await executePostSmallBlind(gameId);
 
@@ -278,34 +275,6 @@ export async function executeStepAction(
       console.warn(`[StepManager] Unknown step type: ${stepType}`);
       return 0;
   }
-}
-
-/**
- * Execute stage notification step
- */
-async function executeStageNotification(gameId: string): Promise<number> {
-  const game = await PokerGame.findById(gameId);
-  if (!game || !game.currentStep) return 0;
-
-  const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-  const { getStageDefinition } = await import('./step-definitions');
-
-  const stage = getStageDefinition(game.currentStep.stageNumber);
-  if (!stage) return 0;
-
-  // Emit stage notification
-  await PokerSocketEmitter.emitNotification({
-    notificationType: 'stage_advanced',
-    category: 'stage',
-    stage: game.currentStep.stageNumber,
-    stageName: stage.stageName,
-  });
-
-
-  // Mark notification requirement as complete
-  await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
-
-  return 2000; // 2 second notification duration
 }
 
 /**

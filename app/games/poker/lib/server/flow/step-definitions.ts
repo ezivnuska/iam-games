@@ -8,7 +8,6 @@
  */
 
 export enum StepType {
-  STAGE_NOTIFICATION = 'stage_notification',
   POST_SMALL_BLIND = 'post_small_blind',
   POST_BIG_BLIND = 'post_big_blind',
   DEAL_HOLE_CARDS = 'deal_hole_cards',
@@ -45,12 +44,10 @@ export interface GameStep {
 
 export interface GameStage {
   stageNumber: number;
-  stageName: string;
   steps: GameStep[];
 }
 
 // Duration constants (from POKER_TIMERS)
-const STAGE_NOTIFICATION_DURATION = 2000;  // 2 seconds
 const ACTION_NOTIFICATION_DURATION = 2000;  // 2 seconds
 const WINNER_NOTIFICATION_DURATION = 10000; // 10 seconds
 
@@ -61,7 +58,6 @@ export const GAME_STAGES: GameStage[] = [
   // STAGE 0: PRE-FLOP
   {
     stageNumber: 0,
-    stageName: 'Pre-Flop',
     steps: [
       {
         stepId: 'stage_0_step_1',
@@ -111,7 +107,6 @@ export const GAME_STAGES: GameStage[] = [
   // STAGE 1: FLOP
   {
     stageNumber: 1,
-    stageName: 'Flop',
     steps: [
       {
         stepId: 'stage_1_step_1',
@@ -139,7 +134,6 @@ export const GAME_STAGES: GameStage[] = [
   // STAGE 2: TURN
   {
     stageNumber: 2,
-    stageName: 'Turn',
     steps: [
       {
         stepId: 'stage_2_step_1',
@@ -167,7 +161,6 @@ export const GAME_STAGES: GameStage[] = [
   // STAGE 3: RIVER
   {
     stageNumber: 3,
-    stageName: 'River',
     steps: [
       {
         stepId: 'stage_3_step_1',
@@ -195,7 +188,6 @@ export const GAME_STAGES: GameStage[] = [
   // STAGE 4: SHOWDOWN
   {
     stageNumber: 4,
-    stageName: 'Showdown',
     steps: [
       {
         stepId: 'stage_4_step_1',
@@ -214,7 +206,6 @@ export const GAME_STAGES: GameStage[] = [
   // STAGE 5: GAME END
   {
     stageNumber: 5,
-    stageName: 'Game End',
     steps: [
       {
         stepId: 'stage_5_step_1',
