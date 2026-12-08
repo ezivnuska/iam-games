@@ -2,6 +2,7 @@
 
 import { useScreenOrientation } from '@/app/lib/hooks/use-screen-orientation';
 import PlayerControls from './player-controls';
+import TableStatusLine from './table-status-line';
 
 interface PlayerControlsBarProps {
   showPlayerControls: boolean;
@@ -22,7 +23,7 @@ export default function PlayerControlsBar({ showPlayerControls, onActionTaken }:
 
   return (
     <div className='w-full h-12 bg-transparent flex items-stretch justify-center rounded-lg my-2 px-2'>
-      {showPlayerControls && <PlayerControls onActionTaken={onActionTaken} />}
+      {showPlayerControls ? <PlayerControls onActionTaken={onActionTaken} /> : <TableStatusLine />}
     </div>
   );
 }
