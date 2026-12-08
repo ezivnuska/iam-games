@@ -224,8 +224,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       { stage, communalCards },
       setStage,
       setCommunalCards,
-      undefined,
-      autoAdvanceMode
     );
   }, [applyStageUpdate, autoAdvanceMode, clearAllPlayerNotifications]);
   const updateGameStatus = useCallback(

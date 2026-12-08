@@ -222,9 +222,6 @@ export async function placeBet(gameId: string, playerId: string, chipCount = 1, 
           chipCount
         );
 
-        if (wentAllIn) {
-          // Log all-in for debugging
-        }
       }
 
       // STEP 3: Emit bet notification (with deduplication)

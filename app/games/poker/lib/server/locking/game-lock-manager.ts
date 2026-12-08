@@ -117,12 +117,6 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
           throw new Error(`Cannot start game - players have zero chips`);
         }
 
-        // Log if players will go all-in on blinds
-        if (smallBlindPlayerChips < smallBlind) {
-        }
-        if (bigBlindPlayerChips < bigBlind) {
-        }
-
         // Calculate initial current player index for first-to-act
         // Betting cycle will use this to determine who acts first
         const initialPosition = gameToLock.players.length === 2

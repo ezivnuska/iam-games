@@ -121,14 +121,6 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
   useEffect(() => {
     if (!socket) return;
 
-    const handleConnect = () => {
-      // Socket connected
-    };
-
-    const handleDisconnect = () => {
-      // Socket disconnected
-    };
-
     // Create all socket event handlers
     const handleStateUpdate = createStateUpdateHandler({
       stateRef,
@@ -170,8 +162,6 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     const cleanup = registerSocketHandlers(
       socket,
       {
-        handleConnect,
-        handleDisconnect,
         handleStateUpdate,
         handleGameCreated: handleGameCreated as (payload: unknown) => void,
         handleGameDeleted,

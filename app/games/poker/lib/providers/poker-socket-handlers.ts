@@ -198,9 +198,6 @@ export const createGameLockedHandler = (
   return (payload: PokerGameLockedPayload) => {
     updatePlayers(payload.players);
     updateGameStatus(true, payload.lockTime, undefined);
-    // Don't set stage here - let POKER_CARDS_DEALT event handle it through the stage coordinator
-    // This ensures stage advancement is detected and sounds play correctly
-    // setStage(payload.stage);
 
     // NOTE: pot and playerBets are no longer included in game locked event
     // They're synced via blind_posted notifications and state updates from step flow
@@ -381,8 +378,6 @@ export const createTimerClearedHandler = (
 export const registerSocketHandlers = (
   socket: Socket,
   handlers: {
-    handleConnect: () => void;
-    handleDisconnect: () => void;
     handleStateUpdate: (payload: PokerStateUpdatePayload) => void;
     handleGameCreated: (payload: unknown) => void;
     handleGameDeleted: (payload: PokerGameDeletedPayload) => void;
@@ -402,8 +397,6 @@ export const registerSocketHandlers = (
   },
   SOCKET_EVENTS: Record<string, string>
 ) => {
-  socket.on('connect', handlers.handleConnect);
-  socket.on('disconnect', handlers.handleDisconnect);
   socket.on(SOCKET_EVENTS.POKER_STATE_UPDATE, handlers.handleStateUpdate);
   socket.on(SOCKET_EVENTS.POKER_GAME_CREATED, handlers.handleGameCreated);
   socket.on(SOCKET_EVENTS.POKER_GAME_DELETED, handlers.handleGameDeleted);
@@ -422,8 +415,6 @@ export const registerSocketHandlers = (
   socket.on(SOCKET_EVENTS.POKER_ACTION_TIMER_CLEARED, handlers.handleTimerCleared);
 
   return () => {
-    socket.off('connect', handlers.handleConnect);
-    socket.off('disconnect', handlers.handleDisconnect);
     socket.off(SOCKET_EVENTS.POKER_STATE_UPDATE, handlers.handleStateUpdate);
     socket.off(SOCKET_EVENTS.POKER_GAME_CREATED, handlers.handleGameCreated);
     socket.off(SOCKET_EVENTS.POKER_GAME_DELETED, handlers.handleGameDeleted);

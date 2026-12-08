@@ -36,6 +36,14 @@ interface StageUpdateData {
 
 type PlaySoundFn = (soundType: 'card-deal' | 'single-card') => void;
 
+function playStageSound(playSound: PlaySoundFn | undefined, stage: number, communalCards: Card[]) {
+  if (!playSound) return;
+  const count = communalCards?.length || 0;
+  if (stage === 0 && count === 0) playSound('card-deal');
+  else if (stage === 1 && count === 3) playSound('card-deal');
+  else if ((stage === 2 || stage === 3) && count > 0) playSound('single-card');
+}
+
 export function useStageCoordinator(gameId: string | null, playSound?: PlaySoundFn) {
   const { isActionNotificationActive } = useNotifications();
   const currentStageRef = useRef<number>(0);
@@ -59,7 +67,6 @@ export function useStageCoordinator(gameId: string | null, playSound?: PlaySound
     setStage: (stage: number) => void,
     setCommunalCards: (cards: Card[]) => void,
     setCurrentPlayerIndex?: (index: number) => void,
-    autoAdvanceMode?: boolean
   ) => {
     const { stage, communalCards, currentPlayerIndex } = data;
     const prevStage = currentStageRef.current;
@@ -121,21 +128,7 @@ export function useStageCoordinator(gameId: string | null, playSound?: PlaySound
     }
     currentStageRef.current = stage;
 
-    // Play sound effect based on what cards are being dealt
-    if (playSound) {
-      const communalCardsCount = communalCards?.length || 0;
-
-      if (stage === 0 && communalCardsCount === 0) {
-        // Hole cards (Preflop stage with no communal cards)
-        playSound('card-deal');
-      } else if (stage === 1 && communalCardsCount === 3) {
-        // Flop (3 communal cards)
-        playSound('card-deal');
-      } else if ((stage === 2 || stage === 3) && communalCardsCount > 0) {
-        // Turn or River (1 card each)
-        playSound('single-card');
-      }
-    }
+    playStageSound(playSound, stage, communalCards);
 
     // NOTE: Server handles turn advancement automatically with 2-second delay - no client signaling needed
   }, [gameId, isActionNotificationActive, playSound]);
@@ -181,21 +174,7 @@ export function useStageCoordinator(gameId: string | null, playSound?: PlaySound
         }
         currentStageRef.current = data.stage;
 
-        // Play sound effect based on what cards are being dealt
-        if (playSound) {
-          const communalCardsCount = data.communalCards?.length || 0;
-
-          if (data.stage === 0 && communalCardsCount === 0) {
-            // Hole cards (Preflop stage with no communal cards)
-            playSound('card-deal');
-          } else if (data.stage === 1 && communalCardsCount === 3) {
-            // Flop (3 communal cards)
-            playSound('card-deal');
-          } else if ((data.stage === 2 || data.stage === 3) && communalCardsCount > 0) {
-            // Turn or River (1 card each)
-            playSound('single-card');
-          }
-        }
+        playStageSound(playSound, data.stage, data.communalCards);
 
         // NOTE: Server handles turn advancement automatically - no client signaling needed
       } else {
