@@ -22,7 +22,7 @@ import {
   RequirementType,
   type GameStep
 } from './step-definitions';
-import { POKER_TIMERS } from '../../config/poker-constants';
+import { POKER_TIMERS, POKER_GAME_CONFIG } from '../../config/poker-constants';
 import { executeWithRetry, saveWithRetry } from '@/app/lib/utils/retry';
 import { calculateFirstToActForBettingRound } from '../../utils/betting-round-helpers';
 
@@ -637,7 +637,7 @@ async function executeDetermineWinner(gameId: string): Promise<number> {
   await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
 
 
-  return 10000; // 10 second winner notification
+  return POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS;
 }
 
 /**
