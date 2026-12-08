@@ -177,7 +177,7 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
         <UserContext.Provider
             value={value}
         >
-            {["authenticated", "unauthenticated", "signing-out"].includes(status) ? children : null}
+            {children}
         </UserContext.Provider>
     );
 }

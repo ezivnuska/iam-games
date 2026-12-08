@@ -22,11 +22,12 @@ export const POST = withRateLimit(RATE_LIMITS.DESTRUCTIVE, withAuth(async (reque
 
     const resetGame = await resetSingletonGame(gameId);
 
+    const gameState = resetGame.toObject();
     await PokerSocketEmitter.emitNotificationCanceled();
     await PokerSocketEmitter.emitTimerCleared();
-    await PokerSocketEmitter.emitStateUpdate(resetGame.toObject());
+    await PokerSocketEmitter.emitStateUpdate(gameState);
 
-    return Response.json({ success: true, gameState: resetGame.toObject() });
+    return Response.json({ success: true, gameState });
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : 'Failed to reset game';
     console.error('[ResetSingleton] Error:', errorMessage);

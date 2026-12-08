@@ -98,11 +98,8 @@ app.prepare().then(() => {
             onlineUsernames.set(userId, username || userId)
 
             setImmediate(() => {
-                const onlineList = Array.from(onlineUsers.keys()).map(id => ({
-                    id,
-                    username: onlineUsernames.get(id) || id,
-                }))
-                socket.emit('users:online', { users: onlineList })
+                const userIds = Array.from(onlineUsers.keys())
+                socket.emit('users:online', { userIds })
                 if (isNewUser) {
                     socket.broadcast.emit('user:online', { userId, username: username || userId })
                 }
@@ -114,8 +111,8 @@ app.prepare().then(() => {
                     headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:player_reconnected', userId, username }),
                 })
-            } catch {
-                // Silently fail
+            } catch (err) {
+                console.warn('[Socket] poker:player_reconnected fetch failed:', err instanceof Error ? err.message : err)
             }
         })
 
@@ -155,7 +152,9 @@ app.prepare().then(() => {
                     method: 'POST', headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:ready_for_next_turn', gameId }),
                 })
-            } catch { /* Silently fail */ }
+            } catch (err) {
+                console.warn('[Socket] poker:ready_for_next_turn fetch failed:', err instanceof Error ? err.message : err)
+            }
         })
 
         socket.on('poker:bet', async ({ gameId, chipCount }: { gameId: string; chipCount: number }) => {
@@ -210,7 +209,9 @@ app.prepare().then(() => {
                     method: 'POST', headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:set_presence', gameId, userId: socket.data.userId, isAway }),
                 })
-            } catch { /* Silently fail */ }
+            } catch (err) {
+                console.warn('[Socket] poker:set_presence fetch failed:', err instanceof Error ? err.message : err)
+            }
         })
 
         socket.on('poker:winner_notification_complete', async ({ gameId }: { gameId: string }) => {
@@ -219,7 +220,9 @@ app.prepare().then(() => {
                     method: 'POST', headers: internalHeaders,
                     body: JSON.stringify({ signal: 'poker:winner_notification_complete', gameId }),
                 })
-            } catch { /* Silently fail */ }
+            } catch (err) {
+                console.warn('[Socket] poker:winner_notification_complete fetch failed:', err instanceof Error ? err.message : err)
+            }
         })
 
         socket.on('poker:watching', ({ gameId }: { gameId: string }) => {

@@ -7,7 +7,7 @@ import { usePot, usePlayers, useGameState } from '@/app/games/poker/lib/provider
 import { calculateSidePots } from '@/app/games/poker/lib/utils/side-pot-calculator';
 
 function Pot() {
-  const { potTotal, playerContributions } = usePot();
+  const { potTotal } = usePot();
   const { players } = usePlayers();
   const { playerBets, locked } = useGameState();
 

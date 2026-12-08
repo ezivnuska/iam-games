@@ -81,7 +81,7 @@ export default function PokerTableList({
                 showPlayerNotification({ playerId: metadata.playerId, message: label, timestamp: Date.now() });
             }
         }
-    }, [currentNotification?.id]);
+    }, [currentNotification?.id, showPlayerNotification]);
 
     const orientation = useScreenOrientation();
     const isLandscape = orientation === 'landscape';
