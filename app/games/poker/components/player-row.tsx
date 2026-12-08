@@ -14,7 +14,6 @@ interface PlayerRowProps {
     currentPlayerIndex: number;
     isCurrentUser: boolean;
     isDealer: boolean;
-    actionTriggered: boolean;
     isPendingLeave?: boolean;
 }
 
@@ -33,7 +32,6 @@ export default function PlayerRow({
     currentPlayerIndex,
     isCurrentUser,
     isDealer,
-    actionTriggered,
     isPendingLeave,
 }: PlayerRowProps) {
     const { winner, locked, actionTimer } = useGameState();

@@ -232,7 +232,6 @@ export default function PokerTable() {
       <PokerTableList
         showPlayerControls={showPlayerControls}
         handleActionTaken={handleActionTaken}
-        actionTriggered={actionTriggered}
         showStaleModal={showStaleModal}
         handleStaleReset={handleStaleReset}
         pendingLeaveUserId={pendingLeave && user ? user.id : undefined}

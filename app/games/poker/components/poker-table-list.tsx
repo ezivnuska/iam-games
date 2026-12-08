@@ -32,7 +32,6 @@ const MAX_SLOTS = 5;
 interface PokerTableListProps {
     showPlayerControls: boolean;
     handleActionTaken: () => void;
-    actionTriggered: boolean;
     showStaleModal: boolean;
     handleStaleReset: () => void;
     pendingLeaveUserId?: string;
@@ -44,7 +43,6 @@ interface PokerTableListProps {
 export default function PokerTableList({
     showPlayerControls,
     handleActionTaken,
-    actionTriggered,
     showStaleModal,
     handleStaleReset,
     pendingLeaveUserId,
@@ -79,8 +77,6 @@ export default function PokerTableList({
             let label: string | undefined;
             if (type === 'action') {
                 label = ACTION_LABELS[metadata.notificationType];
-            } else if (type === 'blind' && metadata.notificationType === 'blind_posted') {
-                label = metadata.blindType === 'small' ? 'SB' : 'BB';
             }
             if (label) {
                 showPlayerNotification({ playerId: metadata.playerId, message: label, timestamp: Date.now() });
@@ -137,7 +133,6 @@ export default function PokerTableList({
                 currentPlayerIndex={currentPlayerIndex}
                 isCurrentUser={isCurrentUser}
                 isDealer={slot.slotIndex === dealerButtonPosition}
-                actionTriggered={actionTriggered}
                 isPendingLeave={pendingLeaveUserId === slot.player.id}
             />
         );

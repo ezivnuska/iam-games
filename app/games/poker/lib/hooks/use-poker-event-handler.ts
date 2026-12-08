@@ -31,7 +31,7 @@ export function usePokerEventHandler(gameId: string | null) {
   const { showNotification, clearNotification, resetNotifications } = useNotifications();
   const { clearAllPlayerNotifications, clearPlayerNotification } = usePlayerNotifications();
   const { syncPotFromNotification, shouldSyncPot } = usePotSync();
-  const { clearTimerOptimistically, playSound, setCommunalCards, setPlayers } = usePokerActions();
+  const { clearTimerOptimistically, playSound } = usePokerActions();
 
   useEffect(() => {
     if (!socket || !gameId) {
@@ -193,5 +193,5 @@ export function usePokerEventHandler(gameId: string | null) {
       socket.off(SOCKET_EVENTS.POKER_NOTIFICATION_CANCELED, handleNotificationCanceled);
       socket.off(SOCKET_EVENTS.POKER_ACTION_TIMER_STARTED, handleTimerStarted);
     };
-  }, [socket, gameId, user, showNotification, clearNotification, resetNotifications, clearPlayerNotification, syncPotFromNotification, shouldSyncPot, clearTimerOptimistically, clearAllPlayerNotifications, playSound, setCommunalCards, setPlayers]);
+  }, [socket, gameId, user, showNotification, clearNotification, resetNotifications, clearPlayerNotification, syncPotFromNotification, shouldSyncPot, clearTimerOptimistically, clearAllPlayerNotifications, playSound]);
 }
