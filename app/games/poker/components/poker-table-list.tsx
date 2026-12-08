@@ -16,7 +16,6 @@ import { useScreenOrientation } from '@/app/lib/hooks/use-screen-orientation';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
-import { useNotificationPotSync } from '@/app/games/poker/lib/hooks/use-notification-pot-sync';
 
 const ACTION_LABELS: Partial<Record<string, string>> = {
   player_bet: 'Bet',
@@ -65,7 +64,6 @@ export default function PokerTableList({
     }, [winner, players, communalCards]);
     const { gameId } = useViewers();
     usePokerEventHandler(gameId);
-    useNotificationPotSync();
     const { resetSingleton } = usePokerActions();
     const { user } = useUser();
     const { showPlayerNotification } = usePlayerNotifications();
