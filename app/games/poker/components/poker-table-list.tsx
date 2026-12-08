@@ -114,10 +114,18 @@ export default function PokerTableList({
 
     return (
         <div className={`relative flex flex-1 min-h-0 bg-gray-900 ${isLandscape ? 'flex-row' : 'flex-col'}`}>
-            {/* Game area — 20% pre-game, 50% in-game */}
+            {/* Player list — 40% pre-game, 50% in-game */}
             <div
-                className={`relative flex flex-col min-h-0 min-w-0 transition-[flex-basis] duration-300 ease-in-out ${isLandscape ? 'border-r border-green-700' : 'border-b border-green-700'}`}
-                style={{ flexGrow: 1, flexShrink: 1, flexBasis: (hasHumanPlayers || locked) ? '50%' : '20%' }}
+                className='flex flex-col min-h-0 overflow-y-auto transition-[flex-basis] duration-300 ease-in-out'
+                style={{ flexGrow: 1, flexShrink: 1, flexBasis: (hasHumanPlayers || locked) ? '50%' : '40%' }}
+            >
+                {renderSlots()}
+            </div>
+
+            {/* Game area — 60% pre-game, 50% in-game */}
+            <div
+                className='relative flex flex-col min-h-0 min-w-0 transition-[flex-basis] duration-300 ease-in-out'
+                style={{ flexGrow: 1, flexShrink: 1, flexBasis: (hasHumanPlayers || locked) ? '50%' : '60%' }}
             >
                 <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
                     <Pot />
@@ -128,14 +136,6 @@ export default function PokerTableList({
                 <div className='absolute bottom-0 left-0 right-0 z-20'>
                     <PokerDashboard showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
                 </div>
-            </div>
-
-            {/* Player list — 80% pre-game, 50% in-game */}
-            <div
-                className='flex flex-col min-h-0 overflow-y-auto transition-[flex-basis] duration-300 ease-in-out'
-                style={{ flexGrow: 1, flexShrink: 1, flexBasis: (hasHumanPlayers || locked) ? '50%' : '80%' }}
-            >
-                {renderSlots()}
             </div>
 
             {gameId && user?.role === UserRole.Admin && (
