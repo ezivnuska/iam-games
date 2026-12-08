@@ -129,8 +129,8 @@ export default function PokerTableList({
                 {renderSlots()}
             </div>
 
-            {/* Controls — portrait: between player-list and game-area */}
-            {!isLandscape && (
+            {/* Controls — portrait: between player-list and game-area; hidden when user hasn't joined */}
+            {!isLandscape && !canJoin && (
                 <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
             )}
 
