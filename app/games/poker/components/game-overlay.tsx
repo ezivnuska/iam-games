@@ -48,6 +48,12 @@ function FannedCards({ cards, winningIds }: { cards: CardType[]; winningIds: Set
 }
 
 export default function GameOverlay({ message, winnerCards, countdownDuration, countdownStart, onLeave }: GameOverlayProps) {
+  // Keep the last non-null message so text stays visible during the fade-out transition
+  const [displayedMessage, setDisplayedMessage] = useState<string | null>(message);
+  useEffect(() => {
+    if (message !== null) setDisplayedMessage(message);
+  }, [message]);
+
   const showCards = !!winnerCards && winnerCards.communal.length > 0 && winnerCards.hole.length > 0;
 
   const [barPercent, setBarPercent] = useState(100);
@@ -72,7 +78,7 @@ export default function GameOverlay({ message, winnerCards, countdownDuration, c
       }`}
     >
       <span className='text-white text-lg font-semibold text-center px-4'>
-        {message}
+        {displayedMessage}
       </span>
 
       {countdownDuration && (
