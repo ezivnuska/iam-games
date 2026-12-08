@@ -1,19 +1,31 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { UserRole } from '@/app/lib/definitions/user';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
 import Pot from './pot';
-import PokerDashboard from './poker-dashboard';
+import PokerControlsBar from './poker-controls-bar';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
 import GameOverlay from './game-overlay';
 import { Button } from '@iam/ui';
 import { useScreenOrientation } from '@/app/lib/hooks/use-screen-orientation';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
+import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
+import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
+import { useNotificationPotSync } from '@/app/games/poker/lib/hooks/use-notification-pot-sync';
+
+const ACTION_LABELS: Partial<Record<string, string>> = {
+  player_bet: 'Bet',
+  player_raise: 'Raised',
+  player_call: 'Called',
+  player_check: 'Checked',
+  player_fold: 'Folded',
+  player_all_in: 'All-In',
+};
 
 const MAX_SLOTS = 5;
 
@@ -62,8 +74,31 @@ export default function PokerTableList({
         return { communal: communalCards, hole: winnerPlayer.hand, winningIds };
     }, [winner, players, communalCards]);
     const { gameId } = useViewers();
+    usePokerEventHandler(gameId);
+    useNotificationPotSync();
     const { resetSingleton } = usePokerActions();
     const { user } = useUser();
+    const { showPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
+
+    // Bridge: sync action/blind notifications to per-player state; clear on stage advance
+    useEffect(() => {
+        if (!currentNotification) return;
+        const { type, metadata } = currentNotification;
+        if (metadata?.playerId) {
+            let label: string | undefined;
+            if (type === 'action') {
+                label = ACTION_LABELS[metadata.notificationType];
+            } else if (type === 'blind' && metadata.notificationType === 'blind_posted') {
+                label = metadata.blindType === 'small' ? 'SB' : 'BB';
+            }
+            if (label) {
+                showPlayerNotification({ playerId: metadata.playerId, message: label, timestamp: Date.now() });
+            }
+        }
+        if (metadata?.notificationType === 'stage_advanced') {
+            clearAllPlayerNotifications();
+        }
+    }, [currentNotification?.id]);
 
     const orientation = useScreenOrientation();
     const isLandscape = orientation === 'landscape';
@@ -134,7 +169,7 @@ export default function PokerTableList({
 
             {/* Game area — fills remaining space */}
             <div className='relative flex flex-col flex-1 min-h-0 min-w-0'>
-                <PokerDashboard showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+                <PokerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
                 <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
                     <Pot />
                     <CommunalCards />

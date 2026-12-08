@@ -163,9 +163,7 @@ export const createLeaveGameAction = (
       };
 
       const errorHandler = (data: { error?: string }) => {
-        const errorMessage = data.error || 'Failed to leave game';
-        console.error('[Leave Game]', errorMessage);
-        alert(`Failed to leave game: ${errorMessage}`);
+        console.error('[Leave Game]', data.error || 'Failed to leave game');
         socket.off('poker:leave_success', successHandler);
       };
 
@@ -174,7 +172,6 @@ export const createLeaveGameAction = (
 
     } catch (error) {
       console.error('Error leaving game:', error);
-      alert('Error leaving game. Please try again.');
     }
   };
 };

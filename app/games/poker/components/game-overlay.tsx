@@ -30,7 +30,7 @@ function FannedCards({ cards, winningIds }: { cards: CardType[]; winningIds: Set
         const isWinning = winningIds.has(cardKey(card));
         return (
           <div
-            key={card.id}
+            key={cardKey(card)}
             className={`absolute rounded-lg transition-all ${
               isWinning
                 ? 'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400'
