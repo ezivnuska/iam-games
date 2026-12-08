@@ -44,7 +44,7 @@ function playStageSound(playSound: PlaySoundFn | undefined, stage: number, commu
   else if ((stage === 2 || stage === 3) && count > 0) playSound('single-card');
 }
 
-export function useStageCoordinator(gameId: string | null, playSound?: PlaySoundFn) {
+export function useStageCoordinator(playSound?: PlaySoundFn) {
   const { isActionNotificationActive } = useNotifications();
   const currentStageRef = useRef<number>(0);
   type StageCallbacks = {

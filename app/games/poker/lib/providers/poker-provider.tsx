@@ -80,7 +80,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
 
   // Stage coordination - delays stage updates until notifications complete
   // This must be inside NotificationProvider
-  const { applyStageUpdate, resetCoordinator } = useStageCoordinator(gameId, playSound);
+  const { applyStageUpdate, resetCoordinator } = useStageCoordinator(playSound);
   const { resetNotifications, showNotification } = useNotifications();
   const { showPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
 
@@ -284,7 +284,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       playerId: user.id,
       message: actionMessage,
       timestamp: Date.now(),
-    }, playSound);
+    });
 
     // Optimistically update pot, playerBets, and player chips IMMEDIATELY on acting client
     if (chipCount > 0) {
@@ -341,7 +341,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       setPendingAction(null);
       console.error('Error placing bet:', error);
     }
-  }, [placeBetOriginal, isActionProcessing, user, currentBet, players, showPlayerNotification, setPot, setPlayerBets, setPlayers, gameId, playSound]);
+  }, [placeBetOriginal, isActionProcessing, user, currentBet, players, showPlayerNotification, setPot, setPlayerBets, setPlayers]);
 
   // Wrap fold to set processing state
   const foldOriginal = useCallback(createFoldAction(gameId, socket), [gameId, socket]);
@@ -360,7 +360,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       playerId: user.id,
       message: 'Folded',
       timestamp: Date.now(),
-    }, playSound);
+    });
 
     // Execute fold action immediately (not waiting for notification)
     setIsActionProcessing(true);
@@ -381,7 +381,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       setPendingAction(null);
       console.error('Error folding:', error);
     }
-  }, [foldOriginal, isActionProcessing, user, players, showPlayerNotification, gameId, playSound]);
+  }, [foldOriginal, isActionProcessing, user, players, showPlayerNotification]);
   const leaveGame = useCallback(
     createLeaveGameAction(gameId, resetGameState, setAvailableGames, socket, user),
     [gameId, resetGameState, socket, user]

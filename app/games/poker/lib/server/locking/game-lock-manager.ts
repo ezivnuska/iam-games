@@ -51,14 +51,13 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
         gameToLock.stage = 0; // Preflop
         gameToLock.playerBets = initializeBets(gameToLock.players.length);
 
-        const buttonPosition = gameToLock.dealerButtonPosition || 0;
-        const isHeadsUp = gameToLock.players.length === 2;
-
         // Initialize dealer button position if not set (first hand starts at position 0)
         if (gameToLock.dealerButtonPosition === undefined) {
           gameToLock.dealerButtonPosition = 0;
           gameToLock.markModified('dealerButtonPosition');
         }
+        const buttonPosition = gameToLock.dealerButtonPosition;
+        const isHeadsUp = gameToLock.players.length === 2;
 
         // Add action history for game start
         logGameStartedAction(gameToLock);

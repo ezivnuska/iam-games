@@ -55,8 +55,10 @@ export class StageValidators {
     const playersWhoCanAct = getPlayersWhoCanAct(game.players);
     const activePlayers = getActivePlayers(game.players);
 
-    // Check if all active players have equal bets this round
-    const activePlayerBets = activePlayers.map(p => {
+    // Check if all players who can still act have equal bets this round.
+    // All-in players are excluded: their bet may legitimately differ (they went
+    // all-in for less than the current bet) and they cannot act further.
+    const activePlayerBets = playersWhoCanAct.map(p => {
       const idx = game.players.findIndex(player => player.id === p.id);
       return game.playerBets[idx] || 0;
     });

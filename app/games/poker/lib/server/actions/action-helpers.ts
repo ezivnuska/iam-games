@@ -47,18 +47,22 @@ export async function finalizeActionAndContinue(
   // Release the lock just before calling handleReadyForNextTurn to minimise
   // the gap between release and re-acquisition.
   setTimeout(async () => {
-    const { releaseGameLock } = await import('../locking/game-lock-utils');
-    await releaseGameLock(gameId);
-
-    const { handleReadyForNextTurn } = await import('../turn/turn-handler');
     try {
-      await handleReadyForNextTurn(gameId);
-    } catch (error: unknown) {
-      if (error instanceof Error && (error.name === 'VersionError' || error.message?.includes('version'))) {
-        // Silent - expected during concurrent operations
-      } else {
-        console.error(`[${actionType.toUpperCase()}] Turn advancement error:`, error);
+      const { releaseGameLock } = await import('../locking/game-lock-utils');
+      await releaseGameLock(gameId);
+
+      const { handleReadyForNextTurn } = await import('../turn/turn-handler');
+      try {
+        await handleReadyForNextTurn(gameId);
+      } catch (error: unknown) {
+        if (error instanceof Error && (error.name === 'VersionError' || error.message?.includes('version'))) {
+          // Silent - expected during concurrent operations
+        } else {
+          console.error(`[${actionType.toUpperCase()}] Turn advancement error:`, error);
+        }
       }
+    } catch (outerError: unknown) {
+      console.error(`[${actionType.toUpperCase()}] Failed to release lock or import modules:`, outerError);
     }
   }, POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS);
 }

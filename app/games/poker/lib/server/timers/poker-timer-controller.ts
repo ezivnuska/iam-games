@@ -157,85 +157,60 @@ async function executeScheduledAction(gameId: string) {
       // Calculate bet amount based on selected action
       let betAmount: number;
 
+      const { fold, placeBet } = await import('../actions/poker-game-controller');
+      const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
+
       switch (actionToExecute) {
-        case 'fold':
-          // Execute fold action
-          const { fold } = await import('../actions/poker-game-controller');
-          const foldResult = await fold(gameId, targetPlayerId, true); // timerTriggered = true
-
-          // Emit granular events instead of full state update
-          const { PokerSocketEmitter: EmitterFold } = await import('@/app/lib/utils/socket-helper');
-
-          // 1. Emit player left with fold action in history
-          await EmitterFold.emitPlayerLeft({
+        case 'fold': {
+          const foldResult = await fold(gameId, targetPlayerId, true);
+          await PokerSocketEmitter.emitPlayerLeft({
             playerId: targetPlayerId,
             players: foldResult.players,
             playerCount: foldResult.players.length,
             actionHistory: foldResult.actionHistory || [],
           });
-
-          // 2. Emit round complete with winner info
           if (foldResult.winner) {
-            await EmitterFold.emitRoundComplete({
+            await PokerSocketEmitter.emitRoundComplete({
               winner: foldResult.winner,
               players: foldResult.players,
             });
           }
           break;
-
-        case 'call':
-          // Match the current bet (use stored amount if available, otherwise calculate)
+        }
+        case 'call': {
           betAmount = selectedBetAmount !== undefined ? selectedBetAmount : currentBet;
-          const { placeBet: placeBetCall } = await import('../actions/poker-game-controller');
-          const resultCall = await placeBetCall(gameId, targetPlayerId, betAmount, true); // timerTriggered = true
-          const { PokerSocketEmitter: EmitterCall } = await import('@/app/lib/utils/socket-helper');
-          await EmitterCall.emitGameActionResults(resultCall.events);
+          const resultCall = await placeBet(gameId, targetPlayerId, betAmount, true);
+          await PokerSocketEmitter.emitGameActionResults(resultCall.events);
           break;
-
-        case 'check':
-          // Check is equivalent to calling with 0 (no bet to match)
-          betAmount = 0;
-          const { placeBet: placeBetCheck } = await import('../actions/poker-game-controller');
-          const resultCheck = await placeBetCheck(gameId, targetPlayerId, betAmount, true); // timerTriggered = true
-          const { PokerSocketEmitter: EmitterCheck } = await import('@/app/lib/utils/socket-helper');
-          await EmitterCheck.emitGameActionResults(resultCheck.events);
+        }
+        case 'check': {
+          const resultCheck = await placeBet(gameId, targetPlayerId, 0, true);
+          await PokerSocketEmitter.emitGameActionResults(resultCheck.events);
           break;
-
-        case 'bet':
-          // Use stored bet amount if available, otherwise default to 1 chip
+        }
+        case 'bet': {
           betAmount = selectedBetAmount !== undefined ? selectedBetAmount : 1;
-          const { placeBet: placeBetBet } = await import('../actions/poker-game-controller');
-          const resultBet = await placeBetBet(gameId, targetPlayerId, betAmount, true); // timerTriggered = true
-          const { PokerSocketEmitter: EmitterBet } = await import('@/app/lib/utils/socket-helper');
-          await EmitterBet.emitGameActionResults(resultBet.events);
+          const resultBet = await placeBet(gameId, targetPlayerId, betAmount, true);
+          await PokerSocketEmitter.emitGameActionResults(resultBet.events);
           break;
-
-        case 'raise':
-          // Use stored bet amount if available, otherwise default to currentBet + 1
+        }
+        case 'raise': {
           betAmount = selectedBetAmount !== undefined ? selectedBetAmount : (currentBet + 1);
-          const { placeBet: placeBetRaise } = await import('../actions/poker-game-controller');
-          const resultRaise = await placeBetRaise(gameId, targetPlayerId, betAmount, true); // timerTriggered = true
-          const { PokerSocketEmitter: EmitterRaise } = await import('@/app/lib/utils/socket-helper');
-          await EmitterRaise.emitGameActionResults(resultRaise.events);
+          const resultRaise = await placeBet(gameId, targetPlayerId, betAmount, true);
+          await PokerSocketEmitter.emitGameActionResults(resultRaise.events);
           break;
-
-        default:
-          // Use stored bet amount if available, otherwise default to 1 chip
+        }
+        default: {
           betAmount = selectedBetAmount !== undefined ? selectedBetAmount : 1;
-          const { placeBet } = await import('../actions/poker-game-controller');
-          const result = await placeBet(gameId, targetPlayerId, betAmount, true); // timerTriggered = true
-          const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-          await PokerSocketEmitter.emitGameActionResults(result.events);
+          const resultDefault = await placeBet(gameId, targetPlayerId, betAmount, true);
+          await PokerSocketEmitter.emitGameActionResults(resultDefault.events);
+        }
       }
 
       // Note: placeBet() already handles starting the next timer internally
     } catch (betError: unknown) {
       console.error('[Poker] Failed to execute auto-action:', betError instanceof Error ? betError.message : betError);
-      // Timer will not retry - the error has been logged
-      // Client-side fallback timer check may catch this
     }
-  } else if (actionType === 'DEAL_CARDS') {
-    // Cards are dealt automatically by betting round completion
   }
 }
 
