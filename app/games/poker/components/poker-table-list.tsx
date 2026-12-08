@@ -124,10 +124,12 @@ export default function PokerTableList({
 
     return (
         <div className={`relative flex flex-1 min-h-0 bg-green-900 ${isLandscape ? 'flex-row' : 'flex-col'}`}>
-            {/* Player list — shrink-wraps content */}
-            <div className='flex flex-col flex-none overflow-y-auto overflow-x-hidden m-2 rounded-lg gap-2 p-0.5'>
-                {renderSlots()}
-            </div>
+            {/* Player list — only rendered when there are visible players */}
+            {players.some(p => !(p.isAI && !locked)) && (
+                <div className='flex flex-col flex-none overflow-y-auto overflow-x-hidden m-2 rounded-lg gap-2 p-0.5'>
+                    {renderSlots()}
+                </div>
+            )}
 
             {/* Controls — portrait: between player-list and game-area; hidden when user hasn't joined */}
             {!isLandscape && !canJoin && (
