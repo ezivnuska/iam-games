@@ -135,7 +135,7 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
         try {
             await fetch("/games/api/auth/signout", { method: "POST" });
         } catch (e) {
-            // ignore
+            console.warn('[signOut] Server signout request failed:', e);
         }
         setUser(null);
         setStatus("unauthenticated");
