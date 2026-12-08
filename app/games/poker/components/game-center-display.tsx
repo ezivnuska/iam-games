@@ -92,7 +92,7 @@ export default function GameCenterDisplay({
 
   return (
     <div
-      className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black transition-opacity duration-500 ${
+      className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 transition-opacity duration-500 ${
         isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >

@@ -11,6 +11,7 @@ import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
 import GameCenterDisplay from './game-center-display';
+import StagePill from './stage-pill';
 import { Button } from '@iam/ui';
 import { useScreenOrientation } from '@/app/lib/hooks/use-screen-orientation';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
@@ -51,7 +52,7 @@ export default function PokerTableList({
     onLeave,
 }: PokerTableListProps) {
     const { players } = usePlayers();
-    const { locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards } = useGameState();
+    const { stage, locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards } = useGameState();
     const { currentNotification } = useNotifications();
 
     const winnerCards = useMemo(() => {
@@ -139,8 +140,9 @@ export default function PokerTableList({
             {/* Game area — fills remaining space */}
             <div className='relative flex flex-col flex-1 min-h-0 min-w-0'>
                 <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
+                    <StagePill stage={stage} />
                     <Pot />
-                    <CommunalCards />
+                    {!winner && <CommunalCards />}
                     <GameCenterDisplay
                         canJoin={canJoin}
                         onJoin={onJoin}
