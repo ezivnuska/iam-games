@@ -94,16 +94,17 @@ export function usePokerSounds() {
 
   // Initialize sounds - load all sound files
   const initSounds = useCallback(async () => {
+    const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
     const soundMap: Record<PokerSoundType, string> = {
-      'card-deal': '/sounds/poker/card-deal.mp3',
-      'single-card': '/sounds/poker/single-card.mp3',
-      'check': '/sounds/poker/check.mp3',
-      'call': '/sounds/poker/call.mp3',
-      'raise': '/sounds/poker/raise.mp3',
-      'fold': '/sounds/poker/fold.mp3',
-      'chips': '/sounds/poker/chips.mp3',
-      'winner': '/sounds/poker/winner.mp3',
-      'blind': '/sounds/poker/blind.mp3',
+      'card-deal':   `${base}/sounds/poker/card-deal.mp3`,
+      'single-card': `${base}/sounds/poker/single-card.mp3`,
+      'check':       `${base}/sounds/poker/check.mp3`,
+      'call':        `${base}/sounds/poker/call.mp3`,
+      'raise':       `${base}/sounds/poker/raise.mp3`,
+      'fold':        `${base}/sounds/poker/fold.mp3`,
+      'chips':       `${base}/sounds/poker/chips.mp3`,
+      'winner':      `${base}/sounds/poker/winner.mp3`,
+      'blind':       `${base}/sounds/poker/blind.mp3`,
     };
 
     // Load all sounds in parallel
