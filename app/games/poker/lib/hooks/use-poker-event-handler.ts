@@ -87,14 +87,6 @@ export function usePokerEventHandler(gameId: string | null) {
         clearTimerOptimistically();
       }
 
-      // Always show action notifications to all players (including the acting player)
-      // The acting player sees optimistic notifications immediately when they click
-      // The socket notification confirms the action was processed by the server
-      if (payload.timerTriggered && isOwnAction) {
-      } else if (isOwnAction && isPlayerAction) {
-      } else {
-      }
-
       // Sync pot from socket event to ensure state consistency
       if (shouldSyncPot(payload.notificationType)) {
         syncPotFromNotification(payload);

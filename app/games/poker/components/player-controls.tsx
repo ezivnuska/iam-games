@@ -43,12 +43,6 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
   }, [canCheck, hasBetToCall, timerActive, stage, currentBet, playerChipCount]);
 
   useEffect(() => {
-    const amount = canCheck ? 0 : hasBetToCall ? Math.min(currentBet, playerChipCount) : 0;
-    setSelectedAction(canCheck ? 'check' : hasBetToCall ? 'call' : 'bet');
-    setBetAmount(amount);
-  }, [stage, canCheck, hasBetToCall, currentBet, playerChipCount]);
-
-  useEffect(() => {
     setTimerActive(!!(actionTimer && actionTimer.targetPlayerId === user?.id));
   }, [actionTimer, user?.id]);
 

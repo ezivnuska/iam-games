@@ -46,7 +46,6 @@ import {
 // Import custom hooks
 import { usePokerSocketEffects } from './use-poker-socket-effects';
 import { usePokerSounds } from '../hooks/use-poker-sounds';
-import { usePlayerConnectionMonitor } from '../hooks/use-player-connection-monitor';
 import { NotificationProvider, useNotifications } from './notification-provider';
 import { PlayerNotificationProvider, usePlayerNotifications } from './player-notification-provider';
 import { useStageCoordinator } from '../hooks/use-stage-coordinator';

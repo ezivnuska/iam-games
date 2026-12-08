@@ -29,6 +29,7 @@ const ACTION_LABELS: Partial<Record<string, string>> = {
 
 const MAX_SLOTS = 5;
 
+
 interface PokerTableListProps {
     showPlayerControls: boolean;
     handleActionTaken: () => void;
@@ -124,6 +125,7 @@ export default function PokerTableList({
             }
             return null;
         }
+        if (slot.player.isAI && !locked) return null;
         const isCurrentUser = user?.id === slot.player.id;
         return (
             <PlayerRow

@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useMemo, useState, useRef, useEffect, useCallback } from 'react';
+import { useMemo, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { PageContent } from '@iam/ui';
 import { useSetTitle, useSetScreenLayout, useSetHeaderExtra } from '@/app/lib/providers/title-provider';
@@ -88,10 +88,7 @@ export default function PokerTable() {
 
   const [pendingLeave, setPendingLeave] = useState(false);
 
-  // Track if an action has been triggered during the current turn
   const [actionTriggered, setActionTriggered] = useState(false);
-  const prevPlayerIndexRef = useRef(currentPlayerIndex);
-  const prevStageRef = useRef(stage);
 
   const userGameInfo = useMemo(() => {
     const currentUserPlayerIndex = players.findIndex(p => p.id === user?.id);
@@ -170,18 +167,8 @@ export default function PokerTable() {
   }, [socket, gameId]);
 
   useEffect(() => {
-    if (currentPlayerIndex !== prevPlayerIndexRef.current) {
-      setActionTriggered(false);
-      prevPlayerIndexRef.current = currentPlayerIndex;
-    }
-  }, [currentPlayerIndex]);
-
-  useEffect(() => {
-    if (stage !== prevStageRef.current) {
-      setActionTriggered(false);
-      prevStageRef.current = stage;
-    }
-  }, [stage]);
+    setActionTriggered(false);
+  }, [currentPlayerIndex, stage]);
 
   useEffect(() => {
     if (!socket || !user?.id) return;
