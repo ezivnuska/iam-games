@@ -12,11 +12,13 @@ interface WinnerCards {
   winningIds: Set<string>;
 }
 
-interface GameOverlayProps {
+export interface GameCenterDisplayProps {
+  canJoin: boolean;
+  onJoin: () => void;
   message: string | null;
   winnerCards?: WinnerCards;
-  countdownDuration?: number; // ms
-  countdownStart?: number;    // ms timestamp
+  countdownDuration?: number;
+  countdownStart?: number;
   onLeave?: () => void;
 }
 
@@ -24,7 +26,6 @@ const STAGGER_X = 22;
 
 function FannedCards({ cards, winningIds }: { cards: CardType[]; winningIds: Set<string> }) {
   const containerWidth = STAGGER_X * (cards.length - 1) + 36;
-
   return (
     <div className='relative h-[54px]' style={{ width: containerWidth }}>
       {cards.map((card, index) => {
@@ -47,18 +48,30 @@ function FannedCards({ cards, winningIds }: { cards: CardType[]; winningIds: Set
   );
 }
 
-export default function GameOverlay({ message, winnerCards, countdownDuration, countdownStart, onLeave }: GameOverlayProps) {
-  // Keep the last non-null values so content stays visible during the 500ms opacity fade-out
+export default function GameCenterDisplay({
+  canJoin,
+  onJoin,
+  message,
+  winnerCards,
+  countdownDuration,
+  countdownStart,
+  onLeave,
+}: GameCenterDisplayProps) {
+  const isActive = canJoin || message !== null;
+
+  // Keep last active values so content stays visible during the 500ms fade-out
   const [displayedMessage, setDisplayedMessage] = useState<string | null>(message);
   const [displayedCountdownDuration, setDisplayedCountdownDuration] = useState<number | undefined>(countdownDuration);
   const [displayedCountdownStart, setDisplayedCountdownStart] = useState<number | undefined>(countdownStart);
+  const [displayedCanJoin, setDisplayedCanJoin] = useState(canJoin);
+
   useEffect(() => {
-    if (message !== null) {
-      setDisplayedMessage(message);
-      setDisplayedCountdownDuration(countdownDuration);
-      setDisplayedCountdownStart(countdownStart);
-    }
-  }, [message, countdownDuration, countdownStart]);
+    if (!isActive) return;
+    setDisplayedMessage(message);
+    setDisplayedCountdownDuration(countdownDuration);
+    setDisplayedCountdownStart(countdownStart);
+    setDisplayedCanJoin(canJoin);
+  }, [isActive, message, countdownDuration, countdownStart, canJoin]);
 
   const showCards = !!winnerCards && winnerCards.communal.length > 0 && winnerCards.hole.length > 0;
 
@@ -80,12 +93,14 @@ export default function GameOverlay({ message, winnerCards, countdownDuration, c
   return (
     <div
       className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black transition-opacity duration-500 ${
-        message ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >
-      <span className='text-white text-lg font-semibold text-center px-4'>
-        {displayedMessage}
-      </span>
+      {displayedMessage && (
+        <span className='text-white text-lg font-semibold text-center px-4'>
+          {displayedMessage}
+        </span>
+      )}
 
       {displayedCountdownDuration && (
         <div className='w-32 h-1 rounded-full bg-white/15 overflow-hidden'>
@@ -98,10 +113,19 @@ export default function GameOverlay({ message, winnerCards, countdownDuration, c
 
       {showCards && (
         <div className='flex items-center gap-4'>
-          <FannedCards cards={winnerCards.communal} winningIds={winnerCards.winningIds} />
+          <FannedCards cards={winnerCards!.communal} winningIds={winnerCards!.winningIds} />
           <div className='w-px h-10 bg-white/20' />
-          <FannedCards cards={winnerCards.hole} winningIds={winnerCards.winningIds} />
+          <FannedCards cards={winnerCards!.hole} winningIds={winnerCards!.winningIds} />
         </div>
+      )}
+
+      {displayedCanJoin && (
+        <button
+          onClick={onJoin}
+          className='px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors'
+        >
+          Join game
+        </button>
       )}
 
       {onLeave && (

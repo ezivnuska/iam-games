@@ -128,7 +128,7 @@ export default function PokerTable() {
   // Join game (lifted from EmptySlotRow — guest modal lives here now)
   const [showGuestModal, setShowGuestModal] = useState(false);
   const hasOpenSlot = players.length < 5;
-  const canJoin = !userGameInfo.isUserInGame && !!gameId && !locked && hasOpenSlot && isConnected;
+  const canJoin = !userGameInfo.isUserInGame && !!gameId && hasOpenSlot && isConnected && (!locked || !!winner);
 
   const handleJoinClick = useCallback(() => {
     if (!gameId) return;

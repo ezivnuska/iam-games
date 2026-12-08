@@ -10,7 +10,7 @@ import Pot from './pot';
 import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
-import GameOverlay from './game-overlay';
+import GameCenterDisplay from './game-center-display';
 import { Button } from '@iam/ui';
 import { useScreenOrientation } from '@/app/lib/hooks/use-screen-orientation';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
@@ -139,20 +139,17 @@ export default function PokerTableList({
             {/* Game area — fills remaining space */}
             <div className='relative flex flex-col flex-1 min-h-0 min-w-0'>
                 <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
-                    {canJoin ? (
-                        <button
-                            onClick={onJoin}
-                            className='px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors'
-                        >
-                            Join game
-                        </button>
-                    ) : (
-                        <>
-                            <Pot />
-                            <CommunalCards />
-                        </>
-                    )}
-                    <GameOverlay message={overlayMessage} winnerCards={winnerCards} countdownDuration={countdownDuration} countdownStart={countdownStart} onLeave={onLeave} />
+                    <Pot />
+                    <CommunalCards />
+                    <GameCenterDisplay
+                        canJoin={canJoin}
+                        onJoin={onJoin}
+                        message={overlayMessage}
+                        winnerCards={winnerCards}
+                        countdownDuration={countdownDuration}
+                        countdownStart={countdownStart}
+                        onLeave={onLeave}
+                    />
                 </div>
             </div>
 
