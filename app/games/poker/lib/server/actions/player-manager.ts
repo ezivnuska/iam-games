@@ -76,14 +76,14 @@ export async function addPlayer(
     const alreadyIn = game.players.some((p: Player) => p.id === user.id);
     if (alreadyIn) return game.toObject();
 
-    // Add player to game
-    game.players.push({
-      id: user.id,
-      username: user.username,
-      hand: [],
-      chipCount: playerChipCount,
-      isGuest,
-    });
+    // Add player before AI so the AI always renders last
+    const aiIndex = game.players.findIndex((p: Player) => p.isAI);
+    const newPlayer = { id: user.id, username: user.username, hand: [], chipCount: playerChipCount, isGuest };
+    if (aiIndex !== -1) {
+      game.players.splice(aiIndex, 0, newPlayer);
+    } else {
+      game.players.push(newPlayer);
+    }
 
     // Explicitly mark players array as modified for Mongoose
     game.markModified('players');
