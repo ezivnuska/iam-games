@@ -116,9 +116,6 @@ export class TurnManager {
       action => action.stage === game.stage && !action.isBlind
     );
 
-    voluntaryActions.forEach(action => {
-    });
-
     const playersActed = new Set(
       voluntaryActions
         .map(action => action.playerId)
@@ -154,15 +151,6 @@ export class TurnManager {
     const playersWhoCanActIds = playersWhoCanAct.map(p => p.id);
     const allPlayersWhoCanActHaveActed = playersWhoCanActIds.every(id => playersActed.has(id));
 
-
-    // Debug: Show which players who can act haven't acted
-    const playersWhoCanActButHavent = playersWhoCanActIds.filter(id => !playersActed.has(id));
-    if (playersWhoCanActButHavent.length > 0) {
-      const notActedNames = playersWhoCanActButHavent.map(id => {
-        const p = game.players.find(player => player.id === id);
-        return p ? p.username : 'unknown';
-      });
-    }
 
     const bettingComplete = (allBetsEqual && allPlayersWhoCanActHaveActed) || playersWhoCanAct.length === 0;
 

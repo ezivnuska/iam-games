@@ -320,15 +320,8 @@ export class StageManager {
     const buttonPosition = game.dealerButtonPosition || 0;
 
     if (isPostflop) {
-      let startPosition: number;
-
-      if (isHeadsUp) {
-        // Heads-up postflop: Big blind acts first (non-button player)
-        startPosition = (buttonPosition + 1) % game.players.length;
-      } else {
-        // 3+ players postflop: Small blind acts first (left of button)
-        startPosition = (buttonPosition + 1) % game.players.length;
-      }
+      // Postflop: first active player left of the button
+      const startPosition = (buttonPosition + 1) % game.players.length;
 
       // Find first active player starting from startPosition
       let nextIndex = startPosition;
@@ -400,7 +393,6 @@ export class StageManager {
   static async startAutoAdvanceSequence(game: PokerGameDocument): Promise<void> {
 
     const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-    const { POKER_TIMERS } = await import('../../config/poker-constants');
 
     // Mark game as in auto-advance mode
     game.autoAdvanceMode = true;
@@ -620,7 +612,6 @@ export class StageManager {
 
         // Adjust dealer button position if it's now out of range
         if (gameToReset.players.length > 0 && gameToReset.dealerButtonPosition >= gameToReset.players.length) {
-          const oldPosition = gameToReset.dealerButtonPosition;
           gameToReset.dealerButtonPosition = gameToReset.dealerButtonPosition % gameToReset.players.length;
           gameToReset.markModified('dealerButtonPosition');
         }
