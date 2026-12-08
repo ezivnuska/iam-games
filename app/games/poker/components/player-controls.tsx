@@ -166,12 +166,12 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
         {/* Bet control */}
         <div
           ref={betRef}
-          className={`flex ${vertical ? 'flex-1 w-full' : 'h-full'} items-center`}
+          className={`flex ${vertical ? 'flex-col flex-1 w-full items-center justify-center' : 'h-full items-center'}`}
         >
           <button
             onClick={() => handleBetAmountChange(Math.max(minBetAmount, betAmount - 1))}
             disabled={betAmount <= minBetAmount || isActionProcessing || isPlayerAllIn}
-            className='p-1 text-white/50 hover:text-white/80 disabled:opacity-25 transition-colors'
+            className={`p-1 text-white/50 hover:text-white/80 disabled:opacity-25 transition-colors ${vertical ? 'order-3' : ''}`}
           >
             <ChevronDownIcon className='w-3.5 h-3.5' />
           </button>
@@ -181,7 +181,7 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
               if (isFoldSelected || isAllInSelected) setSelectedAction(canCheck ? 'check' : hasBetToCall ? 'call' : 'bet');
             }}
             disabled={isActionProcessing}
-            className={`flex-1 ${vertical ? 'py-2' : 'px-3 h-full'} text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-40 ${
+            className={`${vertical ? 'order-2 py-2 w-full text-center' : 'flex-1 px-3 h-full'} text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-40 ${
               !isFoldSelected && !isAllInSelected ? 'text-blue-300' : 'text-white/55 hover:text-white/80'
             }`}
           >
@@ -191,7 +191,7 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
           <button
             onClick={() => handleBetAmountChange(Math.min(playerChipCount, betAmount + 1))}
             disabled={betAmount >= playerChipCount || isActionProcessing || isPlayerAllIn}
-            className='p-1 text-white/50 hover:text-white/80 disabled:opacity-25 transition-colors'
+            className={`p-1 text-white/50 hover:text-white/80 disabled:opacity-25 transition-colors ${vertical ? 'order-1' : ''}`}
           >
             <ChevronUpIcon className='w-3.5 h-3.5' />
           </button>
