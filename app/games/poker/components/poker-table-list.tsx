@@ -105,24 +105,8 @@ export default function PokerTableList({
         return { type: 'player' as const, slotIndex: i, player };
     });
 
-    const renderSlots = () => {
-        let joinPlaced = false;
-        return slots.map(slot => {
-        if (slot.type === 'empty') {
-            if (!locked && canJoin && !joinPlaced) {
-                joinPlaced = true;
-                return (
-                    <button
-                        key={`empty-${slot.slotIndex}`}
-                        onClick={onJoin}
-                        className='flex items-center justify-center h-12 w-full border border-dashed border-gray-600 opacity-60 cursor-pointer text-sm text-white'
-                    >
-                        Join game
-                    </button>
-                );
-            }
-            return null;
-        }
+    const renderSlots = () => slots.map(slot => {
+        if (slot.type === 'empty') return null;
         if (slot.player.isAI && !locked) return null;
         const isCurrentUser = user?.id === slot.player.id;
         return (
@@ -136,8 +120,7 @@ export default function PokerTableList({
                 isPendingLeave={pendingLeaveUserId === slot.player.id}
             />
         );
-        });
-    };
+    });
 
     return (
         <div className={`relative flex flex-1 min-h-0 bg-green-900 ${isLandscape ? 'flex-row' : 'flex-col'}`}>
@@ -156,6 +139,14 @@ export default function PokerTableList({
                 <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
                     <Pot />
                     <CommunalCards />
+                    {canJoin && (
+                        <button
+                            onClick={onJoin}
+                            className='px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors'
+                        >
+                            Join game
+                        </button>
+                    )}
                     <GameOverlay message={overlayMessage} winnerCards={winnerCards} countdownDuration={countdownDuration} countdownStart={countdownStart} onLeave={onLeave} />
                 </div>
             </div>
