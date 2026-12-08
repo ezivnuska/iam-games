@@ -13,9 +13,3 @@ export interface GameAction {
   timestamp: number;
 }
 
-export interface GameActionQueue {
-  actions: GameAction[];
-  currentIndex: number;
-  isPaused: boolean;
-  timerResetTrigger: number;
-}

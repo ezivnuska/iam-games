@@ -93,9 +93,3 @@ export function logGameStartedAction(game: PokerGameDocument): void {
   addActionToHistory(game, ActionHistoryType.GAME_STARTED);
 }
 
-/**
- * Log a game restart action (uses GAME_STARTED type)
- */
-export function logGameRestartAction(game: PokerGameDocument): void {
-  addActionToHistory(game, ActionHistoryType.GAME_STARTED);
-}

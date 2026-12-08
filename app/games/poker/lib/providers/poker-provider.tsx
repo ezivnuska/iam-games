@@ -69,7 +69,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   const [dealerButtonPosition, setDealerButtonPosition] = useState(0);
   const [playerBets, setPlayerBets] = useState<number[]>([]);
   const [gameStages, setGameStages] = useState<GameStageProps[]>([]);
-  const [autoAdvanceMode, setAutoAdvanceMode] = useState(false);
   const [winner, setWinner] = useState<{
     winnerId: string;
     winnerName: string;
@@ -225,7 +224,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       setStage,
       setCommunalCards,
     );
-  }, [applyStageUpdate, autoAdvanceMode, clearAllPlayerNotifications]);
+  }, [applyStageUpdate, clearAllPlayerNotifications]);
   const updateGameStatus = useCallback(
     createUpdateGameStatus(setLocked, setWinner),
     []
@@ -506,7 +505,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     setActionHistory,
     setIsActionProcessing,
     setPendingAction,
-    setAutoAdvanceMode,
     playSound,
     setCurrentPlayerIndex,
     setDealerButtonPosition,

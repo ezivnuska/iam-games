@@ -60,7 +60,7 @@ export interface SocketHandlerDeps {
   setActionHistory: (history: unknown[]) => void;
   setIsActionProcessing: (processing: boolean) => void;
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void;
-  setAutoAdvanceMode: (mode: boolean) => void;
+  setAutoAdvanceMode?: (mode: boolean) => void;
   playSound: (sound: PokerSoundType) => void;
   user?: User | null;
   setUser?: (user: User | null) => void;
@@ -103,7 +103,7 @@ export const createStateUpdateHandler = (deps: SocketHandlerDeps) => {
     }
 
     if (payload.autoAdvanceMode !== undefined) {
-      deps.setAutoAdvanceMode(payload.autoAdvanceMode);
+      deps.setAutoAdvanceMode?.(payload.autoAdvanceMode);
     }
 
     // Clear action processing state (used for fold action which triggers full state update)

@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import type { Socket } from 'socket.io-client';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';
 import type { Player, Card, SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
-import type { PokerWinner, PokerNotificationPayload } from '@/app/lib/socket/events';
+import type { PokerWinner } from '@/app/lib/socket/events';
 import type { User } from '@/app/lib/definitions';
 
 import {
@@ -31,7 +31,6 @@ import {
   type StateUpdaters,
 } from './poker-socket-handlers';
 import type { PokerSoundType } from '../hooks/use-poker-sounds';
-import type { NotificationType } from './notification-provider';
 
 /**
  * Dependencies required for socket effects
@@ -52,12 +51,9 @@ export interface PokerSocketEffectsDeps {
   setActionHistory: (history: unknown[]) => void;
   setIsActionProcessing: (processing: boolean) => void;
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void;
-  setAutoAdvanceMode: (mode: boolean) => void;
   playSound: (sound: PokerSoundType) => void;
   setCurrentPlayerIndex: (index: number) => void;
   setDealerButtonPosition: (position: number) => void;
-  showNotification?: (notification: { message: string; type: NotificationType; duration: number; onComplete?: () => void; metadata?: PokerNotificationPayload }) => void;
-  clearAllPlayerNotifications?: () => void;
 }
 
 /**
@@ -110,7 +106,6 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     setActionHistory,
     setIsActionProcessing,
     setPendingAction,
-    setAutoAdvanceMode,
     playSound,
     setCurrentPlayerIndex,
     setDealerButtonPosition,
@@ -133,7 +128,6 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
       setActionHistory,
       setIsActionProcessing,
       setPendingAction,
-      setAutoAdvanceMode,
       playSound,
       user,
       setUser,

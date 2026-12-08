@@ -217,7 +217,7 @@ export async function handlePlayerJoin(
       const { queuePlayerJoinedNotification } = await import('../notifications/notification-queue-manager');
 
       // Queue player joined notification (cancels any active timers and resets countdown)
-      await queuePlayerJoinedNotification(gameId, username, userId);
+      await queuePlayerJoinedNotification(gameId);
     }
 
     return { success: true, gameState: serializedState };

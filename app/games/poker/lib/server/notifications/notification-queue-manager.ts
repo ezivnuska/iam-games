@@ -32,6 +32,47 @@ const activeNotifications = new Map<string, {
 }>();
 
 /**
+ * Shared: cancel any active game_starting notification, reset lock timers,
+ * and push a fresh game_starting item onto the queue.
+ */
+async function resetGameStartingNotification(gameId: string): Promise<void> {
+  if (!gameQueues.has(gameId)) {
+    gameQueues.set(gameId, []);
+  }
+
+  const queue = gameQueues.get(gameId)!;
+  const activeNotification = activeNotifications.get(gameId);
+
+  const hasQueuedGameStarting = queue.some(item => item.type === 'game_starting');
+  const hasActiveGameStarting = activeNotification?.type === 'game_starting';
+
+  if (hasQueuedGameStarting || hasActiveGameStarting) {
+    await PokerSocketEmitter.emitNotificationCanceled();
+  }
+
+  cancelGameLock(gameId);
+
+  const { cancelGameRestart } = await import('../locking/game-lock-manager');
+  cancelGameRestart(gameId);
+
+  for (let i = queue.length - 1; i >= 0; i--) {
+    if (queue[i].type === 'game_starting') {
+      queue.splice(i, 1);
+    }
+  }
+
+  queue.push({ type: 'game_starting', gameId });
+
+  if (hasActiveGameStarting && activeNotification.cancelFn) {
+    activeNotification.cancelFn();
+  }
+
+  if (!processingGames.has(gameId)) {
+    processQueue(gameId);
+  }
+}
+
+/**
  * Add a player joined notification to the queue
  */
 export async function queuePlayerJoinedNotification(
@@ -39,122 +80,14 @@ export async function queuePlayerJoinedNotification(
   playerName: string,
   playerId: string
 ): Promise<void> {
-
-  // Initialize queue if doesn't exist
-  if (!gameQueues.has(gameId)) {
-    gameQueues.set(gameId, []);
-  }
-
-  const queue = gameQueues.get(gameId)!;
-  const activeNotification = activeNotifications.get(gameId);
-
-  // Check if there's a game_starting in queue or active - need to cancel on client
-  const hasQueuedGameStarting = queue.some(item => item.type === 'game_starting');
-  const hasActiveGameStarting = activeNotification?.type === 'game_starting';
-  const needsClientCancellation = hasQueuedGameStarting || hasActiveGameStarting;
-
-  // IMMEDIATELY emit notification canceled to client FIRST if there's any game_starting
-  // This ensures the client UI updates instantly when player joins
-  if (needsClientCancellation) {
-    const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-    await PokerSocketEmitter.emitNotificationCanceled();
-  }
-
-  // ALWAYS cancel any pending game lock timer
-  // This handles the edge case where countdown completed but lock hasn't fired yet
-  cancelGameLock(gameId);
-
-  // CRITICAL FIX: Also cancel any restart timer (from resetGameForNextRound)
-  // This prevents the game from auto-locking when a player joins during restart countdown
-  const { cancelGameRestart } = await import('../locking/game-lock-manager');
-  cancelGameRestart(gameId);
-
-  // ALWAYS remove any existing game_starting from queue first (prevents duplicates)
-  for (let i = queue.length - 1; i >= 0; i--) {
-    if (queue[i].type === 'game_starting') {
-      queue.splice(i, 1);
-    }
-  }
-
-  // Add NEW game_starting notification at the end
-  queue.push({
-    type: 'game_starting',
-    gameId,
-  });
-
-  // If there's an active game_starting notification, cancel it via the queue system
-  if (hasActiveGameStarting) {
-    if (activeNotification.cancelFn) {
-      activeNotification.cancelFn();
-    }
-  }
-
-
-  // Start processing if not already processing
-  if (!processingGames.has(gameId)) {
-    processQueue(gameId);
-  }
+  await resetGameStartingNotification(gameId);
 }
 
 /**
  * Reset the game starting timer when a player leaves
- * Cancels any active game_starting notification and queues a new one
  */
 export async function resetGameStartingOnPlayerLeave(gameId: string): Promise<void> {
-
-  // Initialize queue if doesn't exist
-  if (!gameQueues.has(gameId)) {
-    gameQueues.set(gameId, []);
-  }
-
-  const queue = gameQueues.get(gameId)!;
-  const activeNotification = activeNotifications.get(gameId);
-
-  // Check if there's a game_starting active or in queue - need to cancel on client
-  const hasQueuedGameStarting = queue.some(item => item.type === 'game_starting');
-  const hasActiveGameStarting = activeNotification?.type === 'game_starting';
-  const needsClientCancellation = hasQueuedGameStarting || hasActiveGameStarting;
-
-  // IMMEDIATELY emit notification canceled to client FIRST if there's any game_starting
-  // This ensures the client UI updates instantly when player leaves
-  if (needsClientCancellation) {
-    await PokerSocketEmitter.emitNotificationCanceled();
-  }
-
-  // ALWAYS cancel any pending game lock timer
-  // This handles the edge case where countdown completed but lock hasn't fired yet
-  cancelGameLock(gameId);
-
-  // CRITICAL FIX: Also cancel any restart timer (from resetGameForNextRound)
-  // This prevents the game from auto-locking when a player leaves during restart countdown
-  const { cancelGameRestart } = await import('../locking/game-lock-manager');
-  cancelGameRestart(gameId);
-
-  // ALWAYS remove any existing game_starting from queue first (prevents duplicates)
-  for (let i = queue.length - 1; i >= 0; i--) {
-    if (queue[i].type === 'game_starting') {
-      queue.splice(i, 1);
-    }
-  }
-
-  // Add NEW game_starting notification
-  queue.push({
-    type: 'game_starting',
-    gameId,
-  });
-
-  // If there's an active game_starting notification, cancel it via the queue system
-  if (hasActiveGameStarting) {
-    if (activeNotification.cancelFn) {
-      activeNotification.cancelFn();
-    }
-  }
-
-
-  // Start processing if not already processing
-  if (!processingGames.has(gameId)) {
-    processQueue(gameId);
-  }
+  await resetGameStartingNotification(gameId);
 }
 
 /**
