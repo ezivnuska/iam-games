@@ -20,7 +20,7 @@ import { useNotifications } from '../providers/notification-provider';
 import { usePlayerNotifications } from '../providers/player-notification-provider';
 import { usePotSync } from './use-pot-sync';
 import { usePokerActions, usePlayers } from '../providers/poker-provider';
-import { SOCKET_EVENTS, type PokerNotificationPayload, type PokerActionTimerStartedPayload } from '@/app/lib/socket/events';
+import { SOCKET_EVENTS, type PokerNotificationPayload } from '@/app/lib/socket/events';
 import { formatNotificationMessage } from '../utils/notification-formatter';
 import { POKER_TIMERS } from '../config/poker-constants';
 
@@ -29,7 +29,7 @@ export function usePokerEventHandler(gameId: string | null) {
   const { user } = useUser();
   const { players } = usePlayers();
   const { showNotification, clearNotification, resetNotifications } = useNotifications();
-  const { clearAllPlayerNotifications, clearPlayerNotification } = usePlayerNotifications();
+  const { clearAllPlayerNotifications } = usePlayerNotifications();
   const { syncPotFromNotification, shouldSyncPot } = usePotSync();
   const { clearTimerOptimistically, playSound } = usePokerActions();
 
@@ -175,23 +175,13 @@ export function usePokerEventHandler(gameId: string | null) {
       clearNotification();
     };
 
-    // Handler for timer started - clear the player's previous action notification
-    // This ensures notifications persist until the player's next turn
-    const handleTimerStarted = (payload: PokerActionTimerStartedPayload) => {
-      if (payload.targetPlayerId) {
-        clearPlayerNotification(payload.targetPlayerId);
-      }
-    };
-
     // Register socket listeners
     socket.on(SOCKET_EVENTS.POKER_NOTIFICATION, handlePokerNotification);
     socket.on(SOCKET_EVENTS.POKER_NOTIFICATION_CANCELED, handleNotificationCanceled);
-    socket.on(SOCKET_EVENTS.POKER_ACTION_TIMER_STARTED, handleTimerStarted);
 
     return () => {
       socket.off(SOCKET_EVENTS.POKER_NOTIFICATION, handlePokerNotification);
       socket.off(SOCKET_EVENTS.POKER_NOTIFICATION_CANCELED, handleNotificationCanceled);
-      socket.off(SOCKET_EVENTS.POKER_ACTION_TIMER_STARTED, handleTimerStarted);
     };
-  }, [socket, gameId, user, showNotification, clearNotification, resetNotifications, clearPlayerNotification, syncPotFromNotification, shouldSyncPot, clearTimerOptimistically, clearAllPlayerNotifications, playSound]);
+  }, [socket, gameId, user, players, showNotification, clearNotification, resetNotifications, syncPotFromNotification, shouldSyncPot, clearTimerOptimistically, clearAllPlayerNotifications, playSound]);
 }

@@ -12,19 +12,17 @@ export default function PlayerControlsBar({ showPlayerControls, onActionTaken }:
   const orientation = useScreenOrientation();
   const isLandscape = orientation === 'landscape';
 
-  if (!showPlayerControls) return null;
-
   if (isLandscape) {
     return (
-      <div className='flex flex-col w-24 bg-gray-900/90 items-stretch'>
-        <PlayerControls onActionTaken={onActionTaken} vertical />
+      <div className='flex flex-col w-[10vw] bg-transparent items-stretch rounded-lg m-2'>
+        {showPlayerControls && <PlayerControls onActionTaken={onActionTaken} vertical />}
       </div>
     );
   }
 
   return (
-    <div className='w-full h-10 bg-gray-900/90 flex items-stretch justify-center'>
-      <PlayerControls onActionTaken={onActionTaken} />
+    <div className='w-full h-12 bg-transparent flex items-stretch justify-center rounded-lg my-2 px-2'>
+      {showPlayerControls && <PlayerControls onActionTaken={onActionTaken} />}
     </div>
   );
 }

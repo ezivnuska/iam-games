@@ -45,11 +45,11 @@ export default function PlayerRow({
 
     return (
         <div className={clsx(
-            'relative flex items-center gap-3 px-3 py-2 overflow-hidden transition-all duration-300',
+            'relative flex items-center gap-3 px-3 py-2 h-[76px] overflow-hidden rounded-lg transition-all duration-300',
             {
                 'opacity-50': player.isAway || player.folded || isPendingLeave,
-                'bg-green-900 shadow-[0_0_16px_rgba(74,222,128,0.65)]': isActive,
-                'bg-black/30': !isActive,
+                'bg-black/30 shadow-[0_0_16px_rgba(74,222,128,0.65)] ring-1 ring-green-400': isActive && !isWinner,
+                'bg-green-900 ring-1 ring-white/15': !isActive && !isWinner,
                 'ring-2 ring-yellow-400': isWinner,
             }
         )}>
@@ -61,19 +61,12 @@ export default function PlayerRow({
 
             {/* Username + chips */}
             <div className='flex flex-col min-w-0 flex-1'>
-                <div className='flex items-center gap-1.5'>
-                    <span className={'text-base font-medium truncate text-white'}>{player.username}</span>
-                    {actionLabel && !player.isAllIn && (
-                        <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${ACTION_BADGE[actionLabel] ?? 'bg-white/10 text-white/50'}`}>
-                            {actionLabel}
-                        </span>
-                    )}
-                </div>
+                <span className='text-base font-medium truncate text-white'>{player.username}</span>
                 <div className='flex items-center gap-1'>
                     {player.isAllIn && !winner ? (
                         <span className='text-white px-1 py-0.5 bg-red-500 rounded text-xs font-bold'>ALL-IN</span>
                     ) : (
-                        <span className={'text-sm text-gray-400'}>{player.chipCount}</span>
+                        <span className='text-sm text-gray-400'>{player.chipCount}</span>
                     )}
                     {isDealer && locked && !winner && (
                         <span className='flex items-center justify-center w-4 h-4 rounded-full bg-yellow-500 text-black text-[10px] font-bold shrink-0'>D</span>
@@ -81,12 +74,16 @@ export default function PlayerRow({
                 </div>
             </div>
 
-            {/* Hand */}
-            {player.hand.length > 0 && !player.folded && (
-                <div className='shrink-0'>
-                    <Hand cards={player.hand} hidden={!(isCurrentUser || !!winner)} />
-                </div>
-            )}
+            {/* Right slot: hand for current user / winner reveal; action label for others */}
+            <div className='shrink-0 flex items-center justify-center min-w-[60px]'>
+                {(isCurrentUser || !!winner) && player.hand.length > 0 && !player.folded ? (
+                    <Hand cards={player.hand} hidden={!isCurrentUser && !winner} />
+                ) : !isCurrentUser && actionLabel && !player.isAllIn ? (
+                    <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${ACTION_BADGE[actionLabel] ?? 'bg-white/10 text-white/50'}`}>
+                        {actionLabel}
+                    </span>
+                ) : null}
+            </div>
 
             {timerPercentage > 0 && (
                 <div
