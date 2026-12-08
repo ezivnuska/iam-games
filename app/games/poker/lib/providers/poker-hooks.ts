@@ -62,22 +62,3 @@ export function useProcessing() {
   return context;
 }
 
-// ============= Backward Compatibility Hook =============
-
-export function usePoker() {
-  const gameState = useGameState();
-  const pot = usePot();
-  const players = usePlayers();
-  const viewers = useViewers();
-  const actions = usePokerActions();
-  const processing = useProcessing();
-
-  return {
-    ...gameState,
-    ...pot,
-    ...players,
-    ...viewers,
-    ...actions,
-    ...processing,
-  };
-}

@@ -36,7 +36,6 @@ export {
   usePlayers,
   useViewers,
   usePokerActions,
-  usePoker,
 } from './poker-hooks';
 
 // Export custom hooks

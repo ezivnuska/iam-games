@@ -8,7 +8,6 @@ import { useSocket } from '@/app/lib/providers/socket-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';
 import type { PokerStateUpdatePayload } from '@/app/lib/socket/events';
-import { getChipTotal } from '@/app/games/poker/lib/utils/poker';
 import { calculateCurrentBet } from '@/app/games/poker/lib/utils/betting-helpers';
 
 // Import modularized code
@@ -631,7 +630,6 @@ export {
   useViewers,
   usePokerActions,
   useProcessing,
-  usePoker,
 } from './poker-hooks';
 
 export { useNotifications } from './notification-provider';
