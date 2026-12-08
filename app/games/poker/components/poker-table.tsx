@@ -5,7 +5,7 @@
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { PageContent } from '@iam/ui';
-import { useSetTitle, useSetScreenLayout, useSetLeaveHandler, useSetHeaderExtra } from '@/app/lib/providers/title-provider';
+import { useSetTitle, useSetScreenLayout, useSetHeaderExtra } from '@/app/lib/providers/title-provider';
 import WatcherCount from './watcher-count';
 import { usePlayers, useGameState, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser, createGuestUser } from '@/app/lib/providers/user-provider';
@@ -115,8 +115,6 @@ export default function PokerTable() {
       setPendingLeave(true);
     }
   }, [locked, players, userGameInfo, leaveGame, setTurnTimerAction]);
-
-  useSetLeaveHandler(userGameInfo.isUserInGame && !pendingLeave ? handleLeave : null);
 
   // Auto-leave once the pending fold has executed
   useEffect(() => {
@@ -240,6 +238,7 @@ export default function PokerTable() {
         pendingLeaveUserId={pendingLeave && user ? user.id : undefined}
         canJoin={canJoin}
         onJoin={handleJoinClick}
+        onLeave={userGameInfo.isUserInGame && !pendingLeave ? handleLeave : undefined}
       />
       {showGuestModal && typeof document !== 'undefined' && createPortal(
         <GuestUsernameModal

@@ -49,6 +49,7 @@ interface PokerTableListProps {
     pendingLeaveUserId?: string;
     canJoin: boolean;
     onJoin: () => void;
+    onLeave?: () => void;
 }
 
 export default function PokerTableList({
@@ -60,6 +61,7 @@ export default function PokerTableList({
     pendingLeaveUserId,
     canJoin,
     onJoin,
+    onLeave,
 }: PokerTableListProps) {
     const { players } = usePlayers();
     const { locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards } = useGameState();
@@ -173,7 +175,7 @@ export default function PokerTableList({
                 <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
                     <Pot />
                     <CommunalCards />
-                    <GameOverlay message={overlayMessage} winnerCards={winnerCards} countdownDuration={countdownDuration} countdownStart={countdownStart} />
+                    <GameOverlay message={overlayMessage} winnerCards={winnerCards} countdownDuration={countdownDuration} countdownStart={countdownStart} onLeave={onLeave} />
                 </div>
             </div>
 

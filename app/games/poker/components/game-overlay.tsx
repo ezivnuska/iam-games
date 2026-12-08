@@ -17,6 +17,7 @@ interface GameOverlayProps {
   winnerCards?: WinnerCards;
   countdownDuration?: number; // ms
   countdownStart?: number;    // ms timestamp
+  onLeave?: () => void;
 }
 
 const STAGGER_X = 22;
@@ -46,7 +47,7 @@ function FannedCards({ cards, winningIds }: { cards: CardType[]; winningIds: Set
   );
 }
 
-export default function GameOverlay({ message, winnerCards, countdownDuration, countdownStart }: GameOverlayProps) {
+export default function GameOverlay({ message, winnerCards, countdownDuration, countdownStart, onLeave }: GameOverlayProps) {
   const showCards = !!winnerCards && winnerCards.communal.length > 0 && winnerCards.hole.length > 0;
 
   const [barPercent, setBarPercent] = useState(100);
@@ -89,6 +90,15 @@ export default function GameOverlay({ message, winnerCards, countdownDuration, c
           <div className='w-px h-10 bg-white/20' />
           <FannedCards cards={winnerCards.hole} winningIds={winnerCards.winningIds} />
         </div>
+      )}
+
+      {onLeave && (
+        <button
+          onClick={onLeave}
+          className='text-sm text-white/70 hover:text-white transition-colors px-2 py-1'
+        >
+          Leave
+        </button>
       )}
     </div>
   );
