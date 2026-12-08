@@ -48,21 +48,21 @@ export default function PlayerRow({
             'relative flex items-center gap-3 px-3 py-2 overflow-hidden transition-all duration-300',
             {
                 'opacity-50': player.isAway || player.folded || isPendingLeave,
-                'bg-green-400 shadow-[0_0_16px_rgba(74,222,128,0.65)]': isActive,
+                'bg-green-900 shadow-[0_0_16px_rgba(74,222,128,0.65)]': isActive,
                 'bg-black/30': !isActive,
                 'ring-2 ring-yellow-400': isWinner,
             }
         )}>
 
             {/* Avatar */}
-            <div className='w-8 h-8 shrink-0'>
+            <div className='w-[50px] h-[50px] shrink-0'>
                 <UserAvatar username={player.username} isAI={player.isAI} />
             </div>
 
             {/* Username + chips */}
             <div className='flex flex-col min-w-0 flex-1'>
                 <div className='flex items-center gap-1.5'>
-                    <span className={`text-base font-medium truncate ${isActive ? 'text-gray-900' : 'text-white'}`}>{player.username}</span>
+                    <span className={'text-base font-medium truncate text-white'}>{player.username}</span>
                     {actionLabel && !player.isAllIn && (
                         <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${ACTION_BADGE[actionLabel] ?? 'bg-white/10 text-white/50'}`}>
                             {actionLabel}
@@ -73,7 +73,7 @@ export default function PlayerRow({
                     {player.isAllIn && !winner ? (
                         <span className='text-white px-1 py-0.5 bg-red-500 rounded text-xs font-bold'>ALL-IN</span>
                     ) : (
-                        <span className={`text-sm ${isActive ? 'text-gray-700' : 'text-gray-400'}`}>{player.chipCount}</span>
+                        <span className={'text-sm text-gray-400'}>{player.chipCount}</span>
                     )}
                     {isDealer && locked && !winner && (
                         <span className='flex items-center justify-center w-4 h-4 rounded-full bg-yellow-500 text-black text-[10px] font-bold shrink-0'>D</span>

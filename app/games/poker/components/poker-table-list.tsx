@@ -140,9 +140,9 @@ export default function PokerTableList({
     };
 
     return (
-        <div className={`relative flex flex-1 min-h-0 bg-gray-900 ${isLandscape ? 'flex-row' : 'flex-col'}`}>
+        <div className={`relative flex flex-1 min-h-0 bg-green-900 ${isLandscape ? 'flex-row' : 'flex-col'}`}>
             {/* Player list — shrink-wraps content */}
-            <div className='flex flex-col flex-none overflow-y-auto'>
+            <div className='flex flex-col flex-none overflow-y-auto overflow-x-hidden m-2 rounded-lg'>
                 {renderSlots()}
             </div>
 
