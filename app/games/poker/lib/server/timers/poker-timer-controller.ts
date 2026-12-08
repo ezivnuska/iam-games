@@ -146,7 +146,8 @@ async function executeScheduledAction(gameId: string) {
 
       // Default action: 'check' if no bet to call, otherwise 'call' to match the bet
       const defaultAction = currentBet === 0 ? 'check' : 'call';
-      const selectedAction = game.actionTimer.selectedAction || defaultAction;
+      const player = game.players[playerIndex];
+      const selectedAction = player?.isAway ? 'fold' : (game.actionTimer.selectedAction || defaultAction);
       const selectedBetAmount = game.actionTimer.selectedBetAmount;
 
       // CRITICAL: Clear timer BEFORE executing to prevent duplicate execution
