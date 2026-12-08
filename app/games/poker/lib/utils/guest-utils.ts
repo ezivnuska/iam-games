@@ -69,6 +69,7 @@ const GUEST_KEYS = {
 } as const;
 
 export function saveGuestCredentials(id: string, username: string): void {
+    if (typeof window === 'undefined') return;
     try {
         localStorage.setItem(GUEST_KEYS.id, id);
         localStorage.setItem(GUEST_KEYS.username, username);
@@ -79,6 +80,7 @@ export function saveGuestCredentials(id: string, username: string): void {
 }
 
 export function loadGuestCredentials(): { id: string; username: string; createdAt: string | null } | null {
+    if (typeof window === 'undefined') return null;
     try {
         const id = localStorage.getItem(GUEST_KEYS.id);
         const username = localStorage.getItem(GUEST_KEYS.username);
@@ -90,6 +92,7 @@ export function loadGuestCredentials(): { id: string; username: string; createdA
 }
 
 export function clearGuestCredentials(): void {
+    if (typeof window === 'undefined') return;
     try {
         localStorage.removeItem(GUEST_KEYS.id);
         localStorage.removeItem(GUEST_KEYS.username);
