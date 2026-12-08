@@ -196,6 +196,11 @@ export async function checkEarlyCompletion(gameId: string): Promise<boolean> {
   const game = await PokerGame.findById(gameId);
   if (!game) return false;
 
+  // Never trigger early completion at Showdown (stage 4) or End (stage 5):
+  // the winner has already been determined and triggering skipToWinner again
+  // would create an infinite loop because folded players stay folded after endGame.
+  if (game.stage >= 4) return false;
+
   // Count players who haven't folded (includes all-in players)
   const playersInHand = game.players.filter((p: Player) => !p.folded);
 

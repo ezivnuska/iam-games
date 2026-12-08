@@ -70,7 +70,9 @@ export async function executeCurrentStep(gameId: string): Promise<void> {
   // For timed steps (notifications, dealing), wait then auto-advance
   if (duration > 0) {
     setTimeout(async () => {
-      await tryAdvanceStep(gameId);
+      await tryAdvanceStep(gameId).catch(err => {
+        console.error('[StepOrchestrator] tryAdvanceStep error after timeout:', err);
+      });
     }, duration);
   } else {
     // No wait time, advance immediately

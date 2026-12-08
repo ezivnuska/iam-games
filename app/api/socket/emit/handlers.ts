@@ -246,7 +246,13 @@ export async function handlePlayerReconnected(body: SignalBody): Promise<NextRes
     if (!game) return NextResponse.json({ error: 'No active game' }, { status: 404 })
 
     const playerIndex = game.players.findIndex((p: { id: string }) => p.id === userId)
-    if (playerIndex === -1) return NextResponse.json({ success: true, message: 'Player not in game' })
+    if (playerIndex === -1) {
+        // Player was removed (e.g. filtered out during game reset after disconnect).
+        // Still send a state update so the client clears any stale winner overlay.
+        const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper')
+        await PokerSocketEmitter.emitStateUpdateToUser(game, userId)
+        return NextResponse.json({ success: true, message: 'Player not in game' })
+    }
 
     const player = game.players[playerIndex]
     const wasAway = player.isAway
