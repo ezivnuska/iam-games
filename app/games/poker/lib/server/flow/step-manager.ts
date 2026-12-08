@@ -560,7 +560,6 @@ async function executeBettingCycle(gameId: string): Promise<number> {
 
   // Start timer for first player
   const { startActionTimer } = await import('../timers/poker-timer-controller');
-  const { POKER_TIMERS } = await import('../../config/poker-constants');
   const { GameActionType } = await import('../../definitions/game-actions');
 
   const currentPlayer = game.players[game.currentPlayerIndex];

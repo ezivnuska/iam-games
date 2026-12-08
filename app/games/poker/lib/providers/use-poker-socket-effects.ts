@@ -203,6 +203,5 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     setCurrentPlayerIndex,
     setDealerButtonPosition,
     showNotification,
-    clearAllPlayerNotifications,
   ]);
 }

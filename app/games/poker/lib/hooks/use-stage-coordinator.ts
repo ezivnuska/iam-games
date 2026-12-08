@@ -131,7 +131,7 @@ export function useStageCoordinator(gameId: string | null, playSound?: PlaySound
     playStageSound(playSound, stage, communalCards);
 
     // NOTE: Server handles turn advancement automatically with 2-second delay - no client signaling needed
-  }, [gameId, isActionNotificationActive, playSound]);
+  }, [isActionNotificationActive, playSound]);
 
 
   /**
@@ -190,7 +190,7 @@ export function useStageCoordinator(gameId: string | null, playSound?: PlaySound
         // Sounds only play when stage actually advances (new cards revealed)
       }
     }
-  }, [isActionNotificationActive, gameId, playSound]);
+  }, [isActionNotificationActive, playSound]);
 
   return { applyStageUpdate, resetCoordinator };
 }

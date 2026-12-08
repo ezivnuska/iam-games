@@ -36,9 +36,6 @@ export async function startActionTimer(
     : null;
   const defaultAction = targetPlayer?.isAway ? 'fold' : undefined;
 
-  if (defaultAction) {
-  }
-
   // Use atomic update to avoid version conflicts
   const updatedGame = await PokerGame.findByIdAndUpdate(
     gameId,
