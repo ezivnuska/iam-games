@@ -202,33 +202,6 @@ export function placeBigBlind(game: PokerGameDocument): {
 }
 
 /**
- * Place automatic blind bets when game starts
- * - Player 0: Small blind (1 chip)
- * - Player 1: Big blind (2 chips)
- *
- * Updates game state with blind bets and sets starting player
- * Returns info about blinds for notification purposes
- *
- * @deprecated Use placeSmallBlind and placeBigBlind separately for better timing control
- */
-export function placeAutomaticBlinds(game: PokerGameDocument): {
-  smallBlindPlayer: { username: string };
-  bigBlindPlayer: { username: string };
-  smallBlind: number;
-  bigBlind: number;
-} {
-  const smallBlindInfo = placeSmallBlind(game);
-  const bigBlindInfo = placeBigBlind(game);
-
-  return {
-    smallBlindPlayer: smallBlindInfo.player,
-    bigBlindPlayer: bigBlindInfo.player,
-    smallBlind: smallBlindInfo.amount,
-    bigBlind: bigBlindInfo.amount,
-  };
-}
-
-/**
  * Get the current blind configuration
  */
 export function getBlindConfig(): BlindConfig {

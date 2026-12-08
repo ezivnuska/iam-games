@@ -38,7 +38,6 @@ export function processBetTransaction(
   if (wentAllIn) {
     player.isAllIn = true;
     player.allInAmount = actualChipCount;
-  } else {
   }
 
   return {
@@ -90,7 +89,6 @@ export function updateGameAfterBet(
  * Should only be called when betting continues (not when round completes)
  */
 export function advanceToNextPlayer(game: PokerGameDocument, currentPlayerIndex: number): void {
-  const startingIndex = currentPlayerIndex;
   let nextIndex = (currentPlayerIndex + 1) % game.players.length;
   let foundValidPlayer = false;
 
@@ -110,7 +108,6 @@ export function advanceToNextPlayer(game: PokerGameDocument, currentPlayerIndex:
 
   // Only update currentPlayerIndex if we found a valid player
   if (foundValidPlayer) {
-    const prevIndex = game.currentPlayerIndex;
     game.currentPlayerIndex = nextIndex;
     game.markModified('currentPlayerIndex');
   } else {

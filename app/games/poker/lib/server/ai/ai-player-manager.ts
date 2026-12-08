@@ -4,7 +4,7 @@ import { PokerGame } from '@/app/games/poker/lib/models/poker-game';
 import { PokerBalance } from '@/app/games/poker/lib/models/poker-balance';
 import { makeAIDecision, AggressionLevel } from './ai-decision-engine';
 import { getPotTotal } from '@/app/games/poker/lib/utils/poker';
-import { POKER_GAME_CONFIG } from '@/app/games/poker/lib/config/poker-constants';
+import { POKER_GAME_CONFIG, POKER_TIMERS } from '@/app/games/poker/lib/config/poker-constants';
 import type { Player } from '@/app/games/poker/lib/definitions/poker';
 
 /**
@@ -21,7 +21,7 @@ export const AI_PLAYER_CONFIG = {
  */
 export async function createAIPlayer(name?: string, aggression?: AggressionLevel): Promise<Player> {
   const aiId = `${AI_PLAYER_CONFIG.ID_PREFIX}${Date.now()}`;
-  const aiName = name || `${AI_PLAYER_CONFIG.DEFAULT_NAME}`;
+  const aiName = name || AI_PLAYER_CONFIG.DEFAULT_NAME;
 
   // Create balance for AI player
   await PokerBalance.findOneAndUpdate(
@@ -116,7 +116,6 @@ async function executeAIAction(gameId: string): Promise<void> {
     });
 
     // Wait for thinking notification to display before making decision
-    const { POKER_TIMERS } = await import('../../config/poker-constants');
     await new Promise(resolve => setTimeout(resolve, POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS));
 
     // Re-fetch game to ensure we have latest state after delay
@@ -150,33 +149,31 @@ async function executeAIAction(gameId: string): Promise<void> {
     // Execute the actual action using game controllers
     const { placeBet: placeBetController, fold: foldController } = await import('../actions/poker-game-controller');
 
-    let result;
-
     switch (decision.action) {
       case 'fold':
-        result = await foldController(gameId, currentPlayer.id);
+        await foldController(gameId, currentPlayer.id);
         break;
 
       case 'check':
         if (currentBet > 0) {
           console.warn(`[AI Manager] AI tried to check with bet to call, calling instead`);
-          result = await placeBetController(gameId, currentPlayer.id, currentBet);
+          await placeBetController(gameId, currentPlayer.id, currentBet);
         } else {
-          result = await placeBetController(gameId, currentPlayer.id, 0);
+          await placeBetController(gameId, currentPlayer.id, 0);
         }
         break;
 
       case 'call':
-        result = await placeBetController(gameId, currentPlayer.id, currentBet);
+        await placeBetController(gameId, currentPlayer.id, currentBet);
         break;
 
       case 'bet':
       case 'raise':
-        result = await placeBetController(gameId, currentPlayer.id, decision.amount);
+        await placeBetController(gameId, currentPlayer.id, decision.amount);
         break;
 
       case 'all-in':
-        result = await placeBetController(gameId, currentPlayer.id, currentPlayer.chipCount);
+        await placeBetController(gameId, currentPlayer.id, currentPlayer.chipCount);
         break;
     }
 
