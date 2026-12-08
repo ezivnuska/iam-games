@@ -30,7 +30,8 @@ export function usePokerSounds() {
   // Get or create AudioContext
   const getAudioContext = useCallback(() => {
     if (!audioContextRef.current) {
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const AudioCtx = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) audioContextRef.current = new AudioCtx();
     }
     return audioContextRef.current;
   }, []);
@@ -39,6 +40,7 @@ export function usePokerSounds() {
   const loadSound = useCallback(async (type: PokerSoundType, url: string) => {
     try {
       const context = getAudioContext();
+      if (!context) return;
       const response = await fetch(url);
       if (!response.ok) return;
       const arrayBuffer = await response.arrayBuffer();
@@ -64,6 +66,7 @@ export function usePokerSounds() {
 
     try {
       const context = getAudioContext();
+      if (!context) return;
       const source = context.createBufferSource();
       const gainNode = context.createGain();
 
