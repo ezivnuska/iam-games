@@ -43,12 +43,12 @@ export default function TableStatusLine() {
 
   if (winner) return null;
 
-  const actionNotificationType = currentNotification?.metadata?.notificationType;
-  if (actionNotificationType && PLAYER_ACTION_TYPES.has(actionNotificationType)) {
+  const actionMetadata = currentNotification?.metadata;
+  if (actionMetadata && PLAYER_ACTION_TYPES.has(actionMetadata.notificationType)) {
     return (
       <div className='flex items-center justify-center w-full h-full'>
         <span className='text-sm text-white/60 select-none'>
-          {formatNotificationMessage(currentNotification!.metadata)}
+          {formatNotificationMessage(actionMetadata)}
         </span>
       </div>
     );
