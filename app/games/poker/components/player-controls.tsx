@@ -128,7 +128,7 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
         <button
           onClick={() => setSelectedAction('all_in')}
           disabled={isActionProcessing || isPlayerAllIn || playerChipCount === 0}
-          className={`${vertical ? 'flex-1 flex items-center justify-center' : 'px-4 h-full'} rounded-md text-sm font-medium transition-all disabled:opacity-40 ring-1 ${
+          className={`${vertical ? 'flex-1 flex items-center justify-center' : 'flex-1 h-full'} rounded-md text-sm font-medium transition-all disabled:opacity-40 ring-1 ${
             isAllInSelected
               ? 'bg-white/15 ring-white/30 text-yellow-400'
               : 'bg-white/5 ring-white/10 text-white/55 hover:text-white/80 hover:bg-white/10'
@@ -139,16 +139,16 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
 
         {/* Bet control */}
         <div
-          className={`flex ${vertical ? 'flex-col flex-1 w-full items-center justify-center' : 'h-full items-center'} rounded-md ring-1 transition-all ${
+          className={`flex ${vertical ? 'flex-col flex-1 w-full items-center justify-center' : 'flex-1 h-full items-center'} rounded-md ring-1 transition-all ${
             isBetSelected ? 'bg-white/15 ring-white/30' : 'bg-white/5 ring-white/10'
           }`}
         >
           <button
             onClick={() => handleBetAmountChange(Math.max(minBetAmount, betAmount - 1))}
             disabled={betAmount <= minBetAmount || isActionProcessing || isPlayerAllIn}
-            className={`p-1 text-white/50 hover:text-white/80 disabled:opacity-25 transition-colors ${vertical ? 'order-3' : ''}`}
+            className={`px-3 py-1 text-white/70 hover:text-white disabled:opacity-25 transition-colors ${vertical ? 'order-3' : ''}`}
           >
-            <ChevronDownIcon className='w-3.5 h-3.5' />
+            <ChevronDownIcon className='w-4 h-4' />
           </button>
 
           <button
@@ -166,9 +166,9 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
           <button
             onClick={() => handleBetAmountChange(Math.min(playerChipCount, betAmount + 1))}
             disabled={betAmount >= playerChipCount || isActionProcessing || isPlayerAllIn}
-            className={`p-1 text-white/50 hover:text-white/80 disabled:opacity-25 transition-colors ${vertical ? 'order-1' : ''}`}
+            className={`px-3 py-1 text-white/70 hover:text-white disabled:opacity-25 transition-colors ${vertical ? 'order-1' : ''}`}
           >
-            <ChevronUpIcon className='w-3.5 h-3.5' />
+            <ChevronUpIcon className='w-4 h-4' />
           </button>
         </div>
 
@@ -176,7 +176,7 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
         <button
           onClick={() => setSelectedAction('fold')}
           disabled={isActionProcessing}
-          className={`${vertical ? 'flex-1 flex items-center justify-center' : 'px-4 h-full'} rounded-md text-sm font-medium transition-all disabled:opacity-40 ring-1 ${
+          className={`${vertical ? 'flex-1 flex items-center justify-center' : 'flex-1 h-full'} rounded-md text-sm font-medium transition-all disabled:opacity-40 ring-1 ${
             isFoldSelected
               ? 'bg-white/15 ring-white/30 text-red-400'
               : 'bg-white/5 ring-white/10 text-white/55 hover:text-white/80 hover:bg-white/10'

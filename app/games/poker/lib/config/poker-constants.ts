@@ -48,7 +48,7 @@ export const POKER_GAME_CONFIG = {
 
 export const POKER_TIMERS = {
   /** Duration in seconds for player action timer */
-  ACTION_DURATION_SECONDS: 5,
+  ACTION_DURATION_SECONDS: 10,
 
   /** Small delay in milliseconds to ensure write propagation after lock acquisition */
   LOCK_ACQUISITION_DELAY_MS: 10,
