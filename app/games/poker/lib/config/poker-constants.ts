@@ -19,10 +19,10 @@ export const POKER_GAME_CONFIG = {
   PLAYER_JOINED_NOTIFICATION_DURATION_MS: 2000,  // 2 seconds
 
   /** Delay in milliseconds before game starts after players join (game starting notification) */
-  AUTO_LOCK_DELAY_MS: 10000,  // 10 seconds
+  AUTO_LOCK_DELAY_MS: 3000,  // 3 seconds
 
   /** Delay in seconds before game auto-locks (for timer display) */
-  AUTO_LOCK_DELAY_SECONDS: 10,  // 10 seconds
+  AUTO_LOCK_DELAY_SECONDS: 3,  // 3 seconds
 
   /** Duration in milliseconds for winner notification before resetting */
   WINNER_NOTIFICATION_DURATION_MS: 5000,  // 5 seconds
@@ -43,12 +43,12 @@ export const POKER_GAME_CONFIG = {
   WAITING_FOR_HUMANS_DELAY_SECONDS: 5,
 
   /** Duration in seconds for game-starting countdown after AI joins */
-  GAME_STARTING_POST_AI_SECONDS: 1,
+  GAME_STARTING_POST_AI_SECONDS: 3,
 } as const;
 
 export const POKER_TIMERS = {
   /** Duration in seconds for player action timer */
-  ACTION_DURATION_SECONDS: 15,
+  ACTION_DURATION_SECONDS: 5,
 
   /** Small delay in milliseconds to ensure write propagation after lock acquisition */
   LOCK_ACQUISITION_DELAY_MS: 10,

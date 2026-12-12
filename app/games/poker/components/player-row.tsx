@@ -15,6 +15,7 @@ interface PlayerRowProps {
     isCurrentUser: boolean;
     isDealer: boolean;
     isPendingLeave?: boolean;
+    isBlindPosting?: boolean;
 }
 
 const ACTION_BADGE: Record<string, string> = {
@@ -33,6 +34,7 @@ export default function PlayerRow({
     isCurrentUser,
     isDealer,
     isPendingLeave,
+    isBlindPosting,
 }: PlayerRowProps) {
     const { winner, locked, actionTimer } = useGameState();
     const { getPlayerNotification } = usePlayerNotifications();
@@ -49,7 +51,8 @@ export default function PlayerRow({
             {
                 'opacity-50': player.isAway || player.folded || isPendingLeave,
                 'bg-black/30 shadow-[0_0_16px_rgba(74,222,128,0.65)] ring-1 ring-green-400': isActive && !isWinner,
-                'bg-green-900 ring-1 ring-white/15': !isActive && !isWinner,
+                'bg-green-900 ring-1 ring-blue-300': !isActive && !isWinner && !!isBlindPosting,
+                'bg-green-900 ring-1 ring-white/15': !isActive && !isWinner && !isBlindPosting,
                 'ring-2 ring-yellow-400': isWinner,
             }
         )}>

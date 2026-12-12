@@ -103,6 +103,10 @@ export default function PokerTableList({
     const countdownDuration = isCountingDown ? currentNotification!.duration : undefined;
     const countdownStart = isCountingDown ? currentNotification!.timestamp : undefined;
 
+    const blindPostingPlayerId = currentNotification?.metadata?.notificationType === 'blind_posted'
+      ? currentNotification.metadata.playerId
+      : undefined;
+
     const slots = Array.from({ length: MAX_SLOTS }, (_, i) => {
         const player = players[i];
         if (!player) return { type: 'empty' as const, slotIndex: i };
@@ -122,6 +126,7 @@ export default function PokerTableList({
                 isCurrentUser={isCurrentUser}
                 isDealer={slot.slotIndex === dealerButtonPosition}
                 isPendingLeave={pendingLeaveUserId === slot.player.id}
+                isBlindPosting={blindPostingPlayerId === slot.player.id}
             />
         );
     });
