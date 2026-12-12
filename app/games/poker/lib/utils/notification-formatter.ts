@@ -48,6 +48,9 @@ export function formatNotificationMessage(payload: PokerNotificationPayload): st
     case 'game_starting':
       return 'Game starting!';
 
+    case 'waiting_for_humans':
+      return 'Waiting for humans...';
+
     case 'blind_posted':
       // Blind notifications show on player card, so no need to include player name
       if (payload.blindType === 'small') {

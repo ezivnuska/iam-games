@@ -59,8 +59,8 @@ export function usePokerEventHandler(gameId: string | null) {
       // Check if this is a pre-game notification (blinds, cards dealt)
       const isPreGameNotification = payload.notificationType === 'blind_posted' || payload.notificationType === 'cards_dealt';
 
-      if (payload.notificationType === 'game_starting' && payload.countdownSeconds) {
-        // Game starting with countdown (from player join)
+      if ((payload.notificationType === 'game_starting' || payload.notificationType === 'waiting_for_humans') && payload.countdownSeconds) {
+        // Countdown-based notifications
         duration = payload.countdownSeconds * 1000;
       } else if (payload.notificationType === 'winner_determined' || payload.notificationType === 'game_tied') {
         duration = POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS;

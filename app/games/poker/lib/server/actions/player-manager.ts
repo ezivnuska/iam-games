@@ -193,13 +193,13 @@ export async function handlePlayerJoin(
     const humanCount = (gameState.players as Player[]).filter((p: Player) => !p.isAI).length;
     const hasAI = (gameState.players as Player[]).some((p: Player) => p.isAI);
 
-    if (humanCount === 1 && !hasAI) {
-      const { addAIPlayerToGame } = await import('../ai/ai-player-manager');
-      await addAIPlayerToGame(gameId);
-      if (!options.skipLockTimeReset) {
-        const lockTime = new Date(Date.now() + POKER_GAME_CONFIG.AUTO_LOCK_DELAY_MS);
-        await PokerGame.findByIdAndUpdate(gameId, { lockTime });
+    if (humanCount === 1) {
+      if (hasAI) {
+        const { removeAIPlayerFromGame } = await import('../ai/ai-player-manager');
+        await removeAIPlayerFromGame(gameId);
       }
+      const { queueWaitingForHumansNotification } = await import('../notifications/notification-queue-manager');
+      await queueWaitingForHumansNotification(gameId);
     } else if (humanCount >= 2 && hasAI) {
       const { removeAIPlayerFromGame } = await import('../ai/ai-player-manager');
       await removeAIPlayerFromGame(gameId);
@@ -226,8 +226,10 @@ export async function handlePlayerJoin(
     });
 
     if (updatedGame && updatedGame.players.length >= 2 && !updatedGame.locked) {
-      const { queuePlayerJoinedNotification } = await import('../notifications/notification-queue-manager');
-      await queuePlayerJoinedNotification(gameId);
+      const { queuePlayerJoinedNotification, isWaitingForHumans } = await import('../notifications/notification-queue-manager');
+      if (!isWaitingForHumans()) {
+        await queuePlayerJoinedNotification(gameId);
+      }
     }
 
     return { success: true, gameState: serializedState };

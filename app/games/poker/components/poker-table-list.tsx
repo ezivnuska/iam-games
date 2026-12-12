@@ -87,18 +87,21 @@ export default function PokerTableList({
     const orientation = useScreenOrientation();
     const isLandscape = orientation === 'landscape';
 
-    const isGameStarting = !winner && !locked && currentNotification?.metadata?.notificationType === 'game_starting';
+    const isCountingDown = !winner && !locked && (
+      currentNotification?.metadata?.notificationType === 'game_starting' ||
+      currentNotification?.metadata?.notificationType === 'waiting_for_humans'
+    );
 
     const overlayMessage = winner
       ? winner.handRank
         ? `${winner.winnerName} wins with ${winner.handRank}!`
         : `${winner.winnerName} wins!`
-      : isGameStarting
+      : isCountingDown
         ? currentNotification!.message
         : null;
 
-    const countdownDuration = isGameStarting ? currentNotification!.duration : undefined;
-    const countdownStart = isGameStarting ? currentNotification!.timestamp : undefined;
+    const countdownDuration = isCountingDown ? currentNotification!.duration : undefined;
+    const countdownStart = isCountingDown ? currentNotification!.timestamp : undefined;
 
     const slots = Array.from({ length: MAX_SLOTS }, (_, i) => {
         const player = players[i];
