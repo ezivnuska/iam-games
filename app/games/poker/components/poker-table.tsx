@@ -103,6 +103,7 @@ export default function PokerTable() {
   }, [players, user?.id, currentPlayerIndex]);
 
   const [watcherCount, setWatcherCount] = useState(0);
+  const [watcherList, setWatcherList] = useState<Array<{ userId: string; username: string }>>([]);
 
   const handleLeave = useCallback(() => {
     const userPlayer = players[userGameInfo.currentUserPlayerIndex];
@@ -162,7 +163,10 @@ export default function PokerTable() {
   // Track live watcher count broadcast by the server
   useEffect(() => {
     if (!socket || !gameId) return;
-    const handleCount = ({ count }: { gameId: string; count: number }) => setWatcherCount(count);
+    const handleCount = ({ count, watchers = [] }: { gameId: string; count: number; watchers?: Array<{ userId: string; username: string }> }) => {
+      setWatcherCount(count);
+      setWatcherList(watchers);
+    };
     socket.on(SOCKET_EVENTS.POKER_WATCHER_COUNT, handleCount);
     return () => { socket.off(SOCKET_EVENTS.POKER_WATCHER_COUNT, handleCount); };
   }, [socket, gameId]);
@@ -180,10 +184,20 @@ export default function PokerTable() {
     return () => { socket.off(SOCKET_EVENTS.POKER_NOTIFICATION, handleTimerAction); };
   }, [socket, user?.id]);
 
-  const seatedHumanCount = players.filter(p => !p.isAI).length;
+  const seatedIds = useMemo(() => new Set(players.filter(p => !p.isAI).map(p => p.id)), [players]);
+  const displayedWatchers = useMemo(
+    () => watcherList.filter(w => !seatedIds.has(w.userId) && w.userId !== user?.id),
+    [watcherList, seatedIds, user?.id]
+  );
   const watcherCountNode = useMemo(
-    () => <WatcherCount count={Math.max(0, watcherCount - seatedHumanCount)} />,
-    [watcherCount, seatedHumanCount]
+    () => (
+      <WatcherCount
+        count={displayedWatchers.length}
+        isWatching={!userGameInfo.isUserInGame}
+        watchers={displayedWatchers}
+      />
+    ),
+    [displayedWatchers, userGameInfo.isUserInGame]
   );
   useSetHeaderExtra(watcherCountNode);
 

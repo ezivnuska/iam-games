@@ -19,10 +19,10 @@ export const POKER_GAME_CONFIG = {
   PLAYER_JOINED_NOTIFICATION_DURATION_MS: 2000,  // 2 seconds
 
   /** Delay in milliseconds before game starts after players join (game starting notification) */
-  AUTO_LOCK_DELAY_MS: 5000,  // 5 seconds
+  AUTO_LOCK_DELAY_MS: 10000,  // 10 seconds
 
   /** Delay in seconds before game auto-locks (for timer display) */
-  AUTO_LOCK_DELAY_SECONDS: 5,  // 5 seconds
+  AUTO_LOCK_DELAY_SECONDS: 10,  // 10 seconds
 
   /** Duration in milliseconds for winner notification before resetting */
   WINNER_NOTIFICATION_DURATION_MS: 5000,  // 5 seconds

@@ -122,7 +122,7 @@ export default function GameCenterDisplay({
       {displayedCanJoin && (
         <button
           onClick={onJoin}
-          className='px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors'
+          className='px-8 py-3 rounded-full bg-white hover:bg-white/90 text-green-900 text-base font-semibold tracking-wide transition-colors shadow-lg'
         >
           Join game
         </button>

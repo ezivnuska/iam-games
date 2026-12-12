@@ -72,6 +72,22 @@ app.prepare().then(() => {
     // gameId → Set of socket IDs currently on the poker page
     const watchersByGame = new Map<string, Set<string>>()
 
+    // Build deduplicated list of watching users from socket data for a given game
+    const getWatcherList = (gameId: string): Array<{ userId: string; username: string }> => {
+        const sockets = watchersByGame.get(gameId)
+        if (!sockets) return []
+        const seen = new Set<string>()
+        const result: Array<{ userId: string; username: string }> = []
+        for (const socketId of sockets) {
+            const s = io.sockets.sockets.get(socketId)
+            if (s?.data.userId && !seen.has(s.data.userId)) {
+                seen.add(s.data.userId)
+                result.push({ userId: s.data.userId, username: s.data.username || s.data.userId })
+            }
+        }
+        return result
+    }
+
     io.on('connection', (socket: AppSocket) => {
         socket.on('register', async (data: unknown) => {
             if (!data || typeof data !== 'object') return
@@ -229,15 +245,16 @@ app.prepare().then(() => {
             if (!gameId) return
             if (!watchersByGame.has(gameId)) watchersByGame.set(gameId, new Set())
             watchersByGame.get(gameId)!.add(socket.id)
-            io.emit('poker:watcher_count', { gameId, count: watchersByGame.get(gameId)!.size })
+            const count = watchersByGame.get(gameId)!.size
+            io.emit('poker:watcher_count', { gameId, count, watchers: getWatcherList(gameId) })
         })
 
         socket.on('poker:stop_watching', ({ gameId }: { gameId: string }) => {
             if (!gameId) return
-            const watchers = watchersByGame.get(gameId)
-            if (watchers) {
-                watchers.delete(socket.id)
-                io.emit('poker:watcher_count', { gameId, count: watchers.size })
+            const set = watchersByGame.get(gameId)
+            if (set) {
+                set.delete(socket.id)
+                io.emit('poker:watcher_count', { gameId, count: set.size, watchers: getWatcherList(gameId) })
             }
         })
 
@@ -263,7 +280,7 @@ app.prepare().then(() => {
             for (const [gameId, sockets] of watchersByGame) {
                 if (sockets.has(socket.id)) {
                     sockets.delete(socket.id)
-                    io.emit('poker:watcher_count', { gameId, count: sockets.size })
+                    io.emit('poker:watcher_count', { gameId, count: sockets.size, watchers: getWatcherList(gameId) })
                 }
             }
         })
