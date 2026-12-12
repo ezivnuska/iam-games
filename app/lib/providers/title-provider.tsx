@@ -9,8 +9,6 @@ interface TitleContextValue {
     setTitle: (title: string | null) => void;
     screenLayout: ScreenLayout;
     setScreenLayout: (layout: ScreenLayout) => void;
-    leaveHandler: (() => void) | null;
-    setLeaveHandler: (fn: (() => void) | null) => void;
     joinHandler: (() => void) | null;
     setJoinHandler: (fn: (() => void) | null) => void;
     headerExtra: React.ReactNode | null;
@@ -22,8 +20,6 @@ const TitleContext = createContext<TitleContextValue>({
     setTitle: () => {},
     screenLayout: 'default',
     setScreenLayout: () => {},
-    leaveHandler: null,
-    setLeaveHandler: () => {},
     joinHandler: null,
     setJoinHandler: () => {},
     headerExtra: null,
@@ -33,11 +29,10 @@ const TitleContext = createContext<TitleContextValue>({
 export function TitleProvider({ children }: { children: React.ReactNode }) {
     const [title, setTitle] = useState<string | null>(null);
     const [screenLayout, setScreenLayout] = useState<ScreenLayout>('default');
-    const [leaveHandler, setLeaveHandler] = useState<(() => void) | null>(null);
     const [joinHandler, setJoinHandler] = useState<(() => void) | null>(null);
     const [headerExtra, setHeaderExtra] = useState<React.ReactNode | null>(null);
     return (
-        <TitleContext.Provider value={{ title, setTitle, screenLayout, setScreenLayout, leaveHandler, setLeaveHandler, joinHandler, setJoinHandler, headerExtra, setHeaderExtra }}>
+        <TitleContext.Provider value={{ title, setTitle, screenLayout, setScreenLayout, joinHandler, setJoinHandler, headerExtra, setHeaderExtra }}>
             {children}
         </TitleContext.Provider>
     );
@@ -66,14 +61,6 @@ export function useSetScreenLayout(layout: ScreenLayout) {
 export function SetTitle({ title }: { title: string }) {
     useSetTitle(title);
     return null;
-}
-
-export function useSetLeaveHandler(handler: (() => void) | null) {
-    const { setLeaveHandler } = useTitle();
-    useEffect(() => {
-        setLeaveHandler(() => handler);
-        return () => setLeaveHandler(null);
-    }, [handler]);
 }
 
 export function useSetJoinHandler(handler: (() => void) | null) {
