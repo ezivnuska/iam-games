@@ -11,11 +11,14 @@ import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
 import GameCenterDisplay from './game-center-display';
-import StagePill from './stage-pill';
+import WinnerOverlay from './winner-overlay';
+import CountdownDisplay from './countdown-display';
+import type { WinnerCards } from './winner-overlay';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
 import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
+import { useScreenOrientation } from '@/app/lib/hooks/use-screen-orientation';
 
 const ACTION_LABELS: Partial<Record<string, string>> = {
   player_bet: 'Bet',
@@ -75,6 +78,7 @@ export default function PokerTableList({
     usePokerEventHandler(gameId);
     const { user } = useUser();
     const timerPercentage = useActionTimerPercentage(actionTimer ?? undefined, user?.id);
+    const isLandscape = useScreenOrientation() === 'landscape';
     const { showPlayerNotification, getPlayerNotification } = usePlayerNotifications();
 
     // Bridge: sync action/blind notifications to per-player state
@@ -97,14 +101,13 @@ export default function PokerTableList({
       currentNotification?.metadata?.notificationType === 'waiting_for_humans'
     );
 
-    const overlayMessage = winner
+    const winnerMessage = winner
       ? winner.handRank
         ? `${winner.winnerName} wins with ${winner.handRank}!`
         : `${winner.winnerName} wins!`
-      : isCountingDown
-        ? currentNotification!.message
-        : null;
+      : null;
 
+    const countdownMessage = isCountingDown ? currentNotification!.message : null;
     const countdownDuration = isCountingDown ? currentNotification!.duration : undefined;
     const countdownStart = isCountingDown ? currentNotification!.timestamp : undefined;
 
@@ -176,35 +179,75 @@ export default function PokerTableList({
             )}
 
             {/* Game area */}
-            <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 px-4 py-4'>
-                {showUserHand && (
-                    <div className='absolute left-2 top-2 z-10'>
-                        <Hand cards={currentUserPlayer!.hand} hidden={false} />
-                    </div>
+            <div className='relative flex flex-1 min-h-0 flex-col gap-4 px-4 py-4'>
+                <WinnerOverlay message={winnerMessage} winnerCards={winnerCards} />
+                <GameCenterDisplay canJoin={canJoin} onJoin={onJoin} onLeave={onLeave} />
+
+                {isLandscape ? (
+                    /* Landscape: three columns */
+                    <>
+                        {isCountingDown && (
+                            <div className='absolute inset-0 z-10 flex items-center justify-center'>
+                                <CountdownDisplay message={countdownMessage} duration={countdownDuration} start={countdownStart} />
+                            </div>
+                        )}
+                        <div className='flex flex-row flex-1 min-h-0 gap-4'>
+                            {/* Col 1 (fixed): user hand + pot */}
+                            <div className='w-24 flex flex-col items-center gap-4'>
+                                {showUserHand && <div className='shrink-0'><Hand cards={currentUserPlayer!.hand} hidden={false} /></div>}
+                                <div className='flex-1 flex items-center justify-center min-h-0'><Pot /></div>
+                            </div>
+                            {/* Col 2 (expand): controls + communal cards */}
+                            <div className='flex-1 flex flex-col min-h-0'>
+                                {!canJoin && (
+                                    <div className='shrink-0'>
+                                        <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} compact />
+                                    </div>
+                                )}
+                                {!winner && (
+                                    <div className='flex-1 flex items-center justify-center min-h-0'>
+                                        <CommunalCards />
+                                    </div>
+                                )}
+                            </div>
+                            {/* Col 3 (fixed): winner hand */}
+                            <div className='w-24 flex flex-col items-center justify-center'>
+                                {showWinnerHand && <Hand cards={winnerPlayer!.hand} hidden={false} />}
+                            </div>
+                        </div>
+                    </>
+                ) : (
+                    /* Portrait: top row + controls strip + communal cards */
+                    <>
+                        {/* Top row: user hand | pot or countdown | winner hand */}
+                        <div className='flex flex-row w-full items-center'>
+                            <div className='w-20 flex items-center justify-center'>
+                                {showUserHand && <Hand cards={currentUserPlayer!.hand} hidden={false} />}
+                            </div>
+                            <div className='flex-1 flex items-center justify-center'>
+                                {isCountingDown
+                                    ? <CountdownDisplay message={countdownMessage} duration={countdownDuration} start={countdownStart} />
+                                    : <Pot />
+                                }
+                            </div>
+                            <div className='w-20 flex items-center justify-center'>
+                                {showWinnerHand && <Hand cards={winnerPlayer!.hand} hidden={false} />}
+                            </div>
+                        </div>
+                        {/* Controls strip */}
+                        <div className='w-full flex items-center justify-center shrink-0'>
+                            {!canJoin && (
+                                <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+                            )}
+                        </div>
+                        {/* Communal cards */}
+                        {!winner && (
+                            <div className='flex justify-center w-full'>
+                                <CommunalCards />
+                            </div>
+                        )}
+                    </>
                 )}
-                {showWinnerHand && (
-                    <div className='absolute right-2 top-2 z-10'>
-                        <Hand cards={winnerPlayer!.hand} hidden={false} />
-                    </div>
-                )}
-                <StagePill stage={stage} />
-                <Pot />
-                {/* Controls strip */}
-                <div className='w-full flex items-center justify-center shrink-0'>
-                    {!canJoin && (
-                        <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
-                    )}
-                </div>
-                {!winner && <CommunalCards />}
-                <GameCenterDisplay
-                    canJoin={canJoin}
-                    onJoin={onJoin}
-                    message={overlayMessage}
-                    winnerCards={winnerCards}
-                    countdownDuration={countdownDuration}
-                    countdownStart={countdownStart}
-                    onLeave={onLeave}
-                />
             </div>
 
             {showStaleModal && <StaleGameModal onResetTriggered={handleStaleReset} />}
