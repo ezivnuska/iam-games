@@ -337,6 +337,8 @@ export async function resumeActionTimer(gameId: string) {
  */
 export async function restoreActiveTimers(): Promise<void> {
   try {
+    const { connectToDatabase } = await import('@/app/lib/mongoose');
+    await connectToDatabase();
     const games = await PokerGame.find({ 'actionTimer': { $exists: true } });
     const now = Date.now();
     let restored = 0;
