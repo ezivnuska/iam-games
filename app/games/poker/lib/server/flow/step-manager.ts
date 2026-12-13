@@ -23,7 +23,7 @@ import {
   type GameStep
 } from './step-definitions';
 import { POKER_TIMERS, POKER_GAME_CONFIG } from '../../config/poker-constants';
-import { executeWithRetry, saveWithRetry } from '@/app/lib/utils/retry';
+import { executeWithRetry } from '@/app/lib/utils/retry';
 import { calculateFirstToActForBettingRound } from '../../utils/betting-round-helpers';
 
 /**
@@ -286,116 +286,125 @@ export async function executeStepAction(
  * Execute post small blind step
  */
 async function executePostSmallBlind(gameId: string): Promise<number> {
-  const game = await PokerGame.findById(gameId);
-  if (!game) return 0;
+  // Container object: TypeScript tracks property mutations in closures correctly
+  const ctx: { blindInfo: { player: { id: string; username: string }; amount: number; position: number } | null } = { blindInfo: null };
 
-  const { placeSmallBlind } = await import('../actions/blinds-manager');
+  const game = await executeWithRetry(
+    async () => {
+      const g = await PokerGame.findById(gameId);
+      if (!g) throw new Error('Game not found');
+      return g;
+    },
+    async (g: PokerGameDocument) => {
+      const { placeSmallBlind } = await import('../actions/blinds-manager');
+      ctx.blindInfo = placeSmallBlind(g);
+    }
+  ).catch(() => null);
+
+  if (!game || !ctx.blindInfo) return 0;
+
   const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-
-  const smallBlindInfo = placeSmallBlind(game);
-
-  await saveWithRetry(game);
-
-  // Emit notification
   await PokerSocketEmitter.emitNotification({
     notificationType: 'blind_posted',
     category: 'blind',
-    playerId: smallBlindInfo.player.id,
-    playerName: smallBlindInfo.player.username,
-    chipAmount: smallBlindInfo.amount,
+    playerId: ctx.blindInfo.player.id,
+    playerName: ctx.blindInfo.player.username,
+    chipAmount: ctx.blindInfo.amount,
     blindType: 'small',
     pot: JSON.parse(JSON.stringify(game.pot)),
     playerBets: [...game.playerBets],
-    currentPlayerIndex: -1, // No active player during blind posting
+    currentPlayerIndex: -1,
   });
 
-  // Mark requirements as complete
   await completeRequirement(gameId, RequirementType.BLINDS_POSTED);
   await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
 
-
-  return 2000; // 2 second notification duration
+  return 2000;
 }
 
 /**
  * Execute post big blind step
  */
 async function executePostBigBlind(gameId: string): Promise<number> {
-  const game = await PokerGame.findById(gameId);
-  if (!game) return 0;
+  const ctx: { blindInfo: { player: { id: string; username: string }; amount: number; position: number } | null } = { blindInfo: null };
 
-  const { placeBigBlind } = await import('../actions/blinds-manager');
+  const game = await executeWithRetry(
+    async () => {
+      const g = await PokerGame.findById(gameId);
+      if (!g) throw new Error('Game not found');
+      return g;
+    },
+    async (g: PokerGameDocument) => {
+      const { placeBigBlind } = await import('../actions/blinds-manager');
+      ctx.blindInfo = placeBigBlind(g);
+    }
+  ).catch(() => null);
+
+  if (!game || !ctx.blindInfo) return 0;
+
   const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-
-  const bigBlindInfo = placeBigBlind(game);
-
-  await saveWithRetry(game);
-
-  // Emit notification
   await PokerSocketEmitter.emitNotification({
     notificationType: 'blind_posted',
     category: 'blind',
-    playerId: bigBlindInfo.player.id,
-    playerName: bigBlindInfo.player.username,
-    chipAmount: bigBlindInfo.amount,
+    playerId: ctx.blindInfo.player.id,
+    playerName: ctx.blindInfo.player.username,
+    chipAmount: ctx.blindInfo.amount,
     blindType: 'big',
     pot: JSON.parse(JSON.stringify(game.pot)),
     playerBets: [...game.playerBets],
-    currentPlayerIndex: -1, // No active player during blind posting
+    currentPlayerIndex: -1,
   });
 
-  // Mark requirements as complete
   await completeRequirement(gameId, RequirementType.BLINDS_POSTED);
   await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
 
-
-  return 2000; // 2 second notification duration
+  return 2000;
 }
 
 /**
  * Execute deal hole cards step
  */
 async function executeDealHoleCards(gameId: string): Promise<number> {
-  const game = await PokerGame.findById(gameId);
+  const game = await executeWithRetry(
+    async () => {
+      const g = await PokerGame.findById(gameId);
+      if (!g) throw new Error('Game not found');
+      return g;
+    },
+    async (g: PokerGameDocument) => {
+      const { dealPlayerCards } = await import('./poker-dealer');
+      const { randomBytes } = await import('crypto');
+      const { ActionHistoryType } = await import('../../definitions/action-history');
+
+      dealPlayerCards(g.deck, g.players, 2);
+      g.markModified('deck');
+      g.markModified('players');
+
+      g.actionHistory.push({
+        id: randomBytes(8).toString('hex'),
+        timestamp: new Date(),
+        stage: 0,
+        actionType: ActionHistoryType.CARDS_DEALT,
+        cardsDealt: 2,
+      });
+      g.markModified('actionHistory');
+    }
+  ).catch(() => null);
+
   if (!game) return 0;
 
-  const { dealPlayerCards } = await import('./poker-dealer');
   const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-  const { randomBytes } = await import('crypto');
-  const { ActionHistoryType } = await import('../../definitions/action-history');
-
-  dealPlayerCards(game.deck, game.players, 2);
-  game.markModified('deck');
-  game.markModified('players');
-
-  // Add action history
-  game.actionHistory.push({
-    id: randomBytes(8).toString('hex'),
-    timestamp: new Date(),
-    stage: 0,
-    actionType: ActionHistoryType.CARDS_DEALT,
-    cardsDealt: 2,
-  });
-  game.markModified('actionHistory');
-
-  await saveWithRetry(game);
-
-  // Emit cards dealt event (for state updates and sound effects)
   await PokerSocketEmitter.emitCardsDealt({
     stage: game.stage,
     communalCards: game.communalCards,
-    players: game.players.map((p: Player & { toObject(): Record<string, unknown> }) => ({
-      ...p.toObject(),
-      hand: p.hand,
-    })),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    players: game.players.map((p: any) => ({ ...p.toObject(), hand: p.hand })),
     deckCount: game.deck.length,
     currentPlayerIndex: game.currentPlayerIndex,
   });
 
-  // Mark requirements as complete
   await completeRequirement(gameId, RequirementType.CARDS_DEALT);
   await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
-
 
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
@@ -404,43 +413,40 @@ async function executeDealHoleCards(gameId: string): Promise<number> {
  * Execute deal flop step
  */
 async function executeDealFlop(gameId: string): Promise<number> {
-  const game = await PokerGame.findById(gameId);
+  const game = await executeWithRetry(
+    async () => {
+      const g = await PokerGame.findById(gameId);
+      if (!g) throw new Error('Game not found');
+      return g;
+    },
+    async (g: PokerGameDocument) => {
+      const { dealCommunalCards } = await import('./poker-dealer');
+      const { StageManager } = await import('./stage-manager');
+
+      dealCommunalCards(g.deck, g.communalCards, 3);
+      g.markModified('deck');
+      g.markModified('communalCards');
+
+      g.currentPlayerIndex = StageManager.shouldAutoAdvance(g)
+        ? -1
+        : calculateFirstToActForBettingRound(g);
+      g.markModified('currentPlayerIndex');
+    }
+  ).catch(() => null);
+
   if (!game) return 0;
 
-  const { dealCommunalCards } = await import('./poker-dealer');
   const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-
-  dealCommunalCards(game.deck, game.communalCards, 3);
-  game.markModified('deck');
-  game.markModified('communalCards');
-
-  // Calculate and set first player to act BEFORE emitting cards dealt
-  // This ensures the correct player is highlighted during the dealing animation
-  // But only if we're not auto-advancing (multiple players can still bet)
-  const { StageManager } = await import('./stage-manager');
-  if (!StageManager.shouldAutoAdvance(game)) {
-    game.currentPlayerIndex = calculateFirstToActForBettingRound(game);
-  } else {
-    // Auto-advancing (all-in scenario) - set to -1 to hide controls
-    game.currentPlayerIndex = -1;
-  }
-  game.markModified('currentPlayerIndex');
-
-  await saveWithRetry(game);
-
-  // Emit cards dealt event (for state updates and sound effects)
   await PokerSocketEmitter.emitCardsDealt({
     stage: game.stage,
     communalCards: game.communalCards,
     players: game.players,
     deckCount: game.deck.length,
-    currentPlayerIndex: game.currentPlayerIndex, // Now correctly points to first-to-act player
+    currentPlayerIndex: game.currentPlayerIndex,
   });
 
-  // Mark requirements
   await completeRequirement(gameId, RequirementType.CARDS_DEALT);
   await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
-
 
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
@@ -449,42 +455,40 @@ async function executeDealFlop(gameId: string): Promise<number> {
  * Execute deal turn step
  */
 async function executeDealTurn(gameId: string): Promise<number> {
-  const game = await PokerGame.findById(gameId);
+  const game = await executeWithRetry(
+    async () => {
+      const g = await PokerGame.findById(gameId);
+      if (!g) throw new Error('Game not found');
+      return g;
+    },
+    async (g: PokerGameDocument) => {
+      const { dealCommunalCards } = await import('./poker-dealer');
+      const { StageManager } = await import('./stage-manager');
+
+      dealCommunalCards(g.deck, g.communalCards, 1);
+      g.markModified('deck');
+      g.markModified('communalCards');
+
+      g.currentPlayerIndex = StageManager.shouldAutoAdvance(g)
+        ? -1
+        : calculateFirstToActForBettingRound(g);
+      g.markModified('currentPlayerIndex');
+    }
+  ).catch(() => null);
+
   if (!game) return 0;
 
-  const { dealCommunalCards } = await import('./poker-dealer');
   const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-
-  dealCommunalCards(game.deck, game.communalCards, 1);
-  game.markModified('deck');
-  game.markModified('communalCards');
-
-  // Calculate and set first player to act BEFORE emitting cards dealt
-  // This ensures the correct player is highlighted during the dealing animation
-  // But only if we're not auto-advancing (multiple players can still bet)
-  const { StageManager } = await import('./stage-manager');
-  if (!StageManager.shouldAutoAdvance(game)) {
-    game.currentPlayerIndex = calculateFirstToActForBettingRound(game);
-  } else {
-    // Auto-advancing (all-in scenario) - set to -1 to hide controls
-    game.currentPlayerIndex = -1;
-  }
-  game.markModified('currentPlayerIndex');
-
-  await saveWithRetry(game);
-
-  // Emit cards dealt event (for state updates and sound effects)
   await PokerSocketEmitter.emitCardsDealt({
     stage: game.stage,
     communalCards: game.communalCards,
     players: game.players,
     deckCount: game.deck.length,
-    currentPlayerIndex: game.currentPlayerIndex, // Now correctly points to first-to-act player
+    currentPlayerIndex: game.currentPlayerIndex,
   });
 
   await completeRequirement(gameId, RequirementType.CARDS_DEALT);
   await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
-
 
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
@@ -493,42 +497,40 @@ async function executeDealTurn(gameId: string): Promise<number> {
  * Execute deal river step
  */
 async function executeDealRiver(gameId: string): Promise<number> {
-  const game = await PokerGame.findById(gameId);
+  const game = await executeWithRetry(
+    async () => {
+      const g = await PokerGame.findById(gameId);
+      if (!g) throw new Error('Game not found');
+      return g;
+    },
+    async (g: PokerGameDocument) => {
+      const { dealCommunalCards } = await import('./poker-dealer');
+      const { StageManager } = await import('./stage-manager');
+
+      dealCommunalCards(g.deck, g.communalCards, 1);
+      g.markModified('deck');
+      g.markModified('communalCards');
+
+      g.currentPlayerIndex = StageManager.shouldAutoAdvance(g)
+        ? -1
+        : calculateFirstToActForBettingRound(g);
+      g.markModified('currentPlayerIndex');
+    }
+  ).catch(() => null);
+
   if (!game) return 0;
 
-  const { dealCommunalCards } = await import('./poker-dealer');
   const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
-
-  dealCommunalCards(game.deck, game.communalCards, 1);
-  game.markModified('deck');
-  game.markModified('communalCards');
-
-  // Calculate and set first player to act BEFORE emitting cards dealt
-  // This ensures the correct player is highlighted during the dealing animation
-  // But only if we're not auto-advancing (multiple players can still bet)
-  const { StageManager } = await import('./stage-manager');
-  if (!StageManager.shouldAutoAdvance(game)) {
-    game.currentPlayerIndex = calculateFirstToActForBettingRound(game);
-  } else {
-    // Auto-advancing (all-in scenario) - set to -1 to hide controls
-    game.currentPlayerIndex = -1;
-  }
-  game.markModified('currentPlayerIndex');
-
-  await saveWithRetry(game);
-
-  // Emit cards dealt event (for state updates and sound effects)
   await PokerSocketEmitter.emitCardsDealt({
     stage: game.stage,
     communalCards: game.communalCards,
     players: game.players,
     deckCount: game.deck.length,
-    currentPlayerIndex: game.currentPlayerIndex, // Now correctly points to first-to-act player
+    currentPlayerIndex: game.currentPlayerIndex,
   });
 
   await completeRequirement(gameId, RequirementType.CARDS_DEALT);
   await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
-
 
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
@@ -538,32 +540,28 @@ async function executeDealRiver(gameId: string): Promise<number> {
  * This is handled by turn manager - just sets up the cycle
  */
 async function executeBettingCycle(gameId: string): Promise<number> {
-  const game = await PokerGame.findById(gameId);
+  const game = await executeWithRetry(
+    async () => {
+      const g = await PokerGame.findById(gameId);
+      if (!g) throw new Error('Game not found');
+      return g;
+    },
+    async (g: PokerGameDocument) => {
+      if (g.stage > 0) {
+        const { initializeBets } = await import('@/app/games/poker/lib/utils/betting-helpers');
+        g.playerBets = initializeBets(g.players.length);
+        g.markModified('playerBets');
+      }
+      g.currentPlayerIndex = calculateFirstToActForBettingRound(g);
+      g.markModified('currentPlayerIndex');
+    }
+  ).catch(() => null);
+
   if (!game) return 0;
 
-  // Reset player bets for post-flop stages (Flop, Turn, River)
-  // Pre-flop (stage 0) keeps the blind bets that were already posted
-  if (game.stage > 0) {
-    const { initializeBets } = await import('@/app/games/poker/lib/utils/betting-helpers');
-    game.playerBets = initializeBets(game.players.length);
-    game.markModified('playerBets');
-  }
-
-  // Calculate first player to act using shared helper function
-  // This ensures consistency with dealing steps
-  const currentIndex = calculateFirstToActForBettingRound(game);
-
-  // Update currentPlayerIndex to first player to act
-  game.currentPlayerIndex = currentIndex;
-  game.markModified('currentPlayerIndex');
-  await saveWithRetry(game);
-
-
-  // Emit state update so UI shows border on first player
   const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
   await PokerSocketEmitter.emitStateUpdate(game.toObject());
 
-  // Start timer for first player
   const { startActionTimer } = await import('../timers/poker-timer-controller');
   const { GameActionType } = await import('../../definitions/game-actions');
 
@@ -576,7 +574,6 @@ async function executeBettingCycle(gameId: string): Promise<number> {
       currentPlayer.id
     );
 
-    // If AI, trigger action
     if (currentPlayer.isAI) {
       const { executeAIActionIfReady } = await import('../ai/ai-player-manager');
       setTimeout(() => {
@@ -587,28 +584,29 @@ async function executeBettingCycle(gameId: string): Promise<number> {
     }
   }
 
-
-  // Betting cycle completion is handled by turn manager
-  // When all players have acted, turn manager will call completeRequirement
-  return 0; // No fixed duration - waits for all players to act
+  return 0;
 }
 
 /**
  * Execute determine winner step
  */
 async function executeDetermineWinner(gameId: string): Promise<number> {
-  const game = await PokerGame.findById(gameId);
+  const game = await executeWithRetry(
+    async () => {
+      const g = await PokerGame.findById(gameId);
+      if (!g) throw new Error('Game not found');
+      return g;
+    },
+    async (g: PokerGameDocument) => {
+      const { StageManager } = await import('./stage-manager');
+      await StageManager.endGame(g);
+    }
+  ).catch(() => null);
+
   if (!game) return 0;
-
-  const { StageManager } = await import('./stage-manager');
-
-  // Calculate winner and end game
-  await StageManager.endGame(game);
-  await saveWithRetry(game);
 
   await completeRequirement(gameId, RequirementType.WINNER_DETERMINED);
   await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
-
 
   return POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS;
 }

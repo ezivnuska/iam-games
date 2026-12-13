@@ -32,10 +32,13 @@ async function checkForOrphanedGames(): Promise<void> {
                     { locked: false, 'winner.winnerId': { $exists: true } },
                 ],
             },
-            { _id: 1, players: 1, lockedAt: 1, actionTimer: 1, locked: 1, winner: 1 }
+            { _id: 1, players: 1, lockedAt: 1, actionTimer: 1, locked: 1, winner: 1, processing: 1 }
         ).lean();
 
         for (const game of candidates) {
+            // Skip games currently held by an active player action — reset would interleave
+            if ((game as { processing?: boolean }).processing) continue;
+
             const players = game.players as Array<{ isAI?: boolean; id?: string; username?: string }>;
             const humans = players.filter(p => !p.isAI);
 

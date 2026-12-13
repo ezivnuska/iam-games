@@ -98,6 +98,7 @@ export async function resetSingletonGame(gameId: string) {
   game.actionHistory = [];
   game.winner = undefined;
   game.actionTimer = undefined;
+  game.processing = false;
 
   await game.save();
 
