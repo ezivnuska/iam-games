@@ -34,9 +34,8 @@ export async function POST(request: NextRequest) {
     const timeSinceUpdate = now - lastUpdate;
 
     const isStale =
-      timeSinceUpdate > STALE_THRESHOLD_MS &&
-      game.locked &&
-      game.players?.length > 0;
+      (timeSinceUpdate > STALE_THRESHOLD_MS && game.locked && game.players?.length > 0) ||
+      (!game.locked && game.players?.length > 0 && timeSinceUpdate > STALE_THRESHOLD_MS);
 
     if (!isStale) {
       return NextResponse.json({
