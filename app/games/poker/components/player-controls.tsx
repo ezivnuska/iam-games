@@ -119,7 +119,7 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
   const isBetSelected = !isFoldSelected && !isAllInSelected;
 
   return (
-    <div id='playerControls' className={`flex ${vertical ? 'flex-col' : 'flex-row'} h-full w-full items-stretch ${vertical ? 'gap-2 p-1' : 'gap-2 px-1'}`}>
+    <div id='playerControls' className={`poker-controls flex ${vertical ? 'flex-col' : 'flex-row'} h-full w-full items-stretch ${vertical ? 'gap-2 p-1' : 'gap-2 px-1'}`}>
 
       {/* Selectable area */}
       <div className={`flex ${vertical ? 'flex-col' : 'flex-row'} flex-1 items-stretch gap-2`}>
@@ -128,9 +128,9 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
         <button
           onClick={() => setSelectedAction('all_in')}
           disabled={isActionProcessing || isPlayerAllIn || playerChipCount === 0}
-          className={`${vertical ? 'flex-1 flex items-center justify-center' : 'flex-1 h-full'} rounded-md text-sm font-medium transition-all disabled:opacity-40 ring-1 ${
+          className={`nm-select-btn ${vertical ? 'flex-1 flex items-center justify-center' : 'flex-1 h-full'} rounded-md text-sm font-medium transition-all disabled:opacity-40 ring-1 ${
             isAllInSelected
-              ? 'bg-white/15 ring-white/30 text-yellow-400'
+              ? 'nm-selected nm-selected-allin bg-white/15 ring-white/30 text-yellow-400'
               : 'bg-white/5 ring-white/10 text-white/55 hover:text-white/80 hover:bg-white/10'
           }`}
         >
@@ -139,8 +139,8 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
 
         {/* Bet control */}
         <div
-          className={`flex ${vertical ? 'flex-col flex-1 w-full items-center justify-center' : 'flex-1 h-full items-center'} rounded-md ring-1 transition-all ${
-            isBetSelected ? 'bg-white/15 ring-white/30' : 'bg-white/5 ring-white/10'
+          className={`nm-bet-control flex ${vertical ? 'flex-col flex-1 w-full items-center justify-center' : 'flex-1 h-full items-center'} rounded-md ring-1 transition-all ${
+            isBetSelected ? 'nm-selected bg-white/15 ring-white/30' : 'bg-white/5 ring-white/10'
           }`}
         >
           <button
@@ -176,9 +176,9 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
         <button
           onClick={() => setSelectedAction('fold')}
           disabled={isActionProcessing}
-          className={`${vertical ? 'flex-1 flex items-center justify-center' : 'flex-1 h-full'} rounded-md text-sm font-medium transition-all disabled:opacity-40 ring-1 ${
+          className={`nm-select-btn ${vertical ? 'flex-1 flex items-center justify-center' : 'flex-1 h-full'} rounded-md text-sm font-medium transition-all disabled:opacity-40 ring-1 ${
             isFoldSelected
-              ? 'bg-white/15 ring-white/30 text-red-400'
+              ? 'nm-selected nm-selected-fold bg-white/15 ring-white/30 text-red-400'
               : 'bg-white/5 ring-white/10 text-white/55 hover:text-white/80 hover:bg-white/10'
           }`}
         >
@@ -190,10 +190,10 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
       <button
         onClick={handleGo}
         disabled={isActionProcessing}
-        className={`${vertical ? 'w-full py-4 shrink-0' : 'px-5 h-full'} rounded-md text-sm font-semibold transition-colors disabled:opacity-50 ${
+        className={`nm-go-btn ${vertical ? 'w-full py-4 shrink-0' : 'px-5 h-full'} rounded-md text-sm font-semibold transition-colors disabled:opacity-50 ${
           isFoldSelected
-            ? 'bg-red-600 hover:bg-red-700 text-white'
-            : 'bg-blue-600 hover:bg-blue-700 text-white'
+            ? 'nm-go-fold bg-red-600 hover:bg-red-700 text-white'
+            : 'nm-go-bet bg-blue-600 hover:bg-blue-700 text-white'
         }`}
       >
         Go

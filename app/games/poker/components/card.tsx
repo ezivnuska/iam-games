@@ -27,7 +27,7 @@ export default function Card({ card, size = 'md', hidden = false }: CardProps) {
     return (
         <div
             className={clsx(
-                'flex px-1 bg-white rounded-lg border-1',
+                'poker-card flex px-1 bg-white rounded-lg border-1',
                 cardSizeClasses[size],
             )}
         >

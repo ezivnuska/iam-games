@@ -49,3 +49,130 @@ input[type='number']::-webkit-outer-spin-button {
 input[type='number'] {
     -moz-appearance: textfield;
 }
+
+/* ═══════════════════════════════════════════════════
+   DARK NEUMORPHIC POKER THEME
+   Activated by: [data-poker-theme="neumorph"]
+   ═══════════════════════════════════════════════════ */
+
+[data-poker-theme="neumorph"] {
+  --nm-bg:       #1a1b2e;
+  --nm-dark:     #111120;
+  --nm-light:    #252641;
+  --nm-text:     #c8cae0;
+  --nm-muted:    #666880;
+  --nm-blue:     #5b8cff;
+  --nm-red:      #e06060;
+  --nm-gold:     #f0bc50;
+  --nm-raise:    6px 6px 14px var(--nm-dark), -4px -4px 10px var(--nm-light);
+  --nm-raise-sm: 3px 3px 8px var(--nm-dark),  -2px -2px 5px var(--nm-light);
+  --nm-press:    inset 4px 4px 9px var(--nm-dark), inset -2px -2px 6px var(--nm-light);
+  --nm-flat:     2px 2px 5px var(--nm-dark),   -1px -1px 3px var(--nm-light);
+}
+
+/* Table backgrounds */
+[data-poker-theme="neumorph"] .bg-green-900 {
+  background-color: var(--nm-bg) !important;
+}
+
+/* Player rows — raised */
+[data-poker-theme="neumorph"] .poker-player-row {
+  background-color: var(--nm-bg) !important;
+  box-shadow: var(--nm-raise) !important;
+}
+
+/* Active player — pressed in with blue edge glow */
+[data-poker-theme="neumorph"] .poker-player-row.nm-active {
+  background-color: var(--nm-bg) !important;
+  box-shadow: var(--nm-press), 0 0 18px rgba(91, 140, 255, 0.18) !important;
+}
+
+/* Blind posting — subtle blue outer glow */
+[data-poker-theme="neumorph"] .poker-player-row.nm-blind {
+  box-shadow: var(--nm-raise), 0 0 12px rgba(91, 140, 255, 0.14) !important;
+}
+
+/* Winner — gold outer glow */
+[data-poker-theme="neumorph"] .poker-player-row.nm-winner {
+  box-shadow: var(--nm-raise), 0 0 22px rgba(240, 188, 80, 0.4) !important;
+}
+
+/* Player row text */
+[data-poker-theme="neumorph"] .poker-player-row .text-white  { color: var(--nm-text)  !important; }
+[data-poker-theme="neumorph"] .poker-player-row .text-gray-400 { color: var(--nm-muted) !important; }
+[data-poker-theme="neumorph"] .poker-player-row .bg-yellow-500 { background-color: var(--nm-gold) !important; color: var(--nm-bg) !important; }
+[data-poker-theme="neumorph"] .poker-player-row .bg-yellow-400 { background-color: var(--nm-gold) !important; }
+[data-poker-theme="neumorph"] .poker-player-row .bg-red-500   { background-color: var(--nm-red)  !important; }
+
+/* Playing cards */
+[data-poker-theme="neumorph"] .poker-card {
+  background-color: #e8eaf6 !important;
+  box-shadow: var(--nm-flat) !important;
+  border-color: transparent !important;
+}
+
+/* Player controls — selection buttons (All-In, Fold) */
+[data-poker-theme="neumorph"] .poker-controls .nm-select-btn {
+  background-color: var(--nm-bg) !important;
+  box-shadow: var(--nm-raise-sm) !important;
+  color: var(--nm-muted) !important;
+  border: none !important;
+}
+[data-poker-theme="neumorph"] .poker-controls .nm-select-btn.nm-selected {
+  box-shadow: var(--nm-press) !important;
+}
+[data-poker-theme="neumorph"] .poker-controls .nm-select-btn.nm-selected-allin { color: var(--nm-gold) !important; }
+[data-poker-theme="neumorph"] .poker-controls .nm-select-btn.nm-selected-fold  { color: var(--nm-red)  !important; }
+
+/* Player controls — bet control container */
+[data-poker-theme="neumorph"] .poker-controls .nm-bet-control {
+  background-color: var(--nm-bg) !important;
+  box-shadow: var(--nm-raise-sm) !important;
+  border: none !important;
+}
+[data-poker-theme="neumorph"] .poker-controls .nm-bet-control.nm-selected   { box-shadow: var(--nm-press) !important; }
+[data-poker-theme="neumorph"] .poker-controls .nm-bet-control .text-blue-300 { color: var(--nm-blue)  !important; }
+[data-poker-theme="neumorph"] .poker-controls .nm-bet-control .text-white\/55,
+[data-poker-theme="neumorph"] .poker-controls .nm-bet-control .text-white\/70 { color: var(--nm-muted) !important; }
+
+/* Player controls — Go button */
+[data-poker-theme="neumorph"] .poker-controls .nm-go-btn { border: none !important; }
+[data-poker-theme="neumorph"] .poker-controls .nm-go-btn.nm-go-bet {
+  background-color: var(--nm-blue) !important;
+  box-shadow: var(--nm-raise-sm), 0 0 14px rgba(91, 140, 255, 0.3) !important;
+}
+[data-poker-theme="neumorph"] .poker-controls .nm-go-btn.nm-go-fold {
+  background-color: var(--nm-red) !important;
+  box-shadow: var(--nm-raise-sm), 0 0 12px rgba(224, 96, 96, 0.3) !important;
+}
+
+/* Join button */
+[data-poker-theme="neumorph"] .poker-join-btn {
+  background-color: var(--nm-bg) !important;
+  color: var(--nm-blue) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--nm-raise) !important;
+}
+
+/* Center display text & leave link */
+[data-poker-theme="neumorph"] .nm-center-text { color: var(--nm-text)  !important; }
+[data-poker-theme="neumorph"] .nm-leave-btn   { color: var(--nm-muted) !important; }
+[data-poker-theme="neumorph"] .nm-leave-btn:hover { color: var(--nm-text) !important; }
+
+/* Countdown bar */
+[data-poker-theme="neumorph"] .nm-bar-bg   { background-color: var(--nm-light) !important; }
+[data-poker-theme="neumorph"] .nm-bar-fill { background-color: var(--nm-blue)  !important; }
+
+/* Pot display */
+[data-poker-theme="neumorph"] #pot .text-white  { color: var(--nm-text)  !important; }
+[data-poker-theme="neumorph"] #pot .text-gray-300,
+[data-poker-theme="neumorph"] #pot .text-gray-400 { color: var(--nm-muted) !important; }
+[data-poker-theme="neumorph"] #pot .nm-pot-border { border-color: rgba(91, 140, 255, 0.2) !important; box-shadow: var(--nm-flat) !important; }
+[data-poker-theme="neumorph"] #pot .border-gray-600 { border-color: var(--nm-light) !important; }
+
+/* Stage pill */
+[data-poker-theme="neumorph"] .nm-stage-pill {
+  background-color: var(--nm-bg) !important;
+  box-shadow: var(--nm-flat) !important;
+  color: var(--nm-muted) !important;
+}

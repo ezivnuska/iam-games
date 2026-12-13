@@ -17,7 +17,7 @@ export default function StagePill({ stage }: StagePillProps) {
   if (!label) return null;
 
   return (
-    <div className='absolute top-2 left-2 px-3 py-1 rounded-full bg-black/50 text-white text-xs font-semibold select-none'>
+    <div className='nm-stage-pill absolute top-2 left-2 px-3 py-1 rounded-full bg-black/50 text-white text-xs font-semibold select-none'>
       {label}
     </div>
   );

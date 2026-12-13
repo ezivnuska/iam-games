@@ -97,15 +97,15 @@ export default function GameCenterDisplay({
       }`}
     >
       {displayedMessage && (
-        <span className='text-white text-lg font-semibold text-center px-4'>
+        <span className='nm-center-text text-white text-lg font-semibold text-center px-4'>
           {displayedMessage}
         </span>
       )}
 
       {displayedCountdownDuration && (
-        <div className='w-32 h-1 rounded-full bg-white/15 overflow-hidden'>
+        <div className='nm-bar-bg w-32 h-1 rounded-full bg-white/15 overflow-hidden'>
           <div
-            className='h-full bg-white/60 rounded-full'
+            className='nm-bar-fill h-full bg-white/60 rounded-full'
             style={{ width: `${barPercent}%` }}
           />
         </div>
@@ -122,7 +122,7 @@ export default function GameCenterDisplay({
       {displayedCanJoin && (
         <button
           onClick={onJoin}
-          className='px-8 py-3 rounded-full bg-white hover:bg-white/90 text-green-900 text-base font-semibold tracking-wide transition-colors shadow-lg'
+          className='poker-join-btn px-8 py-3 rounded-full bg-white hover:bg-white/90 text-green-900 text-base font-semibold tracking-wide transition-colors shadow-lg'
         >
           Join game
         </button>
@@ -131,7 +131,7 @@ export default function GameCenterDisplay({
       {onLeave && (
         <button
           onClick={onLeave}
-          className='text-sm text-white/70 hover:text-white transition-colors px-2 py-1'
+          className='nm-leave-btn text-sm text-white/70 hover:text-white transition-colors px-2 py-1'
         >
           Leave
         </button>

@@ -5,6 +5,7 @@
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { PageContent } from '@iam/ui';
+import { SwatchIcon } from '@heroicons/react/24/outline';
 import { useSetTitle, useSetScreenLayout, useSetHeaderExtra } from '@/app/lib/providers/title-provider';
 import WatcherCount from './watcher-count';
 import { usePlayers, useGameState, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
@@ -103,6 +104,19 @@ export default function PokerTable() {
   const [watcherCount, setWatcherCount] = useState(0);
   const [watcherList, setWatcherList] = useState<Array<{ userId: string; username: string }>>([]);
 
+  const [theme, setTheme] = useState<'default' | 'neumorph'>('default');
+  useEffect(() => {
+    const stored = localStorage.getItem('poker-theme');
+    if (stored === 'neumorph') setTheme('neumorph');
+  }, []);
+  const handleThemeToggle = useCallback(() => {
+    setTheme(t => {
+      const next = t === 'default' ? 'neumorph' : 'default';
+      localStorage.setItem('poker-theme', next);
+      return next;
+    });
+  }, []);
+
   // Server handles fold-then-remove atomically for mid-game leaves
   const handleLeave = useCallback(() => {
     leaveGame();
@@ -177,17 +191,26 @@ export default function PokerTable() {
     () => watcherList.filter(w => !seatedIds.has(w.userId) && w.userId !== user?.id),
     [watcherList, seatedIds, user?.id]
   );
-  const watcherCountNode = useMemo(
+  const headerExtraNode = useMemo(
     () => (
-      <WatcherCount
-        count={displayedWatchers.length}
-        isWatching={!userGameInfo.isUserInGame}
-        watchers={displayedWatchers}
-      />
+      <div className='flex items-center gap-1'>
+        <button
+          onClick={handleThemeToggle}
+          className='w-8 h-8 flex items-center justify-center rounded-md transition-opacity opacity-50 hover:opacity-100'
+          title={theme === 'neumorph' ? 'Default theme' : 'Neumorphic theme'}
+        >
+          <SwatchIcon className={`w-5 h-5 ${theme === 'neumorph' ? 'text-blue-400' : ''}`} />
+        </button>
+        <WatcherCount
+          count={displayedWatchers.length}
+          isWatching={!userGameInfo.isUserInGame}
+          watchers={displayedWatchers}
+        />
+      </div>
     ),
-    [displayedWatchers, userGameInfo.isUserInGame]
+    [displayedWatchers, userGameInfo.isUserInGame, handleThemeToggle, theme]
   );
-  useSetHeaderExtra(watcherCountNode);
+  useSetHeaderExtra(headerExtraNode);
 
   const showPlayerControls = locked && canPlayerAct && !actionTriggered && !winner && stage < GameStage.Showdown;
   const handleActionTaken = () => setActionTriggered(true);
@@ -227,6 +250,7 @@ export default function PokerTable() {
         canJoin={canJoin}
         onJoin={handleJoinClick}
         onLeave={userGameInfo.isUserInGame ? handleLeave : undefined}
+        theme={theme}
       />
       {showGuestModal && typeof document !== 'undefined' && createPortal(
         <GuestUsernameModal

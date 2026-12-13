@@ -47,13 +47,13 @@ export default function PlayerRow({
 
     return (
         <div className={clsx(
-            'relative flex items-center gap-3 px-3 py-2 h-[76px] overflow-hidden rounded-lg transition-all duration-300',
+            'poker-player-row relative flex items-center gap-3 px-3 py-2 h-[76px] overflow-hidden rounded-lg transition-all duration-300',
             {
                 'opacity-50': player.isAway || player.folded || isPendingLeave,
-                'bg-black/30 shadow-[0_0_16px_rgba(74,222,128,0.65)] ring-1 ring-green-400': isActive && !isWinner,
-                'bg-green-900 ring-1 ring-blue-300': !isActive && !isWinner && !!isBlindPosting,
+                'nm-active bg-black/30 shadow-[0_0_16px_rgba(74,222,128,0.65)] ring-1 ring-green-400': isActive && !isWinner,
+                'nm-blind bg-green-900 ring-1 ring-blue-300': !isActive && !isWinner && !!isBlindPosting,
                 'bg-green-900 ring-1 ring-white/15': !isActive && !isWinner && !isBlindPosting,
-                'ring-2 ring-yellow-400': isWinner,
+                'nm-winner ring-2 ring-yellow-400': isWinner,
             }
         )}>
 

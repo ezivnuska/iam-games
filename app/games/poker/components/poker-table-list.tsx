@@ -36,6 +36,7 @@ interface PokerTableListProps {
     canJoin: boolean;
     onJoin: () => void;
     onLeave?: () => void;
+    theme?: 'default' | 'neumorph';
 }
 
 export default function PokerTableList({
@@ -46,6 +47,7 @@ export default function PokerTableList({
     canJoin,
     onJoin,
     onLeave,
+    theme,
 }: PokerTableListProps) {
     const { players } = usePlayers();
     const { stage, locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards } = useGameState();
@@ -129,7 +131,10 @@ export default function PokerTableList({
     });
 
     return (
-        <div className={`relative flex flex-1 min-h-0 bg-green-900 ${isLandscape ? 'flex-row' : 'flex-col'}`}>
+        <div
+            data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
+            className={`relative flex flex-1 min-h-0 bg-green-900 ${isLandscape ? 'flex-row' : 'flex-col'}`}
+        >
             {/* Player list — only rendered when there are visible players */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
                 <div className='flex flex-col flex-none overflow-y-auto overflow-x-hidden m-2 rounded-lg gap-2 p-0.5'>
