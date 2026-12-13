@@ -147,12 +147,17 @@ async function executeScheduledAction(gameId: string) {
       const selectedAction = player?.isAway ? 'fold' : (game.actionTimer.selectedAction || defaultAction);
       const selectedBetAmount = game.actionTimer.selectedBetAmount;
 
-      // CRITICAL: Clear timer BEFORE executing to prevent duplicate execution
-      // (both server setTimeout and client fallback might trigger)
       const actionToExecute = selectedAction;
 
-      // Use atomic update to clear timer (avoid version conflicts)
-      await PokerGame.findByIdAndUpdate(gameId, { $unset: { actionTimer: "" } });
+      // Atomically claim this timer execution: clear the timer only if it still matches
+      // the currentActionIndex we read above. If a manual action already cleared or
+      // replaced the timer, findOneAndUpdate returns null and we bail out.
+      const claimed = await PokerGame.findOneAndUpdate(
+        { _id: gameId, 'actionTimer.currentActionIndex': currentActionIndex },
+        { $unset: { actionTimer: '' } },
+        { new: false }
+      );
+      if (!claimed) return;
 
       // Calculate bet amount based on selected action
       let betAmount: number;

@@ -26,7 +26,8 @@ async function checkForOrphanedGames(): Promise<void> {
                     // Locked games stale > 5 min
                     { locked: true, lockedAt: { $lt: staleCutoff } },
                     // Locked games with stuck action timer (lost on restart) > 3 min
-                    { locked: true, 'actionTimer.startTime': { $lt: stuckTimerCutoff } },
+                    // Exclude paused timers — they are intentionally not firing
+                    { locked: true, 'actionTimer.startTime': { $lt: stuckTimerCutoff }, 'actionTimer.isPaused': { $ne: true } },
                     // Unlocked games with winner still set (safety reset timer was lost on restart)
                     { locked: false, 'winner.winnerId': { $exists: true } },
                 ],
@@ -39,7 +40,7 @@ async function checkForOrphanedGames(): Promise<void> {
             const humans = players.filter(p => !p.isAI);
 
             const isStale = game.locked && game.lockedAt && game.lockedAt < staleCutoff;
-            const hasStuckTimer = game.locked && game.actionTimer?.startTime && game.actionTimer.startTime < stuckTimerCutoff;
+            const hasStuckTimer = game.locked && game.actionTimer?.startTime && game.actionTimer.startTime < stuckTimerCutoff && !game.actionTimer.isPaused;
             const hasStaleWinner = !game.locked && (game.winner as { winnerId?: string } | undefined)?.winnerId;
 
             const noHumans = humans.length === 0;

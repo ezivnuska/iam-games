@@ -23,6 +23,11 @@ import {
 import { StepType, RequirementType } from './step-definitions';
 import { PokerGame } from '../../models/poker-game';
 
+// Prevents two concurrent tryAdvanceStep calls from both advancing the same step.
+// Keyed by gameId → the stepId being advanced FROM so re-entrant calls for the
+// NEXT step (a different stepId) are still allowed through.
+const advanceInProgress = new Map<string, string>();
+
 /**
  * Start the step-based game flow
  * Called when game locks and begins
@@ -85,29 +90,39 @@ export async function executeCurrentStep(gameId: string): Promise<void> {
  * Called after current step's requirements are met
  */
 async function tryAdvanceStep(gameId: string): Promise<void> {
-  // Check if requirements are met
-  const requirementsMet = await areRequirementsMet(gameId);
-  if (!requirementsMet) {
-    return;
-  }
+  // Read the step we're advancing FROM so the guard is specific to this step.
+  // Re-entrant calls for a DIFFERENT stepId (the next step) are allowed through.
+  const game = await PokerGame.findById(gameId);
+  if (!game?.currentStep) return;
+  const fromStepId = game.currentStep.stepId;
 
-  // Check for early completion (all fold except one)
-  const earlyCompletion = await checkEarlyCompletion(gameId);
-  if (earlyCompletion) {
-    await skipToWinner(gameId);
+  if (advanceInProgress.get(gameId) === fromStepId) return;
+  advanceInProgress.set(gameId, fromStepId);
+
+  try {
+    // Check if requirements are met
+    const requirementsMet = await areRequirementsMet(gameId);
+    if (!requirementsMet) return;
+
+    // Check for early completion (all fold except one)
+    const earlyCompletion = await checkEarlyCompletion(gameId);
+    if (earlyCompletion) {
+      await skipToWinner(gameId);
+      await executeCurrentStep(gameId);
+      return;
+    }
+
+    // Advance to next step
+    const { advanced } = await advanceToNextStep(gameId);
+    if (!advanced) return;
+
+    // Execute the next step
     await executeCurrentStep(gameId);
-    return;
+  } finally {
+    if (advanceInProgress.get(gameId) === fromStepId) {
+      advanceInProgress.delete(gameId);
+    }
   }
-
-  // Advance to next step
-  const { advanced, nextStep } = await advanceToNextStep(gameId);
-
-  if (!advanced) {
-    return;
-  }
-
-  // Execute the next step
-  await executeCurrentStep(gameId);
 }
 
 /**
