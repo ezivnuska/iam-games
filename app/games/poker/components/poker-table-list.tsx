@@ -110,9 +110,11 @@ export default function PokerTableList({
         return { type: 'player' as const, slotIndex: i, player };
     });
 
+    const hasHumanPlayers = players.some(p => !p.isAI);
+
     const renderSlots = () => slots.map(slot => {
         if (slot.type === 'empty') return null;
-        if (slot.player.isAI && !locked) return null;
+        if (slot.player.isAI && !locked && !hasHumanPlayers) return null;
         const isCurrentUser = user?.id === slot.player.id;
         return (
             <PlayerRow
@@ -131,7 +133,7 @@ export default function PokerTableList({
     return (
         <div className={`relative flex flex-1 min-h-0 bg-green-900 ${isLandscape ? 'flex-row' : 'flex-col'}`}>
             {/* Player list — only rendered when there are visible players */}
-            {players.some(p => !(p.isAI && !locked)) && (
+            {(hasHumanPlayers || locked) && players.length > 0 && (
                 <div className='flex flex-col flex-none overflow-y-auto overflow-x-hidden m-2 rounded-lg gap-2 p-0.5'>
                     {renderSlots()}
                 </div>

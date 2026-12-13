@@ -313,6 +313,12 @@ export async function queueWaitingForHumansNotification(gameId: string): Promise
     if (humanCount === 1) {
       const { addAIPlayerToGame } = await import('../ai/ai-player-manager');
       await addAIPlayerToGame(gameId);
+      // Push state update so clients see the AI row immediately
+      const { PokerGame: PG } = await import('../../models/poker-game');
+      const updatedGame = await PG.findById(gameId);
+      if (updatedGame) await PokerSocketEmitter.emitStateUpdate(updatedGame);
+      // Brief pause so the user registers the AI joined before the countdown starts
+      await new Promise(resolve => setTimeout(resolve, 1000));
     }
     await resetGameStartingNotification(gameId, POKER_GAME_CONFIG.GAME_STARTING_POST_AI_SECONDS);
   }, POKER_GAME_CONFIG.WAITING_FOR_HUMANS_DELAY_MS);
