@@ -72,6 +72,11 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
   // playerBets is reset each stage, so we need to reconstruct total bets from game.pot
   const cumulativePlayerBets = new Array(game.players.length).fill(0);
 
+  // Orphaned bets come from players who were removed from game.players mid-hand
+  // (e.g. a player left the game). Their chips are still in game.pot and must
+  // go to the winner — just not through the side-pot calculation.
+  let orphanedBetTotal = 0;
+
   game.pot.forEach((bet: Bet) => {
     // Prefer ID match (populated since CONS-2 fix); fall back to username for
     // bets recorded before the fix was deployed.
@@ -80,6 +85,8 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
       : game.players.findIndex((p: Player) => p.username === bet.player);
     if (playerIndex !== -1) {
       cumulativePlayerBets[playerIndex] += bet.chipCount;
+    } else {
+      orphanedBetTotal += bet.chipCount;
     }
   });
 
@@ -93,9 +100,14 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
   game.markModified('players'); // Mark players as modified since we'll update chipCount
 
 
-  // If no side pots, fall back to legacy pot distribution
+  // If no side pots, fall back to legacy pot distribution.
+  // This is expected when all bets were from players who have since left the game.
   if (sidePots.length === 0) {
-    console.warn('[AwardPot] calculateSidePots returned empty — falling back to legacy distribution');
+    const knownBetTotal = cumulativePlayerBets.reduce((s: number, v: number) => s + v, 0);
+    if (knownBetTotal > 0) {
+      // Known-player bets exist but calculateSidePots returned empty — unexpected
+      console.warn('[AwardPot] calculateSidePots returned empty — falling back to legacy distribution');
+    }
     const potTotal = game.pot.reduce((sum: number, bet: Bet) => sum + bet.chipCount, 0);
 
     if (winnerInfo.isTie && winnerInfo.tiedPlayers) {
@@ -121,6 +133,13 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
       if (winner) {
         winner.chipCount += potTotal;
       }
+    }
+
+    // Chip conservation check for legacy path
+    const totalChipsAfterLegacy = game.players.reduce((sum, p) => sum + p.chipCount, 0);
+    const expectedTotalLegacy = totalChipsBefore + potTotal;
+    if (totalChipsAfterLegacy !== expectedTotalLegacy) {
+      console.error(`[AwardPot] ❌ CHIP MISMATCH (legacy)! Expected=${expectedTotalLegacy}, Got=${totalChipsAfterLegacy}`);
     }
     return;
   }
@@ -193,6 +212,21 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
   // Update winner info with pot winnings breakdown
   if (potWinnings.length > 0) {
     winnerInfo.potWinnings = potWinnings;
+  }
+
+  // Award any orphaned chips (bets from players who left mid-hand) to the winner
+  if (orphanedBetTotal > 0) {
+    if (winnerInfo.isTie && winnerInfo.tiedPlayers) {
+      const each = Math.floor(orphanedBetTotal / winnerInfo.tiedPlayers.length);
+      const rem = orphanedBetTotal % winnerInfo.tiedPlayers.length;
+      winnerInfo.tiedPlayers.forEach((username: string, i: number) => {
+        const p = findPlayerByUsername(game.players, username);
+        if (p) p.chipCount += each + (i === 0 ? rem : 0);
+      });
+    } else {
+      const winner = game.players.find((p: Player) => p.id === winnerInfo.winnerId);
+      if (winner) winner.chipCount += orphanedBetTotal;
+    }
   }
 
   // CHIP CONSERVATION CHECK: Verify total chips after awarding pot

@@ -444,13 +444,20 @@ export class StageManager {
 
     const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
 
-    // Ensure we have all 5 communal cards for Showdown
-    ensureCommunalCardsComplete(game.deck, game.communalCards, 5);
-    game.markModified('deck');
-    game.markModified('communalCards');
-
     // Determine winner from active players only (exclude folded players)
     const activePlayers = getActivePlayers(game.players);
+
+    // Ensure we have all 5 communal cards for Showdown.
+    // When only one player remains (others left/folded), communal cards are irrelevant
+    // but determineWinner still needs them, so fill silently.
+    if (game.communalCards.length < 5) {
+      if (activePlayers.length > 1) {
+        console.error(`[Dealer] Missing communal cards at showdown: ${game.communalCards.length} / 5 — dealing ${5 - game.communalCards.length} more`);
+      }
+      ensureCommunalCardsComplete(game.deck, game.communalCards, 5);
+      game.markModified('deck');
+      game.markModified('communalCards');
+    }
 
     const winnerInfo = determineWinner(
       activePlayers.map((p: Player) => ({
