@@ -102,7 +102,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
         if (user?.id) {
             const registrationData = user.isGuest && user.username
                 ? { userId: user.id, username: user.username }
-                : { userId: user.id, token }
+                : { userId: user.id, token, username: user.username }
 
             socket.emit('register', registrationData)
         }
