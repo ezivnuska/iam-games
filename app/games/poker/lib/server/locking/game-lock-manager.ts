@@ -4,7 +4,7 @@ import { PokerGame } from '@/app/games/poker/lib/models/poker-game';
 import { initializeBets } from '@/app/games/poker/lib/utils/betting-helpers';
 import { withRetry } from '@/app/lib/utils/retry';
 import { POKER_RETRY_CONFIG } from '@/app/games/poker/lib/config/poker-constants';
-import { acquireGameLock, releaseGameLock } from './game-lock-utils';
+import { acquireGameLock } from './game-lock-utils';
 import { logGameStartedAction } from '@/app/games/poker/lib/utils/action-history-helpers';
 
 // Store timeout references for cancellation
@@ -153,8 +153,8 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
         const { startStepFlow } = await import('../flow/step-orchestrator');
         await startStepFlow(gameId);
       } catch (error) {
-        // Release lock on error
-        await releaseGameLock(gameId);
+        // Release lock on error — also clear `locked` in case startStepFlow threw after it was persisted
+        await PokerGame.findByIdAndUpdate(gameId, { locked: false, processing: false });
         throw error;
       }
     }, POKER_RETRY_CONFIG);

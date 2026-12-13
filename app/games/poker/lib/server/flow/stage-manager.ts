@@ -16,6 +16,8 @@ import type { ValidationResult } from '../../definitions/validation';
 
 // Cancellable safety-reset timers keyed by gameId
 const pendingResetTimers = new Map<string, NodeJS.Timeout>();
+// Guard against concurrent resetGameForNextRound calls (client signal + safety timer)
+const resetInProgress = new Set<string>();
 
 /**
  * StageManager - Single source of truth for stage lifecycle
@@ -548,9 +550,12 @@ export class StageManager {
    * All cleanup and reset logic lives here
    */
   static async resetGameForNextRound(game: PokerGameDocument): Promise<void> {
-
-    // Cancel the safety reset timer — client signal arrived first
     const gameId = String(game._id);
+    if (resetInProgress.has(gameId)) return;
+    resetInProgress.add(gameId);
+
+    try {
+    // Cancel the safety reset timer — client signal arrived first
     const pendingTimer = pendingResetTimers.get(gameId);
     if (pendingTimer) {
       clearTimeout(pendingTimer);
@@ -828,9 +833,11 @@ export class StageManager {
 
       // Queue game starting notification through notification system
       // This ensures proper cancellation and sequencing if players join/leave during countdown
-      const gameId = String(gameToReset._id);
       const { queueGameStartingNotification } = await import('../notifications/notification-queue-manager');
       await queueGameStartingNotification(gameId);
+    }
+    } finally {
+      resetInProgress.delete(gameId);
     }
   }
 }

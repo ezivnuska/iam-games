@@ -304,10 +304,21 @@ export async function handlePlayerLeave(
     // If game was reset (< 2 players remain), send full state update to sync hands, cards, etc.
     if (gameState.players.length < 2) {
       await PokerSocketEmitter.emitStateUpdate(gameState);
-    } else {
-      // If 2+ players remain, reset the game starting timer
+    } else if (!gameState.locked) {
+      // Unlocked: reset the game starting timer (don't do this mid-hand)
       const { resetGameStartingOnPlayerLeave } = await import('../notifications/notification-queue-manager');
       await resetGameStartingOnPlayerLeave(gameId);
+    } else {
+      // Locked (mid-hand): check if the departure leaves only one unfolded player
+      const { checkEarlyCompletion } = await import('../flow/step-manager');
+      const { onBettingCycleComplete } = await import('../flow/step-orchestrator');
+      const shouldEnd = await checkEarlyCompletion(gameId);
+      if (shouldEnd) {
+        await clearActionTimer(gameId);
+        await onBettingCycleComplete(gameId);
+      } else {
+        await PokerSocketEmitter.emitStateUpdate(gameState);
+      }
     }
 
     return { success: true, gameState: serializedState };
