@@ -3,7 +3,6 @@
 import clsx from 'clsx';
 import { UserAvatar } from '@iam/ui';
 import { useGameState } from '@/app/games/poker/lib/providers/poker-provider';
-import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
 import type { Player } from '@/app/games/poker/lib/definitions/poker';
 
 interface PlayerRowProps {
@@ -27,11 +26,10 @@ export default function PlayerRow({
     isBlindPosting,
     vertical,
 }: PlayerRowProps) {
-    const { winner, locked, actionTimer } = useGameState();
+    const { winner, locked } = useGameState();
     const isCurrentPlayer = index === currentPlayerIndex;
     const isWinner = player.id === winner?.winnerId;
     const isActive = isCurrentPlayer && !player.folded;
-    const timerPercentage = useActionTimerPercentage(actionTimer ?? undefined, player.id);
 
     const stateClasses = {
         'opacity-50': player.isAway || player.folded || isPendingLeave,
@@ -66,12 +64,6 @@ export default function PlayerRow({
                     )}
                 </div>
 
-                {timerPercentage > 0 && (
-                    <div
-                        className='absolute bottom-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
-                        style={{ width: `${timerPercentage}%` }}
-                    />
-                )}
             </div>
         );
     }
@@ -99,12 +91,6 @@ export default function PlayerRow({
                 </div>
             </div>
 
-            {timerPercentage > 0 && (
-                <div
-                    className='absolute bottom-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
-                    style={{ width: `${timerPercentage}%` }}
-                />
-            )}
         </div>
     );
 }

@@ -15,6 +15,7 @@ import StagePill from './stage-pill';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
+import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
 
 const ACTION_LABELS: Partial<Record<string, string>> = {
   player_bet: 'Bet',
@@ -59,7 +60,7 @@ export default function PokerTableList({
     theme,
 }: PokerTableListProps) {
     const { players } = usePlayers();
-    const { stage, locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards } = useGameState();
+    const { stage, locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards, actionTimer } = useGameState();
     const { currentNotification } = useNotifications();
 
     const winnerCards = useMemo(() => {
@@ -73,6 +74,7 @@ export default function PokerTableList({
     const { gameId } = useViewers();
     usePokerEventHandler(gameId);
     const { user } = useUser();
+    const timerPercentage = useActionTimerPercentage(actionTimer ?? undefined, user?.id);
     const { showPlayerNotification, getPlayerNotification } = usePlayerNotifications();
 
     // Bridge: sync action/blind notifications to per-player state
@@ -160,8 +162,16 @@ export default function PokerTableList({
         >
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
-                <div className='flex flex-row flex-none overflow-x-auto overflow-y-hidden m-2 rounded-lg gap-2 p-0.5'>
-                    {renderSlots(true)}
+                <div className='relative flex-none m-2'>
+                    <div className='flex flex-row overflow-x-auto overflow-y-hidden rounded-lg gap-2 p-0.5'>
+                        {renderSlots(true)}
+                    </div>
+                    {timerPercentage > 0 && (
+                        <div
+                            className='absolute bottom-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
+                            style={{ width: `${timerPercentage}%` }}
+                        />
+                    )}
                 </div>
             )}
 
@@ -179,8 +189,8 @@ export default function PokerTableList({
                 )}
                 <StagePill stage={stage} />
                 <Pot />
-                {/* Top strip: controls */}
-                <div className='relative w-full flex items-center justify-center shrink-0 rounded-lg'>
+                {/* Controls strip */}
+                <div className='w-full flex items-center justify-center shrink-0'>
                     {!canJoin && (
                         <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
                     )}
