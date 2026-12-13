@@ -333,6 +333,15 @@ export async function handlePlayerLeave(
       }
     }
 
+    // Between rounds: if only one human player remains after this departure,
+    // there is no opponent — auto-remove them so the lobby is empty.
+    if (!gameState.locked) {
+      const remainingHumans = (gameState.players as Player[]).filter((p: Player) => !p.isAI);
+      if (remainingHumans.length === 1) {
+        await handlePlayerLeave(gameId, remainingHumans[0].id);
+      }
+    }
+
     return { success: true, gameState: serializedState };
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : 'Failed to leave game';
