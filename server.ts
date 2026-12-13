@@ -293,5 +293,7 @@ app.prepare().then(() => {
             console.log(`> Socket.IO running on /games/api/socket/io`)
             const { startAiOnlyWatchdog } = await import('./app/games/poker/lib/server/game/ai-only-watchdog')
             startAiOnlyWatchdog()
+            const { restoreActiveTimers } = await import('./app/games/poker/lib/server/timers/poker-timer-controller')
+            await restoreActiveTimers()
         })
 })
