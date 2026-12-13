@@ -3,7 +3,6 @@
 import clsx from 'clsx';
 import { UserAvatar } from '@iam/ui';
 import { useGameState } from '@/app/games/poker/lib/providers/poker-provider';
-import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
 import type { Player } from '@/app/games/poker/lib/definitions/poker';
 
@@ -18,15 +17,6 @@ interface PlayerRowProps {
     vertical?: boolean;
 }
 
-const ACTION_BADGE: Record<string, string> = {
-    'Bet':     'bg-orange-500/20 text-orange-300',
-    'Raised':  'bg-orange-500/20 text-orange-300',
-    'Called':  'bg-blue-500/20 text-blue-300',
-    'Checked': 'bg-green-500/20 text-green-300',
-    'Folded':  'bg-red-500/20 text-red-400',
-    'All-In':  'bg-red-500/20 text-red-300',
-};
-
 export default function PlayerRow({
     player,
     index,
@@ -38,13 +28,10 @@ export default function PlayerRow({
     vertical,
 }: PlayerRowProps) {
     const { winner, locked, actionTimer } = useGameState();
-    const { getPlayerNotification } = usePlayerNotifications();
     const isCurrentPlayer = index === currentPlayerIndex;
     const isWinner = player.id === winner?.winnerId;
     const isActive = isCurrentPlayer && !player.folded;
     const timerPercentage = useActionTimerPercentage(actionTimer ?? undefined, player.id);
-
-    const actionLabel = getPlayerNotification(player.id)?.message;
 
     const stateClasses = {
         'opacity-50': player.isAway || player.folded || isPendingLeave,
@@ -53,8 +40,6 @@ export default function PlayerRow({
         'bg-green-900 ring-1 ring-white/15': !isActive && !isWinner && !isBlindPosting,
         'nm-winner ring-2 ring-yellow-400': isWinner,
     };
-
-    const showAction = !isCurrentUser && !!actionLabel && !player.isAllIn;
 
     if (vertical) {
         return (
@@ -80,12 +65,6 @@ export default function PlayerRow({
                         <span className='flex items-center justify-center w-3.5 h-3.5 rounded-full bg-yellow-500 text-black text-[9px] font-bold shrink-0'>D</span>
                     )}
                 </div>
-
-                {showAction && (
-                    <span className={`text-[10px] font-medium px-1 py-0.5 rounded ${ACTION_BADGE[actionLabel!] ?? 'bg-white/10 text-white/50'}`}>
-                        {actionLabel}
-                    </span>
-                )}
 
                 {timerPercentage > 0 && (
                     <div
@@ -119,12 +98,6 @@ export default function PlayerRow({
                     )}
                 </div>
             </div>
-
-            {showAction && (
-                <span className={`shrink-0 text-xs font-medium px-1.5 py-0.5 rounded ${ACTION_BADGE[actionLabel!] ?? 'bg-white/10 text-white/50'}`}>
-                    {actionLabel}
-                </span>
-            )}
 
             {timerPercentage > 0 && (
                 <div

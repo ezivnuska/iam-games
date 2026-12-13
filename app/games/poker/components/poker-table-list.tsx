@@ -12,7 +12,6 @@ import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
 import GameCenterDisplay from './game-center-display';
 import StagePill from './stage-pill';
-import { useScreenOrientation } from '@/app/lib/hooks/use-screen-orientation';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
@@ -24,6 +23,15 @@ const ACTION_LABELS: Partial<Record<string, string>> = {
   player_check: 'Checked',
   player_fold: 'Folded',
   player_all_in: 'All-In',
+};
+
+const ACTION_BADGE: Record<string, string> = {
+  'Bet':     'bg-orange-500/20 text-orange-300',
+  'Raised':  'bg-orange-500/20 text-orange-300',
+  'Called':  'bg-blue-500/20 text-blue-300',
+  'Checked': 'bg-green-500/20 text-green-300',
+  'Folded':  'bg-red-500/20 text-red-400',
+  'All-In':  'bg-red-500/20 text-red-300',
 };
 
 const MAX_SLOTS = 5;
@@ -65,7 +73,7 @@ export default function PokerTableList({
     const { gameId } = useViewers();
     usePokerEventHandler(gameId);
     const { user } = useUser();
-    const { showPlayerNotification } = usePlayerNotifications();
+    const { showPlayerNotification, getPlayerNotification } = usePlayerNotifications();
 
     // Bridge: sync action/blind notifications to per-player state
     useEffect(() => {
@@ -81,9 +89,6 @@ export default function PokerTableList({
             }
         }
     }, [currentNotification?.id, showPlayerNotification]);
-
-    const orientation = useScreenOrientation();
-    const isLandscape = orientation === 'landscape';
 
     const isCountingDown = !winner && !locked && (
       currentNotification?.metadata?.notificationType === 'game_starting' ||
@@ -122,18 +127,29 @@ export default function PokerTableList({
         if (slot.type === 'empty') return null;
         if (slot.player.isAI && !locked && !hasHumanPlayers) return null;
         const isCurrentUser = user?.id === slot.player.id;
+        const actionLabel = isCurrentUser || slot.player.isAllIn
+            ? undefined
+            : getPlayerNotification(slot.player.id)?.message;
         return (
-            <PlayerRow
-                key={slot.player.id}
-                player={slot.player}
-                index={slot.slotIndex}
-                currentPlayerIndex={currentPlayerIndex}
-                isCurrentUser={isCurrentUser}
-                isDealer={slot.slotIndex === dealerButtonPosition}
-                isPendingLeave={false}
-                isBlindPosting={blindPostingPlayerId === slot.player.id}
-                vertical={vertical}
-            />
+            <div key={slot.player.id} className='flex flex-col items-center'>
+                <PlayerRow
+                    player={slot.player}
+                    index={slot.slotIndex}
+                    currentPlayerIndex={currentPlayerIndex}
+                    isCurrentUser={isCurrentUser}
+                    isDealer={slot.slotIndex === dealerButtonPosition}
+                    isPendingLeave={false}
+                    isBlindPosting={blindPostingPlayerId === slot.player.id}
+                    vertical={vertical}
+                />
+                <div className='h-5 flex items-center justify-center'>
+                    {actionLabel && (
+                        <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${ACTION_BADGE[actionLabel] ?? 'bg-white/10 text-white/50'}`}>
+                            {actionLabel}
+                        </span>
+                    )}
+                </div>
+            </div>
         );
     });
 
@@ -149,44 +165,35 @@ export default function PokerTableList({
                 </div>
             )}
 
-            {/* Portrait controls — between player-list and game-area */}
-            {!isLandscape && !canJoin && (
-                <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
-            )}
-
-            {/* Inner row: game area + landscape controls */}
-            <div className={`relative flex flex-1 min-h-0 ${isLandscape ? 'flex-row' : 'flex-col'}`}>
-                <div className='relative flex flex-col flex-1 min-h-0 min-w-0'>
-                    <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
-                        {showUserHand && (
-                            <div className='absolute top-2 left-2 z-10'>
-                                <Hand cards={currentUserPlayer!.hand} hidden={false} />
-                            </div>
-                        )}
-                        {showWinnerHand && (
-                            <div className='absolute top-2 right-2 z-10'>
-                                <Hand cards={winnerPlayer!.hand} hidden={false} />
-                            </div>
-                        )}
-                        <StagePill stage={stage} />
-                        <Pot />
-                        {!winner && <CommunalCards />}
-                        <GameCenterDisplay
-                            canJoin={canJoin}
-                            onJoin={onJoin}
-                            message={overlayMessage}
-                            winnerCards={winnerCards}
-                            countdownDuration={countdownDuration}
-                            countdownStart={countdownStart}
-                            onLeave={onLeave}
-                        />
+            {/* Game area */}
+            <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
+                {showUserHand && (
+                    <div className='absolute top-2 left-2 z-10'>
+                        <Hand cards={currentUserPlayer!.hand} hidden={false} />
                     </div>
-                </div>
-
-                {/* Landscape controls — right of game-area */}
-                {isLandscape && (
-                    <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
                 )}
+                {showWinnerHand && (
+                    <div className='absolute top-2 right-2 z-10'>
+                        <Hand cards={winnerPlayer!.hand} hidden={false} />
+                    </div>
+                )}
+                {!canJoin && (
+                    <div className='absolute top-2 left-1/2 -translate-x-1/2 z-20'>
+                        <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+                    </div>
+                )}
+                <StagePill stage={stage} />
+                <Pot />
+                {!winner && <CommunalCards />}
+                <GameCenterDisplay
+                    canJoin={canJoin}
+                    onJoin={onJoin}
+                    message={overlayMessage}
+                    winnerCards={winnerCards}
+                    countdownDuration={countdownDuration}
+                    countdownStart={countdownStart}
+                    onLeave={onLeave}
+                />
             </div>
 
             {showStaleModal && <StaleGameModal onResetTriggered={handleStaleReset} />}
