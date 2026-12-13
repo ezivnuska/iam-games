@@ -255,13 +255,9 @@ export async function handlePlayerLeave(
       return { success: false, gameState: null, error: 'Game not found' };
     }
 
-    // Players can only leave when unlocked, unless they've already folded or the round is over
-    if (gameBefore.locked && !gameBefore.winner) {
-      const leavingPlayer = gameBefore.players.find((p: Player) => p.id === userId);
-      if (!leavingPlayer?.folded) {
-        return { success: false, gameState: null, error: 'Cannot leave - game is in progress' };
-      }
-    }
+    // Track whether the leaving player is currently the active player (holds the timer)
+    const wasCurrentPlayer = gameBefore.locked && !gameBefore.winner &&
+      gameBefore.players[gameBefore.currentPlayerIndex]?.id === userId;
 
     const hadTimer = !!gameBefore.actionTimer;
 
@@ -316,6 +312,22 @@ export async function handlePlayerLeave(
       if (shouldEnd) {
         await clearActionTimer(gameId);
         await onBettingCycleComplete(gameId);
+      } else if (wasCurrentPlayer && gameState.players.length >= 2) {
+        // The active player left — their timer is now stale. Clear it and start one for the
+        // new current player so the round doesn't hang.
+        await clearActionTimer(gameId);
+        const nextPlayer = gameState.players[gameState.currentPlayerIndex];
+        if (nextPlayer && !nextPlayer.isAllIn && !nextPlayer.folded) {
+          const { startActionTimer } = await import('../timers/poker-timer-controller');
+          const { POKER_TIMERS } = await import('../../config/poker-constants');
+          const { GameActionType } = await import('../../definitions/game-actions');
+          await startActionTimer(gameId, POKER_TIMERS.ACTION_DURATION_SECONDS, GameActionType.PLAYER_BET, nextPlayer.id);
+          if (nextPlayer.isAI) {
+            const { executeAIActionIfReady } = await import('../ai/ai-player-manager');
+            executeAIActionIfReady(gameId).catch(() => {});
+          }
+        }
+        await PokerSocketEmitter.emitStateUpdate(gameState);
       } else {
         await PokerSocketEmitter.emitStateUpdate(gameState);
       }

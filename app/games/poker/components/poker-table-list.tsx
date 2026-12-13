@@ -33,7 +33,6 @@ interface PokerTableListProps {
     handleActionTaken: () => void;
     showStaleModal: boolean;
     handleStaleReset: () => void;
-    pendingLeaveUserId?: string;
     canJoin: boolean;
     onJoin: () => void;
     onLeave?: () => void;
@@ -44,7 +43,6 @@ export default function PokerTableList({
     handleActionTaken,
     showStaleModal,
     handleStaleReset,
-    pendingLeaveUserId,
     canJoin,
     onJoin,
     onLeave,
@@ -124,7 +122,7 @@ export default function PokerTableList({
                 currentPlayerIndex={currentPlayerIndex}
                 isCurrentUser={isCurrentUser}
                 isDealer={slot.slotIndex === dealerButtonPosition}
-                isPendingLeave={pendingLeaveUserId === slot.player.id}
+                isPendingLeave={false}
                 isBlindPosting={blindPostingPlayerId === slot.player.id}
             />
         );

@@ -25,7 +25,7 @@ export default function PokerTable() {
   const { players } = usePlayers();
   const { stage, locked, currentPlayerIndex, winner, isLoading, canPlayerAct } = useGameState();
   const { gameId } = useViewers();
-  const { leaveGame, joinGame, setTurnTimerAction } = usePokerActions();
+  const { leaveGame, joinGame } = usePokerActions();
   const { user, status, setUser } = useUser();
   const { socket, isConnected } = useSocket();
   // Restore guest user from localStorage on page load (for reconnection after refresh)
@@ -87,8 +87,6 @@ export default function PokerTable() {
 
   const handleStaleReset = useCallback(() => window.location.reload(), []);
 
-  const [pendingLeave, setPendingLeave] = useState(false);
-
   const [actionTriggered, setActionTriggered] = useState(false);
 
   const userGameInfo = useMemo(() => {
@@ -105,26 +103,10 @@ export default function PokerTable() {
   const [watcherCount, setWatcherCount] = useState(0);
   const [watcherList, setWatcherList] = useState<Array<{ userId: string; username: string }>>([]);
 
+  // Server handles fold-then-remove atomically for mid-game leaves
   const handleLeave = useCallback(() => {
-    const userPlayer = players[userGameInfo.currentUserPlayerIndex];
-    if (!locked || userPlayer?.folded) {
-      leaveGame();
-    } else {
-      setTurnTimerAction('fold');
-      setPendingLeave(true);
-    }
-  }, [locked, players, userGameInfo, leaveGame, setTurnTimerAction]);
-
-  // Auto-leave once the pending fold has executed
-  useEffect(() => {
-    if (!pendingLeave) return;
-    if (!userGameInfo.isUserInGame) { setPendingLeave(false); return; }
-    const userPlayer = players[userGameInfo.currentUserPlayerIndex];
-    if (userPlayer?.folded || !locked || !!winner) {
-      leaveGame();
-      setPendingLeave(false);
-    }
-  }, [pendingLeave, userGameInfo, players, locked, winner, leaveGame]);
+    leaveGame();
+  }, [leaveGame]);
 
   // Join game (lifted from EmptySlotRow — guest modal lives here now)
   const [showGuestModal, setShowGuestModal] = useState(false);
@@ -242,10 +224,9 @@ export default function PokerTable() {
         handleActionTaken={handleActionTaken}
         showStaleModal={showStaleModal}
         handleStaleReset={handleStaleReset}
-        pendingLeaveUserId={pendingLeave && user ? user.id : undefined}
         canJoin={canJoin}
         onJoin={handleJoinClick}
-        onLeave={userGameInfo.isUserInGame && !pendingLeave ? handleLeave : undefined}
+        onLeave={userGameInfo.isUserInGame ? handleLeave : undefined}
       />
       {showGuestModal && typeof document !== 'undefined' && createPortal(
         <GuestUsernameModal
