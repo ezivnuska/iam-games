@@ -175,6 +175,7 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
           player.chipCount += wonChips;
         }
       });
+      potWinnings.push({ potIndex, amount: potAmount });
     } else {
       // Single winner gets entire pot
       const winner = game.players.find((p: Player) => p.id === potWinner.winnerId);

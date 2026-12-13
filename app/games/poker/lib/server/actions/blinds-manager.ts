@@ -68,6 +68,7 @@ export function placeSmallBlind(game: PokerGameDocument): {
 
   game.pot.push({
     player: smallBlindPlayer.username,
+    playerId: smallBlindPlayer.id,
     chipCount: blindAmount,
   });
   game.playerBets[smallBlindPosition] = blindAmount;
@@ -159,6 +160,7 @@ export function placeBigBlind(game: PokerGameDocument): {
 
   game.pot.push({
     player: bigBlindPlayer.username,
+    playerId: bigBlindPlayer.id,
     chipCount: blindAmount,
   });
   game.playerBets[bigBlindPosition] = blindAmount;

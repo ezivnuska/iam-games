@@ -736,8 +736,10 @@ export class StageManager {
       // isAway may not yet be set when a player just disconnected (race condition), so also
       // check actual socket connectivity to catch disconnected-but-not-marked-away players.
       const { isPlayerConnected } = await import('@/app/lib/utils/socket-helper');
+      // Use socket connectivity as the source of truth — isAway can be stale for
+      // a player who reconnected before their socket disconnect event fired.
       const humanCount = gameToReset.players.filter(
-        (p: Player) => !p.isAI && !p.isAway && isPlayerConnected(p.id, p.username)
+        (p: Player) => !p.isAI && isPlayerConnected(p.id, p.username)
       ).length;
       if (humanCount === 0) {
         // Reset AI chips and unlock; don't restart the game

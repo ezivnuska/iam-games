@@ -6,20 +6,18 @@ import { PokerSocketEmitter } from '@/app/lib/utils/socket-helper';
 import type { PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 
 /**
- * Clear action timer from game object and cancel server-side setTimeout
+ * Clear action timer from game object and cancel server-side setTimeout.
+ * Uses clearActionTimer for an atomic DB $unset so a stale setTimeout callback
+ * that fires before game.save() completes sees no timer and returns early.
  */
 export async function clearGameTimer(game: PokerGameDocument, gameId: string): Promise<void> {
-  // Clear timer from game object
+  // Clear on the in-memory doc so the subsequent game.save() doesn't re-write it
   game.actionTimer = undefined;
   game.markModified('actionTimer');
 
-  // Cancel server-side setTimeout
-  const { activeTimers } = await import('../timers/poker-timer-controller');
-  const existingTimer = activeTimers.get(gameId);
-  if (existingTimer) {
-    clearTimeout(existingTimer);
-    activeTimers.delete(gameId);
-  }
+  // Atomically cancel in-memory setTimeout + DB unset in one operation
+  const { clearActionTimer } = await import('../timers/poker-timer-controller');
+  await clearActionTimer(gameId);
 }
 
 /**
