@@ -5,6 +5,7 @@ import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/gam
 import { useUser } from '@/app/lib/providers/user-provider';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
+import Hand from './player-hand';
 import Pot from './pot';
 import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
@@ -112,7 +113,12 @@ export default function PokerTableList({
 
     const hasHumanPlayers = players.some(p => !p.isAI);
 
-    const renderSlots = () => slots.map(slot => {
+    const currentUserPlayer = user ? players.find(p => p.id === user.id) : undefined;
+    const winnerPlayer = winner ? players.find(p => p.id === winner.winnerId) : undefined;
+    const showUserHand = !!currentUserPlayer && currentUserPlayer.hand.length > 0 && !currentUserPlayer.folded;
+    const showWinnerHand = !!winnerPlayer && winnerPlayer.hand.length > 0 && winnerPlayer.id !== user?.id;
+
+    const renderSlots = (vertical: boolean) => slots.map(slot => {
         if (slot.type === 'empty') return null;
         if (slot.player.isAI && !locked && !hasHumanPlayers) return null;
         const isCurrentUser = user?.id === slot.player.id;
@@ -126,6 +132,7 @@ export default function PokerTableList({
                 isDealer={slot.slotIndex === dealerButtonPosition}
                 isPendingLeave={false}
                 isBlindPosting={blindPostingPlayerId === slot.player.id}
+                vertical={vertical}
             />
         );
     });
@@ -133,43 +140,58 @@ export default function PokerTableList({
     return (
         <div
             data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
-            className={`relative flex flex-1 min-h-0 bg-green-900 ${isLandscape ? 'flex-row' : 'flex-col'}`}
+            className='relative flex flex-col flex-1 min-h-0 bg-green-900'
         >
-            {/* Player list — only rendered when there are visible players */}
+            {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
-                <div className='flex flex-col flex-none overflow-y-auto overflow-x-hidden m-2 rounded-lg gap-2 p-0.5'>
-                    {renderSlots()}
+                <div className={`flex flex-none m-2 rounded-lg gap-2 p-0.5 ${
+                    isLandscape
+                        ? 'flex-row overflow-x-auto overflow-y-hidden'
+                        : 'flex-col overflow-y-auto overflow-x-hidden'
+                }`}>
+                    {renderSlots(isLandscape)}
                 </div>
             )}
 
-            {/* Controls — portrait: between player-list and game-area; hidden when user hasn't joined */}
+            {/* Portrait controls — between player-list and game-area */}
             {!isLandscape && !canJoin && (
                 <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
             )}
 
-            {/* Game area — fills remaining space */}
-            <div className='relative flex flex-col flex-1 min-h-0 min-w-0'>
-                <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
-                    <StagePill stage={stage} />
-                    <Pot />
-                    {!winner && <CommunalCards />}
-                    <GameCenterDisplay
-                        canJoin={canJoin}
-                        onJoin={onJoin}
-                        message={overlayMessage}
-                        winnerCards={winnerCards}
-                        countdownDuration={countdownDuration}
-                        countdownStart={countdownStart}
-                        onLeave={onLeave}
-                    />
+            {/* Inner row: game area + landscape controls */}
+            <div className={`relative flex flex-1 min-h-0 ${isLandscape ? 'flex-row' : 'flex-col'}`}>
+                <div className='relative flex flex-col flex-1 min-h-0 min-w-0'>
+                    <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
+                        {showUserHand && (
+                            <div className='absolute top-2 left-2 z-10'>
+                                <Hand cards={currentUserPlayer!.hand} hidden={false} />
+                            </div>
+                        )}
+                        {showWinnerHand && (
+                            <div className='absolute top-2 right-2 z-10'>
+                                <Hand cards={winnerPlayer!.hand} hidden={false} />
+                            </div>
+                        )}
+                        <StagePill stage={stage} />
+                        <Pot />
+                        {!winner && <CommunalCards />}
+                        <GameCenterDisplay
+                            canJoin={canJoin}
+                            onJoin={onJoin}
+                            message={overlayMessage}
+                            winnerCards={winnerCards}
+                            countdownDuration={countdownDuration}
+                            countdownStart={countdownStart}
+                            onLeave={onLeave}
+                        />
+                    </div>
                 </div>
+
+                {/* Landscape controls — right of game-area */}
+                {isLandscape && (
+                    <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+                )}
             </div>
-
-            {/* Controls — landscape: right of game-area */}
-            {isLandscape && (
-                <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
-            )}
-
 
             {showStaleModal && <StaleGameModal onResetTriggered={handleStaleReset} />}
         </div>
