@@ -144,12 +144,8 @@ export default function PokerTableList({
         >
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
-                <div className={`flex flex-none m-2 rounded-lg gap-2 p-0.5 ${
-                    isLandscape
-                        ? 'flex-row overflow-x-auto overflow-y-hidden'
-                        : 'flex-col overflow-y-auto overflow-x-hidden'
-                }`}>
-                    {renderSlots(isLandscape)}
+                <div className='flex flex-row flex-none overflow-x-auto overflow-y-hidden m-2 rounded-lg gap-2 p-0.5'>
+                    {renderSlots(true)}
                 </div>
             )}
 
