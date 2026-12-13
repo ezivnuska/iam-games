@@ -76,9 +76,6 @@ export function formatNotificationMessage(payload: PokerNotificationPayload): st
         return 'Dealing hole cards...';
       }
 
-    case 'player_joined':
-      return `${payload.playerName} joined`;
-
     default:
       console.warn('[NotificationFormatter] Unknown notification type:', payload.notificationType);
       return 'Game event';
