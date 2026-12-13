@@ -133,11 +133,10 @@ export async function handleReadyForNextTurn(gameId: string): Promise<void> {
     // If current player is AI, trigger action immediately after timer starts
     if (currentPlayer.isAI) {
       const { executeAIActionIfReady } = await import('../ai/ai-player-manager');
-      executeAIActionIfReady(gameId).catch(error => {
-        console.error('[TurnHandler] AI action failed, retrying in 1.5s:', error);
+      executeAIActionIfReady(gameId).catch(() => {
         setTimeout(() => {
           executeAIActionIfReady(gameId).catch(retryError => {
-            console.error('[TurnHandler] AI action retry failed:', retryError);
+            console.error('[TurnHandler] AI action failed:', retryError);
           });
         }, 1500);
       });

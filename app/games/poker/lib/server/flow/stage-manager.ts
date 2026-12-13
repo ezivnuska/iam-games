@@ -743,9 +743,10 @@ export class StageManager {
       ).length;
       if (humanCount === 0) {
         // Reset AI chips and unlock; don't restart the game
+        // Human chip counts are intentionally left as-is — they reload from PokerBalance on rejoin
         gameToReset.players = gameToReset.players.map((p: Player) => ({
           ...p,
-          chipCount: POKER_GAME_CONFIG.DEFAULT_STARTING_CHIPS,
+          chipCount: p.isAI ? POKER_GAME_CONFIG.DEFAULT_STARTING_CHIPS : p.chipCount,
         }));
         gameToReset.dealerButtonPosition = 0;
         gameToReset.markModified('dealerButtonPosition');

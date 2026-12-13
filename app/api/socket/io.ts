@@ -40,7 +40,9 @@ export async function emitViaAPI(event: string, data: unknown, room?: string, ex
             'Content-Type': 'application/json',
             'x-internal-secret': internalSecret,
         },
-        body: JSON.stringify({ event, data, room, excludeUserId }),
+        body: JSON.stringify({ event, data, room, excludeUserId }, (_, v) =>
+          v instanceof Date ? v.toISOString() : v
+        ),
     })
 
     if (!response.ok) {
