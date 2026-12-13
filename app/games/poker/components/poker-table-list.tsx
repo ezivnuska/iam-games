@@ -165,15 +165,25 @@ export default function PokerTableList({
         >
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
-                <div className='relative flex-none m-2'>
-                    <div className='flex flex-row overflow-x-auto overflow-y-hidden rounded-lg gap-2 p-0.5'>
-                        {renderSlots(true)}
+                <div className='flex flex-row items-center gap-2 flex-none mx-2 mt-2'>
+                    <div className='relative flex-1 min-w-0'>
+                        <div className='flex flex-row overflow-x-auto overflow-y-hidden rounded-lg gap-2 p-0.5'>
+                            {renderSlots(true)}
+                        </div>
+                        {timerPercentage > 0 && (
+                            <div
+                                className='absolute bottom-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
+                                style={{ width: `${timerPercentage}%` }}
+                            />
+                        )}
                     </div>
-                    {timerPercentage > 0 && (
-                        <div
-                            className='absolute bottom-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
-                            style={{ width: `${timerPercentage}%` }}
-                        />
+                    {!locked && onLeave && (
+                        <button
+                            onClick={onLeave}
+                            className='shrink-0 text-xs text-white/50 hover:text-white transition-colors px-2 py-1'
+                        >
+                            Leave
+                        </button>
                     )}
                 </div>
             )}
@@ -181,7 +191,7 @@ export default function PokerTableList({
             {/* Game area */}
             <div className='relative flex flex-1 min-h-0 flex-col gap-4 px-4 py-4'>
                 <WinnerOverlay message={winnerMessage} winnerCards={winnerCards} />
-                <GameCenterDisplay canJoin={canJoin} onJoin={onJoin} onLeave={onLeave} />
+                <GameCenterDisplay canJoin={canJoin} onJoin={onJoin} />
 
                 {isLandscape ? (
                     /* Landscape: three columns */
