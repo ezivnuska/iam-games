@@ -484,6 +484,13 @@ function adjustCurrentPlayerIndex(
     game.currentPlayerIndex = game.currentPlayerIndex - 1;
     game.markModified('currentPlayerIndex');
   }
+
+  // Clamp to valid range — covers the case where wasCurrentPlayer=true and locked=false
+  // (neither branch above fires) and the leaving player was at the last slot.
+  if (game.players.length > 0 && game.currentPlayerIndex >= game.players.length) {
+    game.currentPlayerIndex = 0;
+    game.markModified('currentPlayerIndex');
+  }
 }
 
 /**
