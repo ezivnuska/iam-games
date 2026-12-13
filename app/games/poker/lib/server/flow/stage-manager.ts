@@ -14,6 +14,9 @@ import { StageValidators } from './stage-validators';
 import { TurnManager } from '../turn/turn-manager';
 import type { ValidationResult } from '../../definitions/validation';
 
+// Cancellable safety-reset timers keyed by gameId
+const pendingResetTimers = new Map<string, NodeJS.Timeout>();
+
 /**
  * StageManager - Single source of truth for stage lifecycle
  *
@@ -516,9 +519,12 @@ export class StageManager {
 
     // Server-side safety: reset the game after the winner display duration even if
     // no client ever sends POKER_WINNER_NOTIFICATION_COMPLETE (e.g. page refresh).
+    // The timer is stored so resetGameForNextRound can cancel it when the client
+    // signals first, eliminating the double-reset race condition.
     const gameId = String(game._id);
     const resetDelay = POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS + 2000;
-    setTimeout(async () => {
+    const timerId = setTimeout(async () => {
+      pendingResetTimers.delete(gameId);
       try {
         const freshGame = await PokerGame.findById(gameId);
         if (!freshGame?.winner) return; // already reset by client signal
@@ -533,6 +539,7 @@ export class StageManager {
         console.error('[StageManager] Safety reset failed:', err);
       }
     }, resetDelay);
+    pendingResetTimers.set(gameId, timerId);
 
   }
 
@@ -541,6 +548,14 @@ export class StageManager {
    * All cleanup and reset logic lives here
    */
   static async resetGameForNextRound(game: PokerGameDocument): Promise<void> {
+
+    // Cancel the safety reset timer — client signal arrived first
+    const gameId = String(game._id);
+    const pendingTimer = pendingResetTimers.get(gameId);
+    if (pendingTimer) {
+      clearTimeout(pendingTimer);
+      pendingResetTimers.delete(gameId);
+    }
 
     const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
     const { POKER_GAME_CONFIG } = await import('../../config/poker-constants');
