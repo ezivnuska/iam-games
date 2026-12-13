@@ -157,7 +157,13 @@ export default function PokerTable() {
   useEffect(() => {
     if (!socket || !gameId || !isConnected) return;
     socket.emit('poker:watching', { gameId });
-    return () => { socket.emit('poker:stop_watching', { gameId }); };
+    return () => {
+      // Only emit when the socket is still connected (intentional unmount / navigation).
+      // If the socket is already disconnected, the server's disconnect handler has already
+      // removed this socket from the watcher set. Skipping here prevents the buffered
+      // stop_watching from arriving after the reconnect's poker:watching and undoing it.
+      if (socket.connected) socket.emit('poker:stop_watching', { gameId });
+    };
   }, [socket, gameId, isConnected]);
 
   // Track live watcher count broadcast by the server
