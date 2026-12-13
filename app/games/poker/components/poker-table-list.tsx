@@ -156,7 +156,7 @@ export default function PokerTableList({
     return (
         <div
             data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
-            className='relative flex flex-col flex-1 min-h-0 bg-green-900'
+            className='relative flex flex-col flex-1 min-h-0'
         >
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
@@ -166,24 +166,25 @@ export default function PokerTableList({
             )}
 
             {/* Game area */}
-            <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 bg-green-900 px-4 py-4'>
+            <div className='relative flex flex-1 min-h-0 flex-col items-center justify-center gap-4 px-4 py-4'>
                 {showUserHand && (
-                    <div className='absolute top-2 left-2 z-10'>
+                    <div className='absolute left-2 top-2 z-10'>
                         <Hand cards={currentUserPlayer!.hand} hidden={false} />
                     </div>
                 )}
                 {showWinnerHand && (
-                    <div className='absolute top-2 right-2 z-10'>
+                    <div className='absolute right-2 top-2 z-10'>
                         <Hand cards={winnerPlayer!.hand} hidden={false} />
-                    </div>
-                )}
-                {!canJoin && (
-                    <div className='absolute top-2 left-1/2 -translate-x-1/2 z-20'>
-                        <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
                     </div>
                 )}
                 <StagePill stage={stage} />
                 <Pot />
+                {/* Top strip: controls */}
+                <div className='relative w-full flex items-center justify-center shrink-0 rounded-lg'>
+                    {!canJoin && (
+                        <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+                    )}
+                </div>
                 {!winner && <CommunalCards />}
                 <GameCenterDisplay
                     canJoin={canJoin}

@@ -128,7 +128,7 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
         <button
           onClick={() => setSelectedAction('all_in')}
           disabled={isActionProcessing || isPlayerAllIn || playerChipCount === 0}
-          className={`nm-select-btn ${vertical ? 'flex-1 flex items-center justify-center' : 'flex-1 h-full'} rounded-md text-sm font-medium transition-all disabled:opacity-40 ring-1 ${
+          className={`nm-select-btn whitespace-nowrap ${vertical ? 'shrink-0 flex items-center justify-center px-3 py-2' : 'shrink-0 px-3'} rounded-md text-sm font-medium transition-all disabled:opacity-40 ring-1 ${
             isAllInSelected
               ? 'nm-selected nm-selected-allin bg-white/15 ring-white/30 text-yellow-400'
               : 'bg-white/5 ring-white/10 text-white/55 hover:text-white/80 hover:bg-white/10'
@@ -176,7 +176,7 @@ function PlayerControls({ onActionTaken, vertical = false }: PlayerControlsProps
         <button
           onClick={() => setSelectedAction('fold')}
           disabled={isActionProcessing}
-          className={`nm-select-btn ${vertical ? 'flex-1 flex items-center justify-center' : 'flex-1 h-full'} rounded-md text-sm font-medium transition-all disabled:opacity-40 ring-1 ${
+          className={`nm-select-btn ${vertical ? 'shrink-0 flex items-center justify-center px-3 py-2' : 'shrink-0 px-3'} rounded-md text-sm font-medium transition-all disabled:opacity-40 ring-1 ${
             isFoldSelected
               ? 'nm-selected nm-selected-fold bg-white/15 ring-white/30 text-red-400'
               : 'bg-white/5 ring-white/10 text-white/55 hover:text-white/80 hover:bg-white/10'
