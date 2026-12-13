@@ -335,7 +335,8 @@ export async function handlePlayerLeave(
 
     // Between rounds: if only one human player remains after this departure,
     // there is no opponent — auto-remove them so the lobby is empty.
-    if (!gameState.locked) {
+    // Skip during winner declaration (winner set) — safety timer handles post-round cleanup.
+    if (!gameState.locked && !gameState.winner) {
       const remainingHumans = (gameState.players as Player[]).filter((p: Player) => !p.isAI);
       if (remainingHumans.length === 1) {
         await handlePlayerLeave(gameId, remainingHumans[0].id);
@@ -613,8 +614,11 @@ export async function removePlayer(
     // STEP 4: Adjust dealer button position if needed
     adjustDealerButtonPosition(game, leavingPlayerIndex, wasDealer);
 
-    // STEP 5: Reset game state if only one player remains
-    if (game.players.length === 1) {
+    // STEP 5: Reset game state if only one player remains.
+    // Skip during winner declaration — the safety timer in endGame will handle
+    // cleanup after the winner notification expires, avoiding a premature reset
+    // that would show the StaleGameModal to the remaining player.
+    if (game.players.length === 1 && !game.winner) {
       await resetGameForSinglePlayer(game, gameId);
     }
 

@@ -540,9 +540,12 @@ export class StageManager {
         if (freshGame.players.length >= 2) {
           await StageManager.resetGameForNextRound(freshGame);
         } else {
+          // Fewer than 2 players remain (a player left during winner declaration).
+          // This is a legitimate leave, not a stale game — emit a state update
+          // so connected clients see the reset cleanly, without the StaleGameModal.
           const { resetSingletonGame } = await import('../game/singleton-game');
-          await resetSingletonGame(gameId);
-          await PokerSocketEmitter.emitGameStaleReset();
+          const resetGame = await resetSingletonGame(gameId);
+          await PokerSocketEmitter.emitStateUpdate(resetGame);
         }
       } catch (err) {
         console.error('[StageManager] Safety reset failed:', err);
