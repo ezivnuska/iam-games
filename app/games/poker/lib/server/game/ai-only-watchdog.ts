@@ -22,21 +22,25 @@ async function checkForOrphanedGames(): Promise<void> {
 
         const candidates = await PokerGame.find(
             {
-                locked: true,
                 $or: [
-                    { lockedAt: { $lt: staleCutoff } },
-                    { 'actionTimer.expiresAt': { $lt: stuckTimerCutoff } },
+                    // Locked games stale > 5 min
+                    { locked: true, lockedAt: { $lt: staleCutoff } },
+                    // Locked games with stuck action timer (lost on restart) > 3 min
+                    { locked: true, 'actionTimer.expiresAt': { $lt: stuckTimerCutoff } },
+                    // Unlocked games with winner still set (safety reset timer was lost on restart)
+                    { locked: false, 'winner.winnerId': { $exists: true } },
                 ],
             },
-            { _id: 1, players: 1, lockedAt: 1, actionTimer: 1 }
+            { _id: 1, players: 1, lockedAt: 1, actionTimer: 1, locked: 1, winner: 1 }
         ).lean();
 
         for (const game of candidates) {
             const players = game.players as Array<{ isAI?: boolean; id?: string; username?: string }>;
             const humans = players.filter(p => !p.isAI);
 
-            const isStale = game.lockedAt && game.lockedAt < staleCutoff;
-            const hasStuckTimer = game.actionTimer?.expiresAt && game.actionTimer.expiresAt < stuckTimerCutoff;
+            const isStale = game.locked && game.lockedAt && game.lockedAt < staleCutoff;
+            const hasStuckTimer = game.locked && game.actionTimer?.expiresAt && game.actionTimer.expiresAt < stuckTimerCutoff;
+            const hasStaleWinner = !game.locked && (game.winner as { winnerId?: string } | undefined)?.winnerId;
 
             const noHumans = humans.length === 0;
             const allDisconnected = humans.length > 0 && humans.every(p =>
@@ -44,11 +48,12 @@ async function checkForOrphanedGames(): Promise<void> {
             );
 
             const isOrphaned =
+                hasStaleWinner ||
                 (isStale && (noHumans || allDisconnected)) ||
                 hasStuckTimer;
 
             if (isOrphaned) {
-                const reason = noHumans ? 'no-humans' : allDisconnected ? 'all-disconnected' : 'stuck-timer';
+                const reason = hasStaleWinner ? 'stale-winner' : noHumans ? 'no-humans' : allDisconnected ? 'all-disconnected' : 'stuck-timer';
                 console.log(`[OrphanWatchdog] Resetting orphaned game ${game._id} (${reason})`);
                 await resetSingletonGame(String(game._id));
                 await PokerSocketEmitter.emitGameStaleReset();

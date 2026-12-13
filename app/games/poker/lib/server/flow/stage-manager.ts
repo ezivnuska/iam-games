@@ -3,7 +3,7 @@
 import type { PokerGameDocument } from '../../models/poker-game';
 import { PokerGame } from '../../models/poker-game';
 import { GameStage, StageStatus, type Player } from '../../definitions/poker';
-import { POKER_TIMERS } from '../../config/poker-constants';
+import { POKER_TIMERS, POKER_GAME_CONFIG } from '../../config/poker-constants';
 import { dealCommunalCardsByStage as dealCommunalCardsFromDealer, ensureCommunalCardsComplete } from './poker-dealer';
 import { determineWinner } from '../../utils/poker';
 import { awardPotToWinners, savePlayerBalances } from './poker-game-flow';
@@ -513,6 +513,26 @@ export class StageManager {
         handRank: winnerInfo.handRank,
       });
     }
+
+    // Server-side safety: reset the game after the winner display duration even if
+    // no client ever sends POKER_WINNER_NOTIFICATION_COMPLETE (e.g. page refresh).
+    const gameId = String(game._id);
+    const resetDelay = POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS + 2000;
+    setTimeout(async () => {
+      try {
+        const freshGame = await PokerGame.findById(gameId);
+        if (!freshGame?.winner) return; // already reset by client signal
+        if (freshGame.players.length >= 2) {
+          await StageManager.resetGameForNextRound(freshGame);
+        } else {
+          const { resetSingletonGame } = await import('../game/singleton-game');
+          await resetSingletonGame(gameId);
+          await PokerSocketEmitter.emitGameStaleReset();
+        }
+      } catch (err) {
+        console.error('[StageManager] Safety reset failed:', err);
+      }
+    }, resetDelay);
 
   }
 
