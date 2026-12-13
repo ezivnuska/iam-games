@@ -38,8 +38,10 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
           gameToLock.lockTime = undefined; // Clear lock time since we're not locking
           await gameToLock.save();
 
-          // Emit state update to sync clients with the aborted lock attempt
           const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper');
+          // Cancel any active game_starting countdown on clients — the lock attempt raced
+          // with a player leaving, so manageLockTimerAfterRemoval may not have cleared it yet.
+          await PokerSocketEmitter.emitNotificationCanceled();
           await PokerSocketEmitter.emitStateUpdate(gameToLock);
 
           return;
