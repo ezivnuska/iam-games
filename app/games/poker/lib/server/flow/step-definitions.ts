@@ -47,9 +47,10 @@ export interface GameStage {
   steps: GameStep[];
 }
 
-// Duration constants (from POKER_TIMERS)
-const ACTION_NOTIFICATION_DURATION = 2000;  // 2 seconds
-const WINNER_NOTIFICATION_DURATION = 10000; // 10 seconds
+import { POKER_GAME_CONFIG, POKER_TIMERS } from '../../config/poker-constants';
+
+const ACTION_NOTIFICATION_DURATION = POKER_TIMERS.NOTIFICATION_DURATION_MS;
+const WINNER_NOTIFICATION_DURATION = POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS;
 
 /**
  * Complete stage definitions for poker game flow
