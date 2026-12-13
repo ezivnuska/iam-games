@@ -54,7 +54,6 @@ export interface ActionsContextValue {
   fold: () => Promise<void>;
   leaveGame: () => Promise<void>;
   deleteGameFromLobby: (gameId: string) => Promise<void>;
-  resetSingleton: () => Promise<void>;
   setTurnTimerAction: (action: 'fold' | 'call' | 'check' | 'bet' | 'raise', betAmount?: number) => Promise<void>;
   clearTimerOptimistically: () => void;
   playSound: (type: PokerSoundType) => void;

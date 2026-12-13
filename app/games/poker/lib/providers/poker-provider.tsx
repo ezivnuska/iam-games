@@ -38,7 +38,6 @@ import {
   createDeleteGameAction,
   createSetTurnTimerAction,
   createSetPresenceAction,
-  createResetSingletonAction,
   initializeGames,
 } from './poker-api-actions';
 
@@ -392,10 +391,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   );
   const setTurnTimerAction = useCallback(createSetTurnTimerAction(gameId, socket), [gameId, socket]);
   const setPresence = useCallback(createSetPresenceAction(gameId, socket), [gameId, socket]);
-  const resetSingleton = useCallback(
-    createResetSingletonAction(gameId, updateGameState),
-    [gameId, updateGameState]
-  );
 
   // Track if player is a human player in the game
   const isUserInGame = useMemo(() => {
@@ -567,7 +562,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     leaveGame,
     deleteGameFromLobby,
     setTurnTimerAction,
-    resetSingleton,
     clearTimerOptimistically,
     playSound,
     // Expose state updaters for optimistic updates
@@ -578,7 +572,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     setCommunalCards,
     setLocked,
     setWinner,
-  }), [joinGame, placeBet, fold, leaveGame, deleteGameFromLobby, setTurnTimerAction, resetSingleton, clearTimerOptimistically, playSound, setPot, setPlayerBets, setPlayers, setCurrentPlayerIndex, setCommunalCards, setLocked, setWinner]);
+  }), [joinGame, placeBet, fold, leaveGame, deleteGameFromLobby, setTurnTimerAction, clearTimerOptimistically, playSound, setPot, setPlayerBets, setPlayers, setCurrentPlayerIndex, setCommunalCards, setLocked, setWinner]);
 
   const processingValue = useMemo(() => ({
     isActionProcessing,

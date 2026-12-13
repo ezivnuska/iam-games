@@ -3,7 +3,6 @@
 import { useMemo, useEffect } from 'react';
 import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
-import { UserRole } from '@/app/lib/definitions/user';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
 import Pot from './pot';
@@ -12,7 +11,6 @@ import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
 import GameCenterDisplay from './game-center-display';
 import StagePill from './stage-pill';
-import { Button } from '@iam/ui';
 import { useScreenOrientation } from '@/app/lib/hooks/use-screen-orientation';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
@@ -65,7 +63,6 @@ export default function PokerTableList({
     }, [winner, players, communalCards]);
     const { gameId } = useViewers();
     usePokerEventHandler(gameId);
-    const { resetSingleton } = usePokerActions();
     const { user } = useUser();
     const { showPlayerNotification } = usePlayerNotifications();
 
@@ -168,15 +165,6 @@ export default function PokerTableList({
                 <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
             )}
 
-            {gameId && user?.role === UserRole.Admin && (
-                <Button
-                    onClick={resetSingleton}
-                    size='sm'
-                    className='cursor-pointer bg-red-600 hover:bg-red-700 text-white absolute bottom-14 right-1 z-[9999]'
-                >
-                    X
-                </Button>
-            )}
 
             {showStaleModal && <StaleGameModal onResetTriggered={handleStaleReset} />}
         </div>

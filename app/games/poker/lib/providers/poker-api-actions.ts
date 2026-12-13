@@ -244,49 +244,6 @@ export const createSetPresenceAction = (gameId: string | null, socket: Socket | 
   };
 };
 
-export const createResetSingletonAction = (
-  gameId: string | null,
-  updateGameState: (state: PokerStateUpdatePayload) => void
-) => {
-  return async () => {
-    if (!gameId) return;
-
-    // Confirm with user before resetting
-    const confirmed = confirm(
-      'Are you sure you want to reset the game? This will:\n' +
-      '• Remove all players\n' +
-      '• Reset all game state\n' +
-      '• Add a new AI player\n\n' +
-      'This action cannot be undone.'
-    );
-
-    if (!confirmed) return;
-
-    try {
-      const response = await fetch('/games/api/poker/reset-singleton', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ gameId }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data.gameState) {
-          // Immediately update local state with response
-          updateGameState(data.gameState);
-        }
-      } else {
-        const errorData = await response.json();
-        console.error('Failed to reset game:', errorData.error);
-        alert(`Failed to reset game: ${errorData.error}`);
-      }
-    } catch (error) {
-      console.error('Error resetting game:', error);
-      alert('Error resetting game. Please try again.');
-    }
-  };
-};
-
 export const initializeGames = async (
   setAvailableGames: React.Dispatch<React.SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>,
   setGameId: (id: string) => void,
