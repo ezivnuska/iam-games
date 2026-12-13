@@ -345,7 +345,7 @@ export async function setPlayerPresence(
   // 'guest-pending' is a client-side placeholder that is never a real player ID.
   // Any socket registered with this string bypasses JWT (it starts with 'guest-'),
   // so accepting it here would let an attacker mark any single guest as away.
-  if (userId === 'guest-pending') {
+  if (userId.startsWith('guest-pending')) {
     return;
   }
 

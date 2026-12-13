@@ -98,7 +98,9 @@ export function placeSmallBlind(game: PokerGameDocument): {
   const expectedTotal = totalChipsBefore + potBefore;
   const actualTotal = totalChipsAfter + potAfter;
   if (actualTotal !== expectedTotal) {
-    console.error(`[SmallBlind] ❌ CHIP MISMATCH! Expected total=${expectedTotal}, Actual total=${actualTotal}, Lost=${expectedTotal - actualTotal} chips`);
+    const lost = expectedTotal - actualTotal;
+    console.error(`[SmallBlind] ❌ CHIP MISMATCH! Expected total=${expectedTotal}, Actual total=${actualTotal}, Lost=${lost} chips`);
+    throw new Error(`[SmallBlind] Chip conservation violation: lost ${lost} chips`);
   }
 
   return {
@@ -193,7 +195,9 @@ export function placeBigBlind(game: PokerGameDocument): {
   const expectedTotal = totalChipsBefore + potBefore;
   const actualTotal = totalChipsAfter + potAfter;
   if (actualTotal !== expectedTotal) {
-    console.error(`[BigBlind] ❌ CHIP MISMATCH! Expected total=${expectedTotal}, Actual total=${actualTotal}, Lost=${expectedTotal - actualTotal} chips`);
+    const lost = expectedTotal - actualTotal;
+    console.error(`[BigBlind] ❌ CHIP MISMATCH! Expected total=${expectedTotal}, Actual total=${actualTotal}, Lost=${lost} chips`);
+    throw new Error(`[BigBlind] Chip conservation violation: lost ${lost} chips`);
   }
 
   return {

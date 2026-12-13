@@ -127,26 +127,29 @@ async function emitBetNotification(
   chipCount: number,
   currentPlayerBetAmount: number,
   playerIndex: number,
-  timerTriggered: boolean
+  timerTriggered: boolean,
+  betAlreadyProcessed: boolean
 ): Promise<boolean> {
-  // Check for duplicate actions in recent history
-  const now = new Date();
-  const oneSecondAgo = new Date(now.getTime() - POKER_TIMERS.ACTION_HISTORY_DEDUP_WINDOW_MS);
-  const isBlindPost = false; // Regular play bets are never blind posts
+  // The dedup check is only meaningful on retries where the bet was already applied
+  // to the DB. For fresh bets the game lock already serializes all callers, so a
+  // concurrent duplicate is impossible and the check would race against itself.
+  if (betAlreadyProcessed) {
+    const now = new Date();
+    const oneSecondAgo = new Date(now.getTime() - POKER_TIMERS.ACTION_HISTORY_DEDUP_WINDOW_MS);
 
-  const recentBetActions = game.actionHistory.filter(action =>
-    action.actionType === ActionHistoryType.PLAYER_BET &&
-    action.playerId === playerId &&
-    action.stage === game.stage &&
-    action.chipAmount === chipCount &&
-    action.isBlind === isBlindPost &&
-    action.timestamp && new Date(action.timestamp) > oneSecondAgo
-  );
+    const recentBetActions = game.actionHistory.filter(action =>
+      action.actionType === ActionHistoryType.PLAYER_BET &&
+      action.playerId === playerId &&
+      action.stage === game.stage &&
+      action.chipAmount === chipCount &&
+      action.isBlind === false &&
+      action.timestamp && new Date(action.timestamp) > oneSecondAgo
+    );
 
-  // Skip if duplicate detected
-  if (recentBetActions.length > 0) {
-    console.warn(`[PlaceBet] SKIPPING notification - duplicate detected within last second`);
-    return false;
+    if (recentBetActions.length > 0) {
+      console.warn(`[PlaceBet] SKIPPING notification - duplicate detected within last second`);
+      return false;
+    }
   }
 
   // Log action
@@ -218,7 +221,7 @@ export async function placeBet(gameId: string, playerId: string, chipCount = 1, 
         processBetAmountAndUpdateState(game, playerIndex, player, chipCount);
       }
 
-      // STEP 3: Emit bet notification (with deduplication)
+      // STEP 3: Emit bet notification (with deduplication on retries)
       await emitBetNotification(
         game,
         playerId,
@@ -226,7 +229,8 @@ export async function placeBet(gameId: string, playerId: string, chipCount = 1, 
         chipCount,
         currentPlayerBetAmount,
         playerIndex,
-        timerTriggered
+        timerTriggered,
+        betAlreadyProcessed
       );
 
       // STEP 4: Finalize action (clear timer, save, schedule turn advancement)
