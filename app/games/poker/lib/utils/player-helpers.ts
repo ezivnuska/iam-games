@@ -13,26 +13,6 @@ export function findPlayerByUsername(players: Player[], username: string): Playe
 }
 
 /**
- * Find the first player whose ID does NOT match the given ID
- * @param players - Array of players
- * @param excludeId - Player ID to exclude
- * @returns Tuple of [player, index] or [undefined, -1] if not found
- */
-export function findOtherPlayer(players: Player[], excludeId: string): [Player | undefined, number] {
-  const index = players.findIndex((p) => p.id !== excludeId);
-  return index === -1 ? [undefined, -1] : [players[index], index];
-}
-
-/**
- * Get all active player usernames (excludes folded players)
- * @param players - Array of players
- * @returns Array of usernames for non-folded players
- */
-export function getActivePlayerUsernames(players: Player[]): string[] {
-  return players.filter((p) => !p.folded).map((p) => p.username);
-}
-
-/**
  * Validate that a player exists in the game
  * @param players - Array of players
  * @param playerId - Player ID to validate

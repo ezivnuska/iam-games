@@ -77,7 +77,7 @@ export default function PokerTableList({
     const { gameId } = useViewers();
     usePokerEventHandler(gameId);
     const { user } = useUser();
-    const timerPercentage = useActionTimerPercentage(actionTimer ?? undefined, user?.id);
+    const timerPercentage = useActionTimerPercentage(actionTimer, user?.id);
     const isLandscape = useScreenOrientation() === 'landscape';
     const { showPlayerNotification, getPlayerNotification } = usePlayerNotifications();
 

@@ -129,8 +129,14 @@ async function executeScheduledAction(gameId: string) {
 
 
   // Verify targetPlayerId is still the current player — game may have advanced since timer started
-  if (targetPlayerId && game.players[game.currentPlayerIndex]?.id !== targetPlayerId) {
-    return;
+  if (targetPlayerId) {
+    if (game.currentPlayerIndex < 0 || game.currentPlayerIndex >= game.players.length) {
+      console.warn('[Timer] currentPlayerIndex out of bounds at expiry, skipping execution');
+      return;
+    }
+    if (game.players[game.currentPlayerIndex].id !== targetPlayerId) {
+      return;
+    }
   }
 
   if (actionType === GameActionType.PLAYER_BET && targetPlayerId) {

@@ -1,6 +1,6 @@
 // app/poker/lib/utils/side-pot-calculator.ts
 
-import type { Player, Bet, PotInfo } from '../definitions/poker';
+import type { Player, PotInfo } from '../definitions/poker';
 import { getActivePlayers } from './player-helpers';
 
 /**
@@ -170,35 +170,3 @@ export function areAllPlayersAllInOrFolded(players: Player[]): boolean {
   return playersWithChips.length <= 1;
 }
 
-/**
- * Merge legacy pot structure into PotInfo format for backward compatibility
- */
-export function convertLegacyPotToPotInfo(
-  pot: Bet[],
-  players: Player[]
-): PotInfo {
-  const totalAmount = pot.reduce((sum, bet) => {
-    return sum + (bet.chipCount || 0);
-  }, 0);
-
-  const contributions: { [key: string]: number } = {};
-  pot.forEach(bet => {
-    const player = bet.playerId
-      ? players.find(p => p.id === bet.playerId)
-      : players.find(p => p.username === bet.player);
-    if (player) {
-      const betAmount = bet.chipCount || 0;
-      contributions[player.id] = (contributions[player.id] || 0) + betAmount;
-    }
-  });
-
-  const eligiblePlayers = players
-    .filter(p => !p.folded)
-    .map(p => p.id);
-
-  return {
-    amount: totalAmount,
-    eligiblePlayers,
-    contributions,
-  };
-}

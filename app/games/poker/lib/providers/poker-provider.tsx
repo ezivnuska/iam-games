@@ -242,7 +242,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
         setDealerButtonPosition
       )(state);
     },
-    [updateGameId, updatePlayers, updateBettingState, updateStageState, updateGameStatus, user]
+    [updateGameId, updatePlayers, updateBettingState, updateStageState, updateGameStatus]
   );
 
   // --- Create API actions ---
