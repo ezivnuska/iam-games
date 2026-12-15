@@ -11,6 +11,7 @@
   "dependencies": {
     "@heroicons/react": "^2.2.0",
     "@iam/auth": "link:../iam-next-mongo/packages/auth",
+    "@iam/server-utils": "link:../iam-next-mongo/packages/server-utils",
     "@iam/db": "link:../iam-next-mongo/packages/db",
     "@iam/shared-types": "link:../iam-next-mongo/packages/shared-types",
     "@iam/ui": "link:../iam-next-mongo/packages/ui",

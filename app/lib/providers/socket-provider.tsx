@@ -59,8 +59,8 @@ export function SocketProvider({ children }: { children: ReactNode }) {
             console.error('Socket connection error:', error)
         })
 
-        socketInstance.on('users:online', ({ userIds }: { userIds: string[] }) => {
-            setOnlineUsers(new Set(userIds))
+        socketInstance.on('users:online', ({ users }: { users: { id: string; username: string }[] }) => {
+            setOnlineUsers(new Set(users.map(u => u.id)))
         })
 
         socketInstance.on(SOCKET_EVENTS.USER_ONLINE, ({ userId }: { userId: string }) => {
