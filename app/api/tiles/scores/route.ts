@@ -19,7 +19,7 @@ export const GET = withRateLimit(RATE_LIMITS.READ, async () => {
         const { default: UserModel } = await import('@/app/lib/models/user')
         await import('@/app/lib/models/image') // register Image schema for populate
 
-        const rawScores = await TileScoreModel.find().lean()
+        const rawScores = await TileScoreModel.find().limit(100).lean()
 
         if (rawScores.length === 0) {
             return NextResponse.json({ scores: [] })
