@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { connectToDatabase } from '@/app/lib/mongoose';
 import UserModel from '@/app/lib/models/user';
-import { encodeNextAuthCookie, getNextAuthCookieName } from '@/app/lib/utils/auth/nextauth';
+import { encodeNextAuthCookie, getNextAuthCookieName } from '@iam/auth';
 import { VERIFICATION_CUTOFF } from '@iam/shared-types';
 
 export async function POST(req: NextRequest): Promise<Response> {

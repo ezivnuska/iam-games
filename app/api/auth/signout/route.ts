@@ -1,7 +1,7 @@
 // app/api/auth/signout/route.ts
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getNextAuthCookieName } from '@/app/lib/utils/auth/nextauth';
+import { getNextAuthCookieName } from '@iam/auth';
 
 export async function POST(req: NextRequest): Promise<Response> {
     const isProduction = process.env.NODE_ENV === 'production';

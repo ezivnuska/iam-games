@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { decodeNextAuthCookie } from '@/app/lib/utils/auth/nextauth';
+import { decodeNextAuthCookie } from '@iam/auth';
 
 async function isAuthenticated(req: NextRequest): Promise<boolean> {
     const user = await decodeNextAuthCookie(req.cookies);
