@@ -21,9 +21,7 @@ export const DELETE = withRateLimit(RATE_LIMITS.DESTRUCTIVE, withAuth(async (req
     await PokerSocketEmitter.emitGameDeleted(gameId);
     return Response.json({ success: true });
   } catch (error) {
-    console.error('Error deleting game:', error);
-    return Response.json({
-      error: error instanceof Error ? error.message : 'Failed to delete game'
-    }, { status: 500 });
+    console.error('[DeleteGame] Error:', error);
+    return Response.json({ error: 'Failed to delete game' }, { status: 500 });
   }
 }));

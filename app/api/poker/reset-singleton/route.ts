@@ -29,8 +29,7 @@ export const POST = withRateLimit(RATE_LIMITS.DESTRUCTIVE, withAuth(async (reque
 
     return Response.json({ success: true, gameState });
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : 'Failed to reset game';
-    console.error('[ResetSingleton] Error:', errorMessage);
-    return Response.json({ error: errorMessage }, { status: 500 });
+    console.error('[ResetSingleton] Error:', error);
+    return Response.json({ error: 'Failed to reset game' }, { status: 500 });
   }
 }));

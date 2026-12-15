@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     const game = await PokerGame.findOne({ code: 'MAIN' });
 
     if (!game) {
-      return NextResponse.json({ message: 'No singleton game found' }, { status: 404 });
+      return NextResponse.json({ error: 'No singleton game found' }, { status: 404 });
     }
 
     const lastUpdate = game.updatedAt.getTime();
