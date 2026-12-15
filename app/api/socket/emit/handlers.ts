@@ -61,9 +61,7 @@ export async function handleJoinGame(body: SignalBody): Promise<NextResponse> {
     if (isGuestId(userId)) {
         if (username && username.trim()) {
             const trimmed = username.trim()
-            if (trimmed.length < 2) return NextResponse.json({ error: 'Username must be at least 2 characters' }, { status: 400 })
-            if (trimmed.length > 20) return NextResponse.json({ error: 'Username must be 20 characters or less' }, { status: 400 })
-            if (/[<>&"'`]/.test(trimmed)) return NextResponse.json({ error: 'Username contains invalid characters' }, { status: 400 })
+            if (!/^[a-zA-Z0-9_-]{2,20}$/.test(trimmed)) return NextResponse.json({ error: 'Username must be 2–20 characters (letters, numbers, _ or -)' }, { status: 400 })
             validatedUsername = trimmed
         } else {
             validatedUsername = generateGuestUsername()
@@ -123,10 +121,9 @@ export async function handleReadyForNextTurn(body: SignalBody): Promise<NextResp
     if (!gameId) return NextResponse.json({ error: 'Missing gameId' }, { status: 400 })
     if (!isValidObjectId(gameId)) return NextResponse.json({ error: 'Invalid game ID' }, { status: 400 })
 
-    if (userId) {
-        const rateLimit = checkSocketRateLimit(userId, 'poker:ready_for_next_turn', SOCKET_RATE_LIMITS.GAME_ACTION)
-        if (rateLimit.isLimited) return rateLimited(rateLimit.resetTime, 'Too many requests. Please slow down.')
-    }
+    const rateLimitKey = userId ?? `game:${gameId}`
+    const rateLimit = checkSocketRateLimit(rateLimitKey, 'poker:ready_for_next_turn', SOCKET_RATE_LIMITS.GAME_ACTION)
+    if (rateLimit.isLimited) return rateLimited(rateLimit.resetTime, 'Too many requests. Please slow down.')
 
     const { handleReadyForNextTurn } = await import('@/app/games/poker/lib/server/turn/turn-handler')
     await handleReadyForNextTurn(gameId)
@@ -223,6 +220,7 @@ export async function handleSetPresence(body: SignalBody): Promise<NextResponse>
 export async function handleWinnerNotificationComplete(body: SignalBody): Promise<NextResponse> {
     const { gameId, userId } = body
     if (!gameId) return NextResponse.json({ error: 'Missing gameId' }, { status: 400 })
+    if (!isValidObjectId(gameId)) return NextResponse.json({ error: 'Invalid game ID' }, { status: 400 })
 
     if (userId) {
         const rateLimit = checkSocketRateLimit(userId, 'poker:winner_notification_complete', SOCKET_RATE_LIMITS.GAME_ACTION)
@@ -277,15 +275,20 @@ export async function handlePlayerReconnected(body: SignalBody): Promise<NextRes
         return NextResponse.json({ success: true, message: 'Player not in game' })
     }
 
-    const player = game.players[playerIndex]
-    const wasAway = player.isAway
+    const wasAway = game.players[playerIndex].isAway
 
     if (wasAway) {
-        player.isAway = false
-        game.markModified('players')
-        await game.save()
-        const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper')
-        await PokerSocketEmitter.emitPlayerPresenceUpdated({ playerId: userId, isAway: false })
+        const updatedGame = await PokerGame.findOneAndUpdate(
+            { code: 'MAIN', 'players.id': userId, 'players.isAway': true },
+            { $set: { 'players.$.isAway': false } },
+            { new: true }
+        )
+        if (updatedGame) {
+            const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper')
+            await PokerSocketEmitter.emitPlayerPresenceUpdated({ playerId: userId, isAway: false })
+            await PokerSocketEmitter.emitStateUpdateToUser(updatedGame, userId)
+            return NextResponse.json({ success: true, wasAway })
+        }
     }
 
     // Always push a full state sync to the reconnecting client so it catches
@@ -307,18 +310,11 @@ export async function handlePlayerDisconnected(body: SignalBody): Promise<NextRe
     if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 403 })
 
     const { PokerGame } = await import('@/app/games/poker/lib/models/poker-game')
-    const game = await PokerGame.findOne({ code: 'MAIN' })
-    if (!game) return NextResponse.json({ success: true, message: 'No active game' })
-
-    const playerIndex = game.players.findIndex((p: { id: string }) => p.id === userId)
-    if (playerIndex === -1) return NextResponse.json({ success: true, message: 'Player not in game' })
-
-    const player = game.players[playerIndex]
-    if (player.isAway) return NextResponse.json({ success: true, message: 'Already away' })
-
-    player.isAway = true
-    game.markModified('players')
-    await game.save()
+    const updated = await PokerGame.findOneAndUpdate(
+        { code: 'MAIN', 'players.id': userId, 'players.isAway': false },
+        { $set: { 'players.$.isAway': true } },
+    )
+    if (!updated) return NextResponse.json({ success: true, message: 'Already away or not in game' })
 
     const { PokerSocketEmitter } = await import('@/app/lib/utils/socket-helper')
     await PokerSocketEmitter.emitPlayerPresenceUpdated({ playerId: userId, isAway: true })

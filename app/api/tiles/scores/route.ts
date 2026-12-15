@@ -19,7 +19,7 @@ export const GET = withRateLimit(RATE_LIMITS.READ, async () => {
         const { default: UserModel } = await import('@/app/lib/models/user')
         await import('@/app/lib/models/image') // register Image schema for populate
 
-        const rawScores = await TileScoreModel.find().limit(100).lean()
+        const rawScores = await TileScoreModel.find().lean()
 
         if (rawScores.length === 0) {
             return NextResponse.json({ scores: [] })
@@ -47,6 +47,7 @@ export const GET = withRateLimit(RATE_LIMITS.READ, async () => {
                 }
             })
             .sort((a, b) => parseTime(a.score) - parseTime(b.score))
+            .slice(0, 100)
 
         return NextResponse.json({ scores })
     } catch (error) {
@@ -63,6 +64,9 @@ export const POST = withRateLimit(RATE_LIMITS.GAME_ACTION, withAuth(async (reque
         const { score } = await request.json()
         if (!score || typeof score !== 'string') {
             return Response.json({ error: 'score is required' }, { status: 400 })
+        }
+        if (!/^\d{1,2}:\d{2}$/.test(score)) {
+            return Response.json({ error: 'score must be in MM:SS format' }, { status: 400 })
         }
 
         const { connectToDatabase } = await import('@/app/lib/mongoose')
