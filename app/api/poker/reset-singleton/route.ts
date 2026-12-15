@@ -5,6 +5,7 @@ import { resetSingletonGame } from '@/app/games/poker/lib/server/game/singleton-
 import { PokerSocketEmitter } from '@/app/lib/utils/socket-helper';
 import { withRateLimit, RATE_LIMITS } from '@/app/lib/api/rate-limiter';
 import { UserRole } from '@/app/lib/definitions/user';
+import { isValidObjectId } from '@iam/shared-types';
 
 export const POST = withRateLimit(RATE_LIMITS.DESTRUCTIVE, withAuth(async (request, context, user) => {
   if (user.role !== UserRole.Admin) {
@@ -16,6 +17,9 @@ export const POST = withRateLimit(RATE_LIMITS.DESTRUCTIVE, withAuth(async (reque
 
     if (!gameId) {
       return Response.json({ error: 'Game ID is required' }, { status: 400 });
+    }
+    if (!isValidObjectId(gameId)) {
+      return Response.json({ error: 'Invalid game ID' }, { status: 400 });
     }
 
     console.log(`[ResetSingleton] Resetting game ${gameId} by user ${user.username}`);

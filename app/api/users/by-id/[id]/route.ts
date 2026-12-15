@@ -4,10 +4,12 @@ import { NextResponse } from "next/server";
 import { SignJWT } from "jose";
 import { requireAuth, getSecret } from "@/app/lib/utils/auth";
 import { MAIN_APP_URL } from "@/app/lib/config";
+import { isValidObjectId } from "@iam/shared-types";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
         const { id } = await params;
+        if (!id || !isValidObjectId(id)) return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
         const user = await requireAuth();
 
         const token = await new SignJWT({ id: user.id, username: user.username, role: user.role })

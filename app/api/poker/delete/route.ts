@@ -5,6 +5,7 @@ import { deleteGame } from '@/app/games/poker/lib/server/actions/poker-game-cont
 import { PokerSocketEmitter } from '@/app/lib/utils/socket-helper';
 import { withRateLimit, RATE_LIMITS } from '@/app/lib/api/rate-limiter';
 import { UserRole } from '@/app/lib/definitions/user';
+import { isValidObjectId } from '@iam/shared-types';
 
 export const DELETE = withRateLimit(RATE_LIMITS.DESTRUCTIVE, withAuth(async (request, context, user) => {
   if (user.role !== UserRole.Admin) {
@@ -15,6 +16,9 @@ export const DELETE = withRateLimit(RATE_LIMITS.DESTRUCTIVE, withAuth(async (req
     const { gameId } = await request.json();
     if (!gameId) {
       return Response.json({ error: 'gameId is required' }, { status: 400 });
+    }
+    if (!isValidObjectId(gameId)) {
+      return Response.json({ error: 'Invalid game ID' }, { status: 400 });
     }
 
     await deleteGame(gameId);
