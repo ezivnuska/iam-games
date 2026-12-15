@@ -254,5 +254,7 @@ const PokerGameSchema = new Schema<PokerGameDocument>(
 );
 
 
+PokerGameSchema.index({ 'players.id': 1 })
+
 export const PokerGame =
   models.PokerGame || model<PokerGameDocument>('PokerGame', PokerGameSchema);
