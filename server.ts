@@ -166,7 +166,7 @@ app.prepare().then(() => {
             try {
                 await fetch(`http://localhost:${port}/games/api/socket/emit`, {
                     method: 'POST', headers: internalHeaders,
-                    body: JSON.stringify({ signal: 'poker:ready_for_next_turn', gameId }),
+                    body: JSON.stringify({ signal: 'poker:ready_for_next_turn', gameId, userId: socket.data.userId }),
                 })
             } catch (err) {
                 console.warn('[Socket] poker:ready_for_next_turn fetch failed:', err instanceof Error ? err.message : err)
@@ -234,7 +234,7 @@ app.prepare().then(() => {
             try {
                 await fetch(`http://localhost:${port}/games/api/socket/emit`, {
                     method: 'POST', headers: internalHeaders,
-                    body: JSON.stringify({ signal: 'poker:winner_notification_complete', gameId }),
+                    body: JSON.stringify({ signal: 'poker:winner_notification_complete', gameId, userId: socket.data.userId }),
                 })
             } catch (err) {
                 console.warn('[Socket] poker:winner_notification_complete fetch failed:', err instanceof Error ? err.message : err)

@@ -52,6 +52,9 @@ export async function handleJoinGame(body: SignalBody): Promise<NextResponse> {
     if (!gameId || !userId) return NextResponse.json({ error: 'Missing gameId or userId' }, { status: 400 })
     if (!isValidObjectId(gameId)) return NextResponse.json({ error: 'Invalid game ID' }, { status: 400 })
 
+    const joinLimit = checkSocketRateLimit(userId, 'poker:join_game', SOCKET_RATE_LIMITS.GAME_ACTION)
+    if (joinLimit.isLimited) return rateLimited(joinLimit.resetTime, 'Too many join requests. Please slow down.')
+
     let validatedUserId: string
     let validatedUsername: string
 
@@ -97,6 +100,9 @@ export async function handleLeaveGame(body: SignalBody): Promise<NextResponse> {
     if (!gameId || !userId) return NextResponse.json({ error: 'Missing gameId or userId' }, { status: 400 })
     if (!isValidObjectId(gameId)) return NextResponse.json({ error: 'Invalid game ID' }, { status: 400 })
 
+    const leaveLimit = checkSocketRateLimit(userId, 'poker:leave_game', SOCKET_RATE_LIMITS.GAME_ACTION)
+    if (leaveLimit.isLimited) return rateLimited(leaveLimit.resetTime, 'Too many leave requests. Please slow down.')
+
     const validation = await validateUserId(userId)
     if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 403 })
 
@@ -113,9 +119,15 @@ export async function handleLeaveGame(body: SignalBody): Promise<NextResponse> {
 }
 
 export async function handleReadyForNextTurn(body: SignalBody): Promise<NextResponse> {
-    const { gameId } = body
+    const { gameId, userId } = body
     if (!gameId) return NextResponse.json({ error: 'Missing gameId' }, { status: 400 })
     if (!isValidObjectId(gameId)) return NextResponse.json({ error: 'Invalid game ID' }, { status: 400 })
+
+    if (userId) {
+        const rateLimit = checkSocketRateLimit(userId, 'poker:ready_for_next_turn', SOCKET_RATE_LIMITS.GAME_ACTION)
+        if (rateLimit.isLimited) return rateLimited(rateLimit.resetTime, 'Too many requests. Please slow down.')
+    }
+
     const { handleReadyForNextTurn } = await import('@/app/games/poker/lib/server/turn/turn-handler')
     await handleReadyForNextTurn(gameId)
     return NextResponse.json({ success: true })
@@ -196,6 +208,9 @@ export async function handleSetPresence(body: SignalBody): Promise<NextResponse>
     const validation = await validateUserId(userId)
     if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 403 })
 
+    const presenceLimit = checkSocketRateLimit(userId, 'poker:set_presence', SOCKET_RATE_LIMITS.GAME_ACTION)
+    if (presenceLimit.isLimited) return rateLimited(presenceLimit.resetTime, 'Too many presence updates. Please slow down.')
+
     try {
         const { setPlayerPresence } = await import('@/app/games/poker/lib/server/actions/poker-game-controller')
         await setPlayerPresence(gameId, userId, isAway ?? false)
@@ -206,8 +221,13 @@ export async function handleSetPresence(body: SignalBody): Promise<NextResponse>
 }
 
 export async function handleWinnerNotificationComplete(body: SignalBody): Promise<NextResponse> {
-    const { gameId } = body
+    const { gameId, userId } = body
     if (!gameId) return NextResponse.json({ error: 'Missing gameId' }, { status: 400 })
+
+    if (userId) {
+        const rateLimit = checkSocketRateLimit(userId, 'poker:winner_notification_complete', SOCKET_RATE_LIMITS.GAME_ACTION)
+        if (rateLimit.isLimited) return rateLimited(rateLimit.resetTime, 'Too many requests. Please slow down.')
+    }
 
     const { StageManager } = await import('@/app/games/poker/lib/server/flow/stage-manager')
     const { PokerGame } = await import('@/app/games/poker/lib/models/poker-game')
@@ -237,6 +257,9 @@ export async function handleWinnerNotificationComplete(body: SignalBody): Promis
 export async function handlePlayerReconnected(body: SignalBody): Promise<NextResponse> {
     const { userId } = body
     if (!userId) return NextResponse.json({ error: 'Missing userId' }, { status: 400 })
+
+    const reconnectLimit = checkSocketRateLimit(userId, 'poker:player_reconnected', SOCKET_RATE_LIMITS.GAME_ACTION)
+    if (reconnectLimit.isLimited) return rateLimited(reconnectLimit.resetTime, 'Too many reconnection requests.')
 
     const validation = await validateUserId(userId)
     if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 403 })
@@ -276,6 +299,9 @@ export async function handlePlayerReconnected(body: SignalBody): Promise<NextRes
 export async function handlePlayerDisconnected(body: SignalBody): Promise<NextResponse> {
     const { userId } = body
     if (!userId) return NextResponse.json({ error: 'Missing userId' }, { status: 400 })
+
+    const disconnectLimit = checkSocketRateLimit(userId, 'poker:player_disconnected', SOCKET_RATE_LIMITS.GAME_ACTION)
+    if (disconnectLimit.isLimited) return rateLimited(disconnectLimit.resetTime, 'Too many disconnection requests.')
 
     const validation = await validateUserId(userId)
     if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 403 })
