@@ -222,10 +222,9 @@ export async function handleWinnerNotificationComplete(body: SignalBody): Promis
     if (!gameId) return NextResponse.json({ error: 'Missing gameId' }, { status: 400 })
     if (!isValidObjectId(gameId)) return NextResponse.json({ error: 'Invalid game ID' }, { status: 400 })
 
-    if (userId) {
-        const rateLimit = checkSocketRateLimit(userId, 'poker:winner_notification_complete', SOCKET_RATE_LIMITS.GAME_ACTION)
-        if (rateLimit.isLimited) return rateLimited(rateLimit.resetTime, 'Too many requests. Please slow down.')
-    }
+    const rateLimitKey = userId ?? `game:${gameId}`
+    const rateLimit = checkSocketRateLimit(rateLimitKey, 'poker:winner_notification_complete', SOCKET_RATE_LIMITS.GAME_ACTION)
+    if (rateLimit.isLimited) return rateLimited(rateLimit.resetTime, 'Too many requests. Please slow down.')
 
     const { StageManager } = await import('@/app/games/poker/lib/server/flow/stage-manager')
     const { PokerGame } = await import('@/app/games/poker/lib/models/poker-game')
