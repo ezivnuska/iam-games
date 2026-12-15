@@ -1,13 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { Screen, FooterProvider, useFooter, useAppHeight, useHorizontalLayout } from '@iam/ui';
-import SignInButton from '@/app/ui/header/sign-in-button';
-import SignInModal from '@/app/ui/auth/sign-in-modal';
+import { Screen, FooterProvider, useFooter, useAppHeight, useHorizontalLayout, AuthControls } from '@iam/ui';
 import GameNav from '@/app/ui/header/game-nav';
 import { TitleProvider, useTitle } from '@/app/lib/providers/title-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
+import { MAIN_APP_URL } from '@/app/lib/config';
 
 interface ClientShellProps {
     children: React.ReactNode;
@@ -17,43 +14,29 @@ function ShellInner({ children }: ClientShellProps) {
     const { footer } = useFooter();
     const { title, screenLayout, headerExtra } = useTitle();
     const isLandscape = useHorizontalLayout();
-    const pathname = usePathname();
-    const { user } = useUser();
-    const [showSignIn, setShowSignIn] = useState(false);
+    const { user, signIn } = useUser();
     useAppHeight();
 
-    const loggedIn = user !== null;
-    const showGameNav = loggedIn || !!title;
-
-    const headerActionButton = (!loggedIn && pathname === '/') ? (
-        <SignInButton onClick={() => setShowSignIn(true)} />
-    ) : undefined;
-
-    const headerEnd = (headerExtra || headerActionButton) ? (
-        <div className='flex items-center gap-2'>
-            {headerExtra}
-            {headerActionButton}
-        </div>
-    ) : undefined;
+    const authUser = user && !user.isGuest ? user : null;
+    const profileUrl = authUser ? `${MAIN_APP_URL}/users/${authUser.username}` : undefined;
+    const showGameNav = !!authUser || !!title;
 
     return (
-        <>
-            <Screen
-                brandHref='https://iameric.me'
-                nav={showGameNav ? (
-                    <div className={isLandscape ? 'flex flex-col items-center gap-3' : 'flex flex-row items-center gap-3'}>
-                        <GameNav title={title} />
-                    </div>
-                ) : undefined}
-                footer={footer}
-                layout={screenLayout}
-                centerAside
-                headerEnd={headerEnd}
-            >
-                {children}
-            </Screen>
-            <SignInModal isOpen={showSignIn} onClose={() => setShowSignIn(false)} />
-        </>
+        <Screen
+            brandHref='https://iameric.me'
+            nav={showGameNav ? (
+                <div className={isLandscape ? 'flex flex-col items-center gap-3' : 'flex flex-row items-center gap-3'}>
+                    <GameNav title={title} />
+                </div>
+            ) : undefined}
+            footer={footer}
+            layout={screenLayout}
+            centerAside
+            userControls={<AuthControls user={authUser} onSignIn={signIn} profileUrl={profileUrl} />}
+            headerEnd={headerExtra}
+        >
+            {children}
+        </Screen>
     );
 }
 

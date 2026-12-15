@@ -3,7 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getNextAuthCookieName } from '@iam/auth';
 
-export async function POST(req: NextRequest): Promise<Response> {
+export async function POST(_req: NextRequest): Promise<Response> {
     const isProduction = process.env.NODE_ENV === 'production';
     const res = NextResponse.json({ url: '/' });
 
